@@ -1,61 +1,71 @@
-
-<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
-<style id="daStyle">
-#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
-#daBand *{box-sizing:border-box}
-#daBand a{color:#a9c4ff;text-decoration:none}
-#daBand a:hover{text-decoration:underline}
-#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
-#daBand button:hover{background:#4258b8}
-#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
-#daModal[hidden]{display:none}
-#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
-#daCard h2{margin:0 0 .4em;font-size:1.15em}
-#daCard h3{margin:1em 0 .3em;font-size:1em}
-#daCard p,#daCard li{margin:.35em 0}
-#daCard ul{margin:.3em 0;padding-left:1.25em}
-#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
-#daCard .daClose:hover{background:#d9dcea}
-#daCard .daLoi{font-size:.88em;color:#2c3247}
-#daCard .daLoi li{margin:.45em 0}
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Archive 2025-2026 · Ressources pédagogiques · Yann Merdy</title>
+<style>
+  :root{ --fond:#eef3f8; --carte:#ffffff; --texte:#1e2a36; --texte2:#5a6b7d; --accent:#0d7ec2; --bord:#dbe4ee; }
+  *{ box-sizing:border-box; margin:0; padding:0; }
+  body{ font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:var(--fond); color:var(--texte); line-height:1.55; padding:32px 20px 48px; }
+  main{ max-width:1100px; margin:0 auto; }
+  header{ text-align:center; margin-bottom:28px; }
+  h1{ font-size:2rem; font-weight:700; letter-spacing:.01em; }
+  h1 .annee{ color:var(--accent); }
+  .soustitre{ color:var(--texte2); margin-top:6px; font-size:1.02rem; }
+  .liens{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:18px; }
+  .liens a{ display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; padding:10px 20px; border-radius:10px; font-size:.95rem; transition:filter .15s; }
+  .liens a:hover{ filter:brightness(1.12); }
+  .liens a.secondaire{ background:var(--carte); color:var(--accent); border:1.5px solid var(--accent); }
+  .grille{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; margin-top:26px; }
+  .carte{ display:flex; flex-direction:column; gap:3px; background:var(--carte); border:1px solid var(--bord); border-radius:12px; padding:16px 18px; text-decoration:none; color:var(--texte); box-shadow:0 1px 3px rgba(30,42,54,.06); transition:transform .12s, box-shadow .12s; }
+  .carte:hover{ transform:translateY(-2px); box-shadow:0 4px 12px rgba(30,42,54,.12); border-color:var(--accent); }
+  .carte .titre{ font-weight:700; font-size:1.04rem; }
+  .carte .sous{ color:var(--texte2); font-size:.84rem; }
+  .carte .dossier{ margin-top:8px; font-size:.72rem; color:var(--accent); font-family:Consolas,monospace; }
+  footer{ margin-top:36px; text-align:center; color:var(--texte2); font-size:.82rem; }
 </style>
-<footer id="daBand">
- <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
- <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
- <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
- <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
-</footer>
-<div id="daModal" hidden>
- <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
-  <button class="daClose" type="button" id="daClose">Fermer</button>
-  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
-  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
-  <h3>Utilisation autoris&eacute;e</h3>
-  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
-  <h3>Commercialisation interdite</h3>
-  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
-  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
-  <ul class="daLoi">
-   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
-   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
-   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
-   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
-   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
-   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
-  </ul>
- </div>
-</div>
-<script>
-(function(){
- "use strict";
- var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
- if(!b||!m||!c){return;}
- function open(e){if(e){e.preventDefault();}m.hidden=false;}
- function close(){m.hidden=true;}
- b.addEventListener("click",open);
- c.addEventListener("click",function(e){e.preventDefault();close();});
- m.addEventListener("click",function(e){if(e.target===m){close();}});
- document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
-})();
-</script>
-<!-- /DROITS_AUTEUR -->
+</head>
+<body>
+<main>
+  <header>
+    <h1>Archive <span class="annee">2025–2026</span></h1>
+    <p class="soustitre">Ressources pédagogiques de l'année scolaire 2025–2026 · 27 chapitres et projets</p>
+    <nav class="liens">
+      <a href="https://ldv78100ym-hub.github.io/SEPT2026-JUIN2027/">Année en cours 2026–2027</a>
+      <a class="secondaire" href="https://ldv78100ym-hub.github.io/HOME/PORTAIL_RESSOURCES.html">Portail de recherche (toutes les années)</a>
+    </nav>
+  </header>
+  <section class="grille">
+      <a class="carte" href="ALGEBRE_DIVERS/"><span class="titre">Algèbre</span><span class="sous">Calculs, identités remarquables, évolutions</span><span class="dossier">ALGEBRE_DIVERS</span></a>
+      <a class="carte" href="ARITHMETIQUE/"><span class="titre">Arithmétique</span><span class="sous">Divisibilité, PGCD, nombres premiers</span><span class="dossier">ARITHMETIQUE</span></a>
+      <a class="carte" href="AUTOMATISMES/"><span class="titre">Automatismes</span><span class="sous">Séances d'entraînement automatisé</span><span class="dossier">AUTOMATISMES</span></a>
+      <a class="carte" href="CPGE/"><span class="titre">CPGE</span><span class="sous">Fiches de révision post-bac</span><span class="dossier">CPGE</span></a>
+      <a class="carte" href="DERIVATION/"><span class="titre">Dérivation</span><span class="sous">Cours et exercices sur la dérivation</span><span class="dossier">DERIVATION</span></a>
+      <a class="carte" href="DROITES/"><span class="titre">Droites</span><span class="sous">Équations de droites</span><span class="dossier">DROITES</span></a>
+      <a class="carte" href="ENSEIGNEMENT-SCIENTIFIQUE-/"><span class="titre">Enseignement scientifique</span><span class="sous">Projets et documents</span><span class="dossier">ENSEIGNEMENT-SCIENTIFIQUE-</span></a>
+      <a class="carte" href="EPREUVES_TYPE_BAC/"><span class="titre">Épreuves type Bac</span><span class="sous">Sujets et corrigés (PDF)</span><span class="dossier">EPREUVES_TYPE_BAC</span></a>
+      <a class="carte" href="FACTORISATIONS/"><span class="titre">Factorisations</span><span class="sous">Exercices de factorisation</span><span class="dossier">FACTORISATIONS</span></a>
+      <a class="carte" href="FLASHCARDS/"><span class="titre">Flashcards</span><span class="sous">Cartes de révision</span><span class="dossier">FLASHCARDS</span></a>
+      <a class="carte" href="GRAPHES/"><span class="titre">Graphes</span><span class="sous">Graphes et arithmétique appliquée</span><span class="dossier">GRAPHES</span></a>
+      <a class="carte" href="INDEX/"><span class="titre">Explorateur PBL</span><span class="sous">Index et explorateur de projets</span><span class="dossier">INDEX</span></a>
+      <a class="carte" href="JEUX-MATH-MATIQUES-/"><span class="titre">Jeux mathématiques</span><span class="sous">Jeu du pendu et révisions ludiques</span><span class="dossier">JEUX-MATH-MATIQUES-</span></a>
+      <a class="carte" href="MATHS_EXPERTES/"><span class="titre">Maths expertes</span><span class="sous">Arithmétique experte, graphes</span><span class="dossier">MATHS_EXPERTES</span></a>
+      <a class="carte" href="MATRICES/"><span class="titre">Matrices</span><span class="sous">Cours et exercices</span><span class="dossier">MATRICES</span></a>
+      <a class="carte" href="MONOTONIE/"><span class="titre">Monotonie</span><span class="sous">Variations de fonctions</span><span class="dossier">MONOTONIE</span></a>
+      <a class="carte" href="NOMBRE_DERIVE/"><span class="titre">Nombre dérivé</span><span class="sous">Taux de variation, tangentes</span><span class="dossier">NOMBRE_DERIVE</span></a>
+      <a class="carte" href="NOMBRES_COMPLEXES/"><span class="titre">Nombres complexes</span><span class="sous">Forme algébrique, exponentielle</span><span class="dossier">NOMBRES_COMPLEXES</span></a>
+      <a class="carte" href="PBL/"><span class="titre">Projets (PBL)</span><span class="sous">Avion papier, drone, planeur, cartes joker</span><span class="dossier">PBL</span></a>
+      <a class="carte" href="PRIMITIVES/"><span class="titre">Primitives</span><span class="sous">Cours et exercices</span><span class="dossier">PRIMITIVES</span></a>
+      <a class="carte" href="PROBABILITES/"><span class="titre">Probabilités</span><span class="sous">Cours, QCM, exercices</span><span class="dossier">PROBABILITES</span></a>
+      <a class="carte" href="PRODUIT_SCALAIRE/"><span class="titre">Produit scalaire</span><span class="sous">Cours et exercices</span><span class="dossier">PRODUIT_SCALAIRE</span></a>
+      <a class="carte" href="SECOND_DEGRE/"><span class="titre">Second degré</span><span class="sous">Cours complets et générateurs</span><span class="dossier">SECOND_DEGRE</span></a>
+      <a class="carte" href="SUITES_NUMERIQUES/"><span class="titre">Suites numériques</span><span class="sous">Arithmétiques, géométriques, exercices</span><span class="dossier">SUITES_NUMERIQUES</span></a>
+      <a class="carte" href="TABLEAUX-DE-SIGNES/"><span class="titre">Tableaux de signes</span><span class="sous">Générateurs et exercices</span><span class="dossier">TABLEAUX-DE-SIGNES</span></a>
+      <a class="carte" href="TRIGONOMETRIE-/"><span class="titre">Trigonométrie</span><span class="sous">Cercle trigonométrique, exercices</span><span class="dossier">TRIGONOMETRIE-</span></a>
+      <a class="carte" href="VARIABLES-ALEATOIRES/"><span class="titre">Variables aléatoires</span><span class="sous">Lois, exercices et sujets (PDF)</span><span class="dossier">VARIABLES-ALEATOIRES</span></a>
+  </section>
+  <footer>© 2026 Yann Merdy · Usage pédagogique, reproduction non commerciale.</footer>
+</main>
+</body>
+</html>
