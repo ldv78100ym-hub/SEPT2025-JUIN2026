@@ -1,0 +1,584 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Monotonie : Intervalles Monotones</title>
+    
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --bg-color: #f4f6f7;
+            --card-bg: #ffffff;
+            --pos-color: #27ae60;
+            --neg-color: #e74c3c;
+            --warning-color: #e67e22;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: var(--bg-color);
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1, h2 {
+            text-align: center;
+            color: var(--primary-color);
+        }
+
+        h1 { border-bottom: 2px solid var(--accent-color); padding-bottom: 10px; }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        .header-actions { display: flex; justify-content: flex-end; margin-bottom: 10px; }
+
+        .card {
+            background: var(--card-bg);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        .definition-item {
+            margin-bottom: 15px;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 10px;
+        }
+        .definition-title { font-weight: bold; color: var(--primary-color); }
+
+        .canvas-container { text-align: center; margin-top: 20px; }
+
+        canvas {
+            border: 1px solid #ccc;
+            background-color: #fff;
+            cursor: grab;
+            touch-action: none;
+            width: 100%;
+            max-width: 750px;
+        }
+        canvas:active { cursor: grabbing; }
+
+        .controls {
+            margin-top: 10px;
+            text-align: center;
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+
+        button {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: all 0.3s;
+        }
+        button:hover { opacity: 0.85; }
+        button.active { background-color: var(--neg-color); }
+        button.reset-btn { background-color: var(--warning-color); }
+        button.copyright-btn { background-color: #95a5a6; }
+
+        #stats {
+            background: #2c3e50;
+            color: #ffffff;
+            padding: 20px;
+            border-radius: 8px;
+            margin-top: 15px;
+            min-height: 120px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.1rem;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        .mjx-chtml { color: white !important; }
+
+        .status-indicator {
+            margin-top: 10px;
+            font-weight: bold;
+            padding: 5px 15px;
+            border-radius: 20px;
+            text-transform: uppercase;
+            font-size: 0.9rem;
+        }
+
+        .modal {
+            display: none;
+            position: >relativ;
+            z-index: 1000;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: white;
+            margin: 15% auto;
+            padding: 20px;
+            border-radius: 8px;
+            width: 50%;
+            max-width: 500px;
+            text-align: center;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+        }
+        .close-btn { float: right; font-size: 28px; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div id="copyrightModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2>⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
+	<p>Auteur : Yann Merdy (yann.merdy@gmail.com) - Octobre 2025</p>
+	<p>Licence d'Utilisation Non Commerciale</p>
+	<p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ("Cours et Exercices Dynamiques : Le Produit Scalaire") sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
+	<p><strong>Conditions :</strong></p>
+	<ul>
+		<li>Utilisation Privée et Éducative (Autorisée) : Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.</li>
+		<li>Utilisation Commerciale (Interdite) : Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.</li>
+		<li>Attribution : Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</li>
+	</ul>
+	<p>Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
+    </div>
+</div>
+
+<div class="container">
+    <div class="header-actions">
+        <button class="copyright-btn" onclick="openModal()">Droits d'auteur</button>
+    </div>
+    <h1>Fonctions Numériques Monotones sur un Intervalle</h1>
+
+    <div class="card">
+        <h2>I. Définitions</h2>
+        <div class="definition-item"><span class="definition-title">(1) Repère du plan :</span> Triplet \((O, I, J)\) avec une origine \(O\) et deux points unitaires \(I, J\) non alignés.</div>
+        <div class="definition-item"><span class="definition-title">(2) Repère orthogonal :</span> Axes \((OI)\) et \((OJ)\) perpendiculaires.</div>
+        <div class="definition-item"><span class="definition-title">(3) Repère orthonormé :</span> Repère orthogonal tel que \(OI = OJ\) <br>\(\qquad\)(autrement dit : \(I\) et \(J\) sont sur un même cercle de centre \(O\)).</div>
+        <div class="definition-item"><span class="definition-title">(4) Abscisse :</span> Première coordonnée \(x\), lue sur l'axe horizontal.</div>
+        <div class="definition-item"><span class="definition-title">(5) Ordonnée :</span> Seconde coordonnée \(y\), lue sur l'axe vertical.</div>
+        <div class="definition-item"><span class="definition-title">(6) Fonction numérique :</span> Relation qui à tout réel \(x\) associe au plus un réel \(y\).</div>
+        <div class="definition-item"><span class="definition-title">(7) Ensemble de définition :</span> Intervalle \(I\) où \(f(x)\) est calculable.<br>\(\qquad\)(Autrement dit : Intervalle \(I\) où tout réel \(x\in I\) est associé exactement à un réel \(y\) noté \(f(x)\).)</div>
+        <div class="definition-item"><span class="definition-title">(8) Continuité :</span> La courbe peut être tracé sans lever le crayon.</div>
+        <div class="definition-item"><span class="definition-title">(9) Courbe représentative sur \(I\):</span> Ensemble de tous les points \(M(x; f(x))\) pour \(x \in I\).</div>
+        <div class="definition-item"><span class="definition-title">(10) Décroissante :</span> \(a \leq b \implies f(a) \geq f(b)\).</div>
+        <div class="definition-item"><span class="definition-title">(11) Constante :</span> \(f(a) = f(b)\) pour tous \(a, b\).</div>
+        <div class="definition-item"><span class="definition-title">(12) Croissante :</span> \(a \leq b \implies f(a) \leq f(b)\).</div>
+        <div class="definition-item"><span class="definition-title">(13) Monotone :</span> Garde le même sens de variation sur \(I\).</div>
+        <div class="definition-item"><span class="definition-title">(14) Tableau de signe :</span> Indique si \(f(x)\) est \(\underbrace{\text{>0}}_{\text{$\matrix{\text{strictement}\\\text{supérieur à 0}}$ }}\), \(\underbrace{\text{<0}}_{\text{$\matrix{\text{strictement}\\\text{inférieur à 0}}$ }}\) ou \(\underbrace{\text{=0}}_{\text{nul }}\).</div>
+        <div class="definition-item"><span class="definition-title">(15) Tableau de variation :</span> Résumé visuel de la croissance par des flèches.</div>
+    </div>
+
+    <div class="card">
+        <h2>II. Propriétés</h2>
+        <h3>(1) Appartenance à la courbe</h3>
+        <p>$$ M(x_M ; y_M) \in \mathcal{C}_f ~~\text{équivaut à}~~ y_M = f(x_M) $$</p>
+        <h3>(2) Taux de variation</h3>
+        <p>Le taux de variation de d'une fonction \(f\) définie sur un intervalle \(I\), entre \(a\in I\) et \(b\in I\) distincts (\(a\neq b\)): $$ \tau = \frac{f(b) - f(a)}{b - a} $$</p>
+        <h3>(3) Lien avec la monotonie</h3>
+        <ul>
+            <li>\(\tau > 0 \implies\) f est strictement croissante sur \(I\).</li>
+            <li>\(\tau < 0 \implies\) f est strictement décroissante sur \(I\).</li>
+        </ul>
+    </div>
+
+    <div class="card">
+        <h2>III. Méthodes</h2>
+        <div class="method-step">
+            <h3>(1) Montrer la monotonie d'une fonction \(f\) sur un intervalle \(I\)</h3>
+	    <strong>Rédaction :</strong>
+	    <ol>
+		<li><strong>Pour tout</strong> réels \(a\) et \(b\) appartenant à \(I\) tels que \(a\neq b\);</li>
+            	<li><strong>Simplifions</strong> \(\tau=\dfrac{f(a)-f(b)}{a-b}\);</li>
+		<li><... <i><strong>Simplification</strong> de \(\tau\)</i> ...>;</li>
+		<li><strong>Étudions</strong> le signe de \(\tau\) sur \(I\);</li>
+		<li><strong>Conclusion :</strong> 
+			<p>Pour tout réels \(a\) et \(b\) appartenant à \(I\) tels que \(a\neq b\), <br>\(\tau=\dfrac{f(a)-f(b)}{a-b}\) est ... <br>donc la fonction \(f\) est ... sur l'intervalle ... </p></li>
+        </div>
+        <div class="method-step">
+            <h3>(2) Tableau de variation</h3>
+            <p>Calculer les images aux bornes et placer les flèches selon le signe de \(\tau\).</p>
+	    <table>
+		<tr >
+			<td style = "border: 1px solid black; border-collapse: collapse;">\(x\)</td><td style = "border: 1px solid black; border-collapse: collapse;">\(\text{borne inférieure}\)\(\qquad\)\(\color{white}\text{<... flèche ...>}\)\(\qquad\)\(~~\text{borne supérieure}\)</td>
+		</tr>
+		<tr  style = "border: 1px solid black; border-collapse: collapse;">
+			<td style = "border: 1px solid black; border-collapse: collapse;">\(f(x)\)</td><td style = "border: 1px solid black; border-collapse: collapse;"><p>\(f(\text{borne inférieure})\)\(\qquad\)<... flèche ...>\(\qquad\)\(f(\text{borne supérieure})\)</p></td>
+		</tr>
+	   </table>
+        </div>
+        <div class="method-step">
+            <h3>(3) Tableau de signe</h3>
+            <p>Chercher où la courbe coupe l'axe des abscisses dans le tableau de variation.</p>
+	    <p><strong>Méthode :</strong>
+		<ul>
+			<li><strong>Si</strong> la courbe est <strong>coupe</strong> l'axe des abscisses, <br>\(\qquad\)<strong>Alors</strong> décomposer l'intervalle en 2 sous intervalles \(I_1\) et \(I_2\).</li>
+			<li><strong>Si</strong> la courbe est <strong>au-dessus</strong> de l'axe des abscisses, <br>\(\qquad\)<strong>Alors</strong> la fonction est <strong>positive</strong> sur l'intervalle d'étude (\(I\), \(I_1\) ou \(I_2\)).</li>
+			<li><strong>Si</strong> la courbe est <strong>en dessous</strong> de l'axe des abscisses, <br>\(\qquad\)<strong>Alors</strong> la fonction est <strong>négative</strong> sur l'intervalle d'étude (\(I\), \(I_1\) ou \(I_2\)).</li>
+			
+			
+		</ul>
+	    </p>
+        </div>
+    </div>
+
+    <h1>Illustration lien Monotonie vs Signe des Taux de Variation</h1>
+
+    <div class="card">
+        <h2>I. Rappels Théoriques</h2>
+        <div class="definition-item"><span class="definition-title">Domaine de définition :</span> Intervalle \(I\) où \(f(x)\) est calculable.</div>
+        <div class="definition-item"><span class="definition-title">Croissante :</span> \(a \leq b \implies f(a) \leq f(b)\) (Taux \(\tau \geq 0\)).</div>
+        <div class="definition-item"><span class="definition-title">Décroissante :</span> \(a \leq b \implies f(a) \geq f(b)\) (Taux \(\tau \leq 0\)).</div>
+    </div>
+
+    <div class="card">
+        <div class="controls">
+            <button onclick="changeType('poly')">Polynôme (Monotone)</button>
+            <button onclick="changeType('expo')">Exponentielle</button>
+            <button onclick="changeType('log')">Logarithme</button>
+            <button onclick="changeType('trigo')">Sinus (Branche Monotone)</button>
+            <button onclick="changeType('racine')">Racine Carrée</button>
+            <button id="btnAnim" onclick="toggleAnimation()" style="background-color: #8e44ad;">Lancer l'Animation</button>
+            <button class="reset-btn" onclick="resetView()">Réinitialiser Vue</button>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="graphCanvas" width="750" height="450"></canvas>
+            <div id="stats">Initialisation en cours...</div>
+        </div>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('graphCanvas');
+    const ctx = canvas.getContext('2d');
+    const statsDiv = document.getElementById('stats');
+    const btnAnim = document.getElementById('btnAnim');
+
+    function fmtSign(val, isFirst = false) {
+        if (val === 0) return isFirst ? "0" : ""; 
+        if (val > 0) {
+            return isFirst ? `${val.toFixed(1)}` : ` + ${val.toFixed(1)}`;
+        } else {
+            return isFirst ? `${val.toFixed(1)}` : ` - ${Math.abs(val).toFixed(1)}`;
+        }
+    }
+
+    let config = { width: canvas.width, height: canvas.height, scale: 40, hitRadius: 15 };
+    let state = {
+        f: x => x, label: "", I: [-5, 5], a: -2, b: 2,
+        originX: canvas.width / 2, originY: canvas.height / 2,
+        dragging: null, lastMouseX: 0, lastMouseY: 0,
+        isAnimating: false, animTime: 0
+    };
+
+    const generators = {
+        poly: () => {
+            const types = ['parabole', 'cube'];
+            const type = types[Math.floor(Math.random() * types.length)];
+            const s = Math.random() > 0.5 ? 1 : -1;
+            if (type === 'parabole') {
+                const a = (0.2 + Math.random() * 0.4) * s;
+                const h = Math.floor(Math.random() * 4 - 2);
+                const k = Math.floor(Math.random() * 4 - 2);
+                // Pour une parabole, on commence l'intervalle au sommet h pour être monotone
+                return { 
+                    f: x => a * Math.pow(x - h, 2) + k, 
+                    label: `f(x) = ${a.toFixed(2)}(x${fmtSign(-h)})^2${fmtSign(k)}`, 
+                    I: [h, h + 6] 
+                };
+            } else {
+                const a = (0.1 + Math.random() * 0.2) * s;
+                return { f: x => a * Math.pow(x, 3), label: `f(x) = ${a.toFixed(2)}x^3`, I: [-4, 4] };
+            }
+        },
+        expo: () => {
+            const a = (0.5 + Math.random() * 1.2);
+            const k = (0.4 + Math.random() * 0.4);
+            const s = Math.random() > 0.5 ? 1 : -1;
+            return { f: x => s * a * Math.exp(k * x), label: `f(x) = ${s > 0 ? '' : '-'}${a.toFixed(1)}e^{${k.toFixed(1)}x}`, I: [-4, 3] };
+        },
+        log: () => {
+            const a = (1 + Math.random() * 2);
+            const shift = Math.floor(Math.random() * 3 + 1); 
+            const s = Math.random() > 0.5 ? 1 : -1;
+            return { f: x => s * a * Math.log(x + shift), label: `f(x) = ${s > 0 ? '' : '-'}${a.toFixed(1)}\\ln(x${fmtSign(shift)})`, I: [-shift + 0.5, 8] };
+        },
+        trigo: () => {
+            const a = (1.5 + Math.random() * 2);
+            // Restreindre sin(0.8x) à l'intervalle [-1.5, 1.5] pour garder une branche monotone
+            return { f: x => a * Math.sin(0.8 * x), label: `f(x) = ${a.toFixed(1)}\\sin(0.8x)`, I: [-1.8, 1.8] };
+        },
+        racine: () => {
+            const a = (1.5 + Math.random() * 2);
+            const shift = Math.floor(Math.random() * 4 - 2);
+            const s = Math.random() > 0.5 ? 1 : -1;
+            return { f: x => s * a * Math.sqrt(Math.max(0, x - shift)), label: `f(x) = ${s > 0 ? '' : '-'}${a.toFixed(1)}\\sqrt{x${fmtSign(-shift)}}`, I: [shift, shift + 9] };
+        }
+    };
+
+    function changeType(type) {
+        const data = generators[type]();
+        state.f = data.f; state.label = data.label; state.I = data.I;
+        state.a = data.I[0] + (data.I[1] - data.I[0]) * 0.2;
+        state.b = data.I[0] + (data.I[1] - data.I[0]) * 0.8;
+        autoCenter(); draw();
+    }
+
+    function autoCenter() {
+        const yA = state.f(state.a), yB = state.f(state.b);
+        state.originX = (config.width / 2) - ((state.a + state.b) / 2 * config.scale);
+        state.originY = (config.height / 2) + ((yA + yB) / 2 * config.scale);
+    }
+
+    function resetView() {
+        state.originX = config.width / 2; state.originY = config.height / 2; config.scale = 40;
+        draw();
+    }
+
+    function toggleAnimation() {
+        state.isAnimating = !state.isAnimating;
+        btnAnim.innerText = state.isAnimating ? "Arrêter l'Animation" : "Lancer l'Animation";
+        btnAnim.classList.toggle('active', state.isAnimating);
+        if (state.isAnimating) requestAnimationFrame(animate);
+    }
+
+    function animate() {
+        if (!state.isAnimating) return;
+        state.animTime += 0.015;
+        const range = state.I[1] - state.I[0];
+        const minVal = state.I[0];
+        // Oscillation des points A et B dans l'intervalle I
+        state.a = minVal + range * (0.5 + 0.45 * Math.sin(state.animTime));
+        state.b = minVal + range * (0.5 + 0.45 * Math.cos(state.animTime * 0.7 + 1));
+        draw();
+        requestAnimationFrame(animate);
+    }
+
+    function toCanvas(x, y) { return { x: state.originX + x * config.scale, y: state.originY - y * config.scale }; }
+    function fromCanvasX(canvasX) { return (canvasX - state.originX) / config.scale; }
+
+    function draw() {
+        ctx.clearRect(0, 0, config.width, config.height);
+        
+        ctx.strokeStyle = '#f0f0f0'; ctx.lineWidth = 1;
+        for(let i = -30; i <= 30; i++) {
+            ctx.beginPath(); ctx.moveTo(state.originX + i * config.scale, 0); ctx.lineTo(state.originX + i * config.scale, config.height); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(0, state.originY - i * config.scale); ctx.lineTo(config.width, state.originY - i * config.scale); ctx.stroke();
+        }
+        ctx.strokeStyle = '#333'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, state.originY); ctx.lineTo(config.width, state.originY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(state.originX, 0); ctx.lineTo(state.originX, config.height); ctx.stroke();
+
+        ctx.strokeStyle = '#27ae60'; ctx.lineWidth = 3; ctx.beginPath();
+        let first = true;
+        for(let x = state.I[0]; x <= state.I[1]; x += 0.05) {
+            let val = state.f(x); if (isNaN(val) || !isFinite(val)) continue;
+            let p = toCanvas(x, val);
+            if(first) ctx.moveTo(p.x, p.y); else ctx.lineTo(p.x, p.y);
+            first = false;
+        }
+        ctx.stroke();
+
+        const pA = toCanvas(state.a, state.f(state.a)), pB = toCanvas(state.b, state.f(state.b));
+        ctx.strokeStyle = '#e74c3c'; ctx.setLineDash([5, 5]);
+        ctx.beginPath(); ctx.moveTo(pA.x, pA.y); ctx.lineTo(pB.x, pB.y); ctx.stroke();
+        ctx.setLineDash([]);
+
+        drawPoint(pA, "A", state.dragging === 'a');
+        drawPoint(pB, "B", state.dragging === 'b');
+
+        const tau = (state.f(state.b) - state.f(state.a)) / (state.b - state.a);
+        const trend = tau >= 0 ? "↗ Croissante" : "↘ Décroissante";
+        const color = tau >= 0 ? '#2ecc71' : '#e74c3c';
+
+        statsDiv.innerHTML = `
+            <div>$$\\color{#f1c40f}{${state.label}}$$</div>
+            <div>$$A(${state.a.toFixed(1)}; ${state.f(state.a).toFixed(1)}) \\quad B(${state.b.toFixed(1)}; ${state.f(state.b).toFixed(1)})$$</div>
+            <div>$$\\tau = \\frac{f(b)-f(a)}{b-a} = \\mathbf{${tau.toFixed(3)}}$$</div>
+            <div class="status-indicator" style="background: ${color}">${trend}</div>
+        `;
+        if (window.MathJax) MathJax.typesetPromise([statsDiv]);
+    }
+
+    function drawPoint(p, label, isDragging) {
+        ctx.fillStyle = isDragging ? '#f1c40f' : '#e74c3c';
+        ctx.beginPath(); ctx.arc(p.x, p.y, 8, 0, Math.PI * 2); ctx.fill();
+        ctx.strokeStyle = '#fff'; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = '#000'; ctx.font = "bold 14px Arial";
+        ctx.fillText(label, p.x + 12, p.y - 12);
+    }
+
+    canvas.addEventListener('mousedown', (e) => {
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        const pA = toCanvas(state.a, state.f(state.a)), pB = toCanvas(state.b, state.f(state.b));
+        if (Math.hypot(mx - pA.x, my - pA.y) < 20) state.dragging = 'a';
+        else if (Math.hypot(mx - pB.x, my - pB.y) < 20) state.dragging = 'b';
+        else state.dragging = 'pan';
+        state.lastMouseX = mx; state.lastMouseY = my;
+    });
+
+    window.addEventListener('mousemove', (e) => {
+        if (!state.dragging) return;
+        const rect = canvas.getBoundingClientRect();
+        const mx = e.clientX - rect.left, my = e.clientY - rect.top;
+        if (state.dragging === 'pan') {
+            state.originX += (mx - state.lastMouseX); state.originY += (my - state.lastMouseY);
+        } else {
+            let newX = Math.max(state.I[0], Math.min(state.I[1], fromCanvasX(mx)));
+            if (state.dragging === 'a' && Math.abs(newX - state.b) > 0.1) state.a = newX;
+            if (state.dragging === 'b' && Math.abs(newX - state.a) > 0.1) state.b = newX;
+        }
+        state.lastMouseX = mx; state.lastMouseY = my; draw();
+    });
+
+    window.addEventListener('mouseup', () => state.dragging = null);
+
+    function openModal() { document.getElementById('copyrightModal').style.display = 'block'; }
+    function closeModal() { document.getElementById('copyrightModal').style.display = 'none'; }
+
+    window.onload = () => changeType('poly');
+</script>
+
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h077","r17","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+
+</html>

@@ -1,0 +1,813 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cours Complet : Les Primitives (1ère & Terminale STI2D)</title>
+    
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$']],
+                displayMath: [['$$', '$$']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* Variables CSS (Accessibilité) */
+        :root { 
+            --bg-color: #fdfdfd; 
+            --text-color: #1a202c; 
+            --heading-color: #2b6cb0;
+            --surface-color: #edf2f7; 
+            --border-color: #cbd5e0;
+            --accent-color: #e53e3e;
+            --table-head: #e2e8f0;
+            --font-main: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --spacing: 1.6;
+            --font-size-base: 16px;
+        }
+
+        body.high-contrast { 
+            --bg-color: #000000; --text-color: #ffffff; --heading-color: #ffff00;
+            --surface-color: #1a1a1a; --border-color: #ffffff; --accent-color: #00ff00;
+            --table-head: #333333;
+        }
+
+        body.dys { 
+            --font-main: 'Comic Sans MS', 'OpenDyslexic', sans-serif;
+            --spacing: 2; --font-size-base: 18px;
+            letter-spacing: 0.1em; word-spacing: 0.2em;
+        }
+
+        body { 
+            font-family: var(--font-main); background-color: var(--bg-color); 
+            color: var(--text-color); line-height: var(--spacing);
+            font-size: var(--font-size-base); margin: 0; padding: 0;
+            transition: all 0.3s ease;
+        }
+
+        .container { max-width: 900px; margin: 0 auto; padding: 2rem; }
+
+        h1, h2, h3 { color: var(--heading-color); }
+        h1 { border-bottom: 3px solid var(--accent-color); padding-bottom: 0.5rem; }
+        h2 { margin-top: 2.5rem; border-bottom: 1px solid var(--border-color); padding-bottom: 0.3rem; }
+
+        .accessibility-panel {
+            background-color: var(--surface-color); padding: 1rem; border-radius: 8px;
+            margin-bottom: 2rem; display: flex; gap: 1rem; flex-wrap: wrap;
+            border: 1px solid var(--border-color);
+        }
+
+        button {
+            background-color: var(--heading-color); color: #ffffff;
+            border: 2px solid transparent; padding: 0.8rem 1.2rem;
+            border-radius: 6px; font-size: 1rem; cursor: pointer; font-weight: bold;
+            transition: all 0.2s;
+        }
+        button:hover { opacity: 0.9; transform: translateY(-2px); }
+        .high-contrast button { background-color: var(--bg-color); color: var(--heading-color); border: 2px solid var(--heading-color); }
+
+        .level-btn {
+            display: block; width: 100%; text-align: center; margin: 3rem 0;
+            padding: 1.2rem; font-size: 1.2rem; background-color: var(--accent-color);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+
+        .definition-box, .theorem-box {
+            background-color: var(--surface-color); border-left: 5px solid var(--heading-color);
+            padding: 1rem 1.5rem; margin: 1.5rem 0; border-radius: 0 8px 8px 0;
+        }
+        .theorem-box { border-left-color: var(--accent-color); }
+
+        table { width: 100%; border-collapse: collapse; margin: 2rem 0; background-color: var(--bg-color); }
+        th, td { border: 1px solid var(--border-color); padding: 1rem; text-align: center; }
+        th { background-color: var(--table-head); color: var(--text-color); font-weight: bold; }
+
+        .lab-controls {
+            display: flex; gap: 1rem; margin-bottom: 1rem; align-items: center; justify-content: center;
+            background: var(--surface-color); padding: 15px; border-radius: 8px;
+        }
+
+        .canvas-wrapper {
+            background: var(--bg-color); border: 2px solid var(--border-color);
+            border-radius: 8px; overflow: hidden; box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            touch-action: none;
+        }
+
+        canvas { display: block; width: 100%; max-width: 800px; height: auto; cursor: crosshair; }
+
+        .interactive-text {
+            text-align: center; font-size: 1.2rem; padding: 1rem;
+            background: var(--surface-color); border-radius: 8px; margin-top: 1rem;
+        }
+        
+        #liveResult { font-weight: bold; color: var(--accent-color); font-size: 1.4rem;}
+        
+        #advancedSections { display: none; animation: fadeIn 0.5s ease-in-out; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Styles de la modale (Popup) --- */
+        .modal {
+            display: none; position: fixed; z-index: 1000; left: 0; top: 0;
+            width: 100%; height: 100%; overflow: auto;
+            background-color: rgba(0,0,0,0.6); backdrop-filter: blur(3px);
+            opacity: 0; transition: opacity 0.3s ease;
+        }
+        .modal.show {
+            display: block; opacity: 1;
+        }
+        .modal-content {
+            background-color: var(--bg-color); color: var(--text-color);
+            margin: 10vh auto; padding: 2rem; border: 1px solid var(--border-color);
+            border-radius: 8px; width: 90%; max-width: 700px;
+            box-shadow: 0 5px 20px rgba(0,0,0,0.3);
+            position: relative; transform: translateY(-20px);
+            transition: transform 0.3s ease;
+        }
+        .modal.show .modal-content {
+            transform: translateY(0);
+        }
+        .close-modal {
+            color: var(--accent-color); float: right; font-size: 28px;
+            font-weight: bold; cursor: pointer; line-height: 1;
+        }
+        .close-modal:hover, .close-modal:focus {
+            color: var(--text-color); text-decoration: none;
+        }
+        .modal-content ul {
+            padding-left: 1.5rem;
+        }
+        .modal-content li {
+            margin-bottom: 0.8rem;
+        }
+        .modal-content a {
+            color: var(--heading-color);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="accessibility-panel">
+        <strong>Outils d'accessibilité :</strong>
+        <button onclick="document.body.classList.toggle('dys')">Mode Dyslexie</button>
+        <button onclick="document.body.classList.toggle('high-contrast')">Haut Contraste</button>
+    </div>
+
+    <h1>Cours Complet : Les Primitives (1ère &amp; Terminale STI2D)</h1>
+
+    <p style="background-color: var(--surface-color); border: 1px solid var(--border-color); border-left: 5px solid var(--heading-color); padding: 0.8rem 1.2rem; border-radius: 0 8px 8px 0;">
+        🗂️ <a href="index.html" style="color: var(--heading-color); font-weight: bold;">Retour à la carte des ressources</a>
+        &nbsp;·&nbsp; 📖 Sections 5 à 11 : programme officiel de <strong>Terminale STI2D</strong> (spécialité physique-chimie et mathématiques, BOEN n°8 du 25 juillet 2019) : primitives des fonctions usuelles et de leurs composées, linéarisation de cos² et sin², lien primitive-intégrale, cinématique.
+    </p>
+
+    <h2>1. L'intuition (Pour bien démarrer)</h2>
+    <p>En physique, si vous connaissez la position d'une voiture à chaque instant, vous pouvez calculer sa vitesse en dérivant. La <strong>primitive</strong>, c'est l'opération inverse. Si on vous donne la vitesse de la voiture, trouver la primitive revient à retrouver sa position d'origine.</p>
+
+    <h2>2. Fondements Théoriques</h2>
+    <div class="definition-box">
+        <h3>Définition</h3>
+        <p>Soit $f$ une fonction définie sur un intervalle $I$. On appelle primitive de $f$ sur $I$, toute fonction $F$ dérivable sur $I$ telle que pour tout réel $x$ de $I$ :</p>
+        $$F'(x) = f(x)$$
+    </div>
+
+    <div class="theorem-box">
+        <h3>Théorème d'existence et Unicité</h3>
+        <p>Toute fonction continue sur un intervalle $I$ admet des primitives sur $I$. Si $F$ est une primitive de $f$, alors toute autre primitive s'écrit $G(x) = F(x) + C$ (où $C$ est une constante réelle).</p>
+    </div>
+    
+    <h2>3. Opérations sur les primitives (Commun à tous)</h2>
+    <p>Comme pour la dérivation, les primitives possèdent des propriétés de calcul essentielles que l'on appelle la <strong>linéarité</strong>.</p>
+    
+    <div class="op-box">
+        <h3>A. Somme de fonctions</h3>
+        <p>Si $F$ est une primitive de $f$ et $G$ une primitive de $g$, alors une primitive de $f + g$ est : $$F + G$$</p>
+    </div>
+
+    <div class="op-box">
+        <h3>B. Multiplication par un réel (k)</h3>
+        <p>Si $F$ est une primitive de $f$, alors pour tout nombre réel $k$, une primitive de $k \times f$ est : $$k \times F$$</p>
+    </div>
+
+    <h2>4. Formules Usuelles (Classe de Première)</h2>
+    <p>En classe de Première, l'objectif principal est de maîtriser les primitives des fonctions polynômes. Voici les briques de base :</p>
+    <table>
+        <thead>
+            <tr>
+                <th>Fonction $f(x)$</th>
+                <th>Primitives $F(x)$</th>
+            </tr>
+        </thead>
+        <tbody>
+            <tr><td>$k$ (une constante, ex: $5$)</td><td>$kx + C$ (ex: $5x + C$)</td></tr>
+            <tr><td>$x$ (premier degré)</td><td>$\frac{1}{2}x^2 + C$</td></tr>
+            <tr><td>$x^2$ (second degré)</td><td>$\frac{1}{3}x^3 + C$</td></tr>
+            <tr><td>$x^3$ (troisième degré)</td><td>$\frac{1}{4}x^4 + C$</td></tr>
+        </tbody>
+    </table>
+    
+    <div class="definition-box">
+        <div style="display: flex; align-items: center; justify-content: space-between;">
+            <h3 style="margin: 0;">Exemple de combinaison</h3>
+            <button id="btnRandomEx" style="font-size: 0.9rem; padding: 0.4rem 0.8rem; background-color: var(--heading-color);">🔄 Générer un polynôme</button>
+        </div>
+        <p>Grâce à la règle de l'addition, on peut trouver la primitive d'un polynôme entier :</p>
+        <p id="random-fx">Si $f(x) = 3x^2 + 2x - 5$</p>
+        <p id="random-Fx">Alors sa primitive est $F(x) = x^3 + x^2 - 5x + C$</p>
+    </div>
+
+    <button id="btnTerm" class="level-btn">🔓 Terminale STI2D (spécialité PCM)</button>
+
+    <div id="advancedSections">
+        <h2>5. Formules Usuelles (Les outils de base de Terminale)</h2>
+        <p>Le tableau s'élargit en Terminale STI2D avec la fonction inverse, l'exponentielle et les fonctions trigonométriques :</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Fonction $f(x)$</th>
+                    <th>Primitives $F(x)$</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>$x^n$ ($n \in \mathbb{N}$)</td><td>$\frac{x^{n+1}}{n+1} + C$</td></tr>
+                <tr><td>$\frac{1}{x}$ (sur $]0\,;\,+\infty[$)</td><td>$\ln(x) + C$</td></tr>
+                <tr><td>$\frac{1}{x^n}$ ($n \geq 2$)</td><td>$-\frac{1}{(n-1)x^{n-1}} + C$</td></tr>
+                <tr><td>$\frac{1}{\sqrt{x}}$</td><td>$2\sqrt{x} + C$</td></tr>
+                <tr><td>$e^x$</td><td>$e^x + C$</td></tr>
+                <tr><td>$\cos(x)$</td><td>$\sin(x) + C$</td></tr>
+                <tr><td>$\sin(x)$</td><td>$-\cos(x) + C$</td></tr>
+            </tbody>
+        </table>
+        <div class="definition-box">
+            <h3>À retenir (Terminale STI2D)</h3>
+            <p>La fonction $\ln$ est <strong>la</strong> primitive de $x \mapsto \frac{1}{x}$ sur $]0\,;\,+\infty[$ qui s'annule en $1$. C'est le seul « nouveau » logarithme du programme : il sert pour les primitives de $\frac{u'}{u}$ (voir section 7), pour la demi-vie radioactive et le calcul de pH en physique-chimie.</p>
+        </div>
+
+        <h2>6. Primitives de $x \mapsto f(ax+b)$ (Terminale STI2D)</h2>
+        <p>Le programme de Terminale STI2D demande de savoir <strong>calculer des primitives de fonctions de la forme $x \mapsto f(ax+b)$</strong>, connaissant une primitive $F$ de $f$ :</p>
+        <div class="theorem-box">
+            <h3>Théorème (primitive d'une fonction affine composée)</h3>
+            <p>Si $F$ est une primitive de $f$ sur un intervalle $I$, alors pour tous réels $a \neq 0$ et $b$, une primitive sur $I$ de la fonction $x \mapsto f(ax+b)$ est :</p>
+            $$x \mapsto \frac{1}{a}F(ax+b)$$
+        </div>
+        <table>
+            <thead>
+                <tr>
+                    <th>Fonction $f(x)$</th>
+                    <th>Primitives $F(x)$</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>$(ax+b)^n$ ($n \in \mathbb{N}$)</td><td>$\frac{(ax+b)^{n+1}}{a(n+1)} + C$</td></tr>
+                <tr><td>$\frac{1}{ax+b}$ (intervalle où $ax+b &gt; 0$)</td><td>$\frac{1}{a}\ln(ax+b) + C$</td></tr>
+                <tr><td>$e^{ax+b}$</td><td>$\frac{1}{a}e^{ax+b} + C$</td></tr>
+                <tr><td>$\cos(ax+b)$</td><td>$\frac{1}{a}\sin(ax+b) + C$</td></tr>
+                <tr><td>$\sin(ax+b)$</td><td>$-\frac{1}{a}\cos(ax+b) + C$</td></tr>
+            </tbody>
+        </table>
+        <div class="definition-box">
+            <h3>Exemple corrigé</h3>
+            <p>Soit $f(x) = (3x-1)^4$. On reconnaît $u(x) = 3x-1$, donc $u'(x) = 3$ :</p>
+            $$f(x) = \frac{1}{3} \times 3(3x-1)^4 = \frac{1}{3}\,u'(x)\,u(x)^4$$
+            <p>Une primitive est donc $F(x) = \frac{1}{3} \times \frac{(3x-1)^5}{5} = \frac{(3x-1)^5}{15} + C$. <em>Vérification : $F'(x) = \frac{5 \times 3(3x-1)^4}{15} = (3x-1)^4$ ✓</em></p>
+        </div>
+
+        <h2>7. Fonctions Composées : formes $u'(x)\,f(u(x))$ (Terminale STI2D)</h2>
+        <div class="theorem-box">
+            <h3>Cas général (primitive de $u' f(u)$)</h3>
+            <p>Si $u$ est dérivable sur un intervalle $I$ et si $F$ est une primitive de $f$, alors une primitive sur $I$ de la fonction $x \mapsto u'(x) \times f(u(x))$ est :</p>
+            $$x \mapsto F(u(x))$$
+        </div>
+        <p>La méthode consiste à <strong>repérer une fonction $u$ et la présence de sa dérivée $u'$</strong> (éventuellement à une constante multiplicative près). Les formes attendues au programme de Terminale STI2D sont :</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Forme reconnue $f(x)$</th>
+                    <th>Primitive $F(x)$</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr><td>$u'(x) \cdot u(x)^n$ ($n$ entier relatif, $n \neq -1$)</td><td>$\frac{u(x)^{n+1}}{n+1} + C$</td></tr>
+                <tr><td>$u'(x) \cdot \cos(u(x))$</td><td>$\sin(u(x)) + C$</td></tr>
+                <tr><td>$u'(x) \cdot \sin(u(x))$</td><td>$-\cos(u(x)) + C$</td></tr>
+                <tr><td>$u'(x) \cdot e^{u(x)}$</td><td>$e^{u(x)} + C$</td></tr>
+                <tr><td>$\dfrac{u'(x)}{u(x)}$ ($u(x) &gt; 0$)</td><td>$\ln(u(x)) + C$</td></tr>
+                <tr><td>$\dfrac{u'(x)}{u(x)^2}$</td><td>$-\dfrac{1}{u(x)} + C$</td></tr>
+            </tbody>
+        </table>
+        <div class="definition-box">
+            <h3>Exemples corrigés</h3>
+            <p>① $f(x) = 2x\,(x^2+3)^4$ : poser $u(x) = x^2+3$, donc $u'(x) = 2x$ (présent !). Forme $u'u^4$ :</p>
+            $$F(x) = \frac{(x^2+3)^5}{5} + C$$
+            <p>② $f(x) = \dfrac{2x+1}{x^2+x+1}$ : poser $u(x) = x^2+x+1$, donc $u'(x) = 2x+1$. Forme $\dfrac{u'}{u}$ :</p>
+            $$F(x) = \ln(x^2+x+1) + C$$
+            <p>③ $f(x) = 4x\,\cos(x^2)$ : poser $u(x) = x^2$, $u'(x) = 2x$ et $4x = 2 \times 2x$. Forme $2\,u'\cos u$ :</p>
+            $$F(x) = 2\sin(x^2) + C$$
+        </div>
+
+        <h2>8. Linéarisation : primitives de $\cos^2$ et $\sin^2$ (Terminale STI2D)</h2>
+        <p>Dans le chapitre « Nombres complexes » de Terminale STI2D, les formules d'addition et de duplication permettent de <strong>linéariser</strong> $\cos^2$ et $\sin^2$ — le programme demande explicitement une « application aux calculs de primitives » :</p>
+        $$\cos^2(x) = \frac{1+\cos(2x)}{2} \qquad \qquad \sin^2(x) = \frac{1-\cos(2x)}{2}$$
+        <div class="definition-box">
+            <h3>Exemples corrigés</h3>
+            <p>① Primitive de $t \mapsto \cos^2(3t)$ : on linéarise, $\cos^2(3t) = \frac{1+\cos(6t)}{2}$, puis on intègre terme à terme (section 6 avec $a = 6$) :</p>
+            $$F(t) = \frac{t}{2} + \frac{\sin(6t)}{12} + C$$
+            <p>② Primitive de $t \mapsto \sin^2(\omega t)$ (avec $\omega &gt; 0$) :</p>
+            $$F(t) = \frac{t}{2} - \frac{\sin(2\omega t)}{4\omega} + C$$
+        </div>
+        <p><strong>Lien physique :</strong> la valeur moyenne de $\cos^2$ ou de $\sin^2$ sur une période vaut $\frac{1}{2}$ : c'est ce qui explique le facteur $\frac{1}{2}$ (ou $\frac{\sqrt{2}}{2}$ en valeur efficace) dans la puissance active d'un dipôle en régime sinusoïdal.</p>
+
+        <h2>9. Primitive et intégrale : le théorème fondamental (Terminale STI2D)</h2>
+        <div class="theorem-box">
+            <h3>Intégrale et primitive</h3>
+            <p>Soit $f$ une fonction continue sur un intervalle contenant $a$ et $b$, et $F$ une primitive de $f$ :</p>
+            $$\int_a^b f(x)\,\text{d}x = F(b) - F(a)$$
+            <p>De plus, la fonction $x \mapsto \int_a^x f(t)\,\text{d}t$ (intégrale dépendant de sa borne supérieure) est <strong>la primitive de $f$ qui s'annule en $a$</strong> : en distinguant le statut du paramètre $a$, de la variable $x$ et de la variable muette $t$.</p>
+        </div>
+        <ul>
+            <li>Cas $a &gt; b$ : $\displaystyle\int_a^b f(x)\,\text{d}x = -\int_b^a f(x)\,\text{d}x$.</li>
+            <li><strong>Valeur moyenne</strong> de $f$ sur $[a\,;b]$ : $\displaystyle f_{\text{moy}} = \frac{1}{b-a}\int_a^b f(x)\,\text{d}x$.</li>
+            <li>Pour $f$ positive, $\int_a^b f(x)\,\text{d}x$ est l'<strong>aire sous la courbe</strong> entre $a$ et $b$ ; la méthode des rectangles l'approche par $\sum f(x_i)\Delta x_i$ (voir activité 2).</li>
+            <li><strong>Capacités attendues :</strong> calculer l'intégrale d'une fonction sur $[a\,;b]$, une valeur moyenne, une aire sous une courbe ou entre deux courbes.</li>
+        </ul>
+
+        <h2>10. Application : la primitive en cinématique (lien physique)</h2>
+        <p>Le programme de Terminale STI2D demande de « <strong>remobiliser la notion de primitive dans le cadre de la cinématique</strong> étudiée en physique ». Position $x(t)$, vitesse $v(t)$ et accélération $a(t)$ sont reliées par la dérivation :</p>
+        $$v(t) = x'(t) \qquad \qquad a(t) = v'(t)$$
+        <p>Retrouver la vitesse depuis l'accélération, ou la position depuis la vitesse, c'est donc <strong>calculer des primitives</strong> ; la constante d'intégration est fixée par les conditions initiales.</p>
+        <div class="definition-box">
+            <h3>Exemple corrigé</h3>
+            <p>Un mobile a une accélération $a(t) = 6t$ (en $\text{m·s}^{-2}$), une vitesse $v(0) = 2$ $\text{m·s}^{-1}$ et une position $x(0) = 5$ m.</p>
+            <p>① $v$ est une primitive de $a$ : $v(t) = 3t^2 + k$. Comme $v(0) = 2$, on obtient $k = 2$, donc $v(t) = 3t^2 + 2$.</p>
+            <p>② $x$ est une primitive de $v$ : $x(t) = t^3 + 2t + k'$. Comme $x(0) = 5$, on obtient $k' = 5$, donc $x(t) = t^3 + 2t + 5$.</p>
+        </div>
+
+        <h2>11. Laboratoire Interactif : Lien entre Primitive et Intégrale</h2>
+        <p>Même si une fonction a une équation extrêmement complexe, <strong>elle possède toujours une primitive si elle est continue</strong>. Cette primitive correspond à l'aire sous la courbe accumulée depuis un point de départ.</p>
+        <p><strong>Instruction :</strong> Cliquez sur "Générer une fonction complexe" pour créer une nouvelle fonction aléatoire. Survolez ensuite le graphique : la zone colorée calcule numériquement l'intégrale (la primitive $F(x)$) en temps réel.</p>
+
+        <div class="lab-controls">
+            <button id="newFuncBtn" style="background-color: var(--accent-color);">🔄 Générer une fonction complexe aléatoire</button>
+        </div>
+
+        <div class="interactive-text" id="mathFormula">
+            Génération en cours...
+        </div>
+
+        <div class="canvas-wrapper">
+            <canvas id="mathCanvas" width="800" height="400"></canvas>
+        </div>
+        
+        <div class="interactive-text">
+            Valeur de la primitive (l'aire) calculée pour <span id="valX">x = 0.00</span> :<br>
+            <span id="liveResult">F(x) = 0.000</span>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 4rem; padding-top: 2rem; border-top: 1px solid var(--border-color);">
+        <button id="btnCopyright" style="background-color: var(--surface-color); color: var(--text-color); border: 1px solid var(--border-color);">© Droits d'auteur</button>
+    </div>
+</div>
+
+<div id="copyrightModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+        <h2>⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
+        <p><strong>Auteur :</strong> Yann Merdy (<a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>) - Mars 2026 · Mise à jour Terminale STI2D : décembre 2026</p>
+        
+        <h3>Licence d'Utilisation Non Commerciale</h3>
+        <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ("Cours Complet : Les Primitives") sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
+        
+        <h3>Conditions :</h3>
+        <ul>
+            <li><strong>Utilisation Privée et Éducative (Autorisée) :</strong> Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.</li>
+            <li><strong>Utilisation Commerciale (Interdite) :</strong> Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.</li>
+            <li><strong>Attribution :</strong> Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</li>
+        </ul>
+        <p>Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
+    </div>
+</div>
+
+<script>
+    // --- Générateur de polynôme aléatoire ---
+    function formatPoly(coeffs) {
+        let str = "";
+        let isFirst = true;
+        for (let [c, p] of coeffs) {
+            if (c === 0) continue;
+            let sign = c > 0 ? (isFirst ? "" : " + ") : (isFirst ? "-" : " - ");
+            let absC = Math.abs(c);
+            let cStr = (absC === 1 && p > 0) ? "" : absC.toString();
+            let xStr = p === 0 ? "" : (p === 1 ? "x" : `x^{${p}}`);
+            str += sign + cStr + xStr;
+            isFirst = false;
+        }
+        return str === "" ? "0" : str;
+    }
+
+    function generateRandomExample() {
+        // Choix de coefficients pour la primitive (F) afin d'obtenir des entiers propres
+        let A = Math.floor(Math.random() * 7) - 3; // de -3 à 3
+        if (A === 0) A = (Math.random() > 0.5 ? 1 : -1); 
+        let B = Math.floor(Math.random() * 11) - 5; // de -5 à 5
+        let C = Math.floor(Math.random() * 11) - 5; // de -5 à 5
+        if (A === 0 && B === 0 && C === 0) C = 1;
+
+        // Dérivée pour obtenir la fonction initiale f(x)
+        let a = 3 * A;
+        let b = 2 * B;
+        let c = C;
+
+        let fxStr = formatPoly([[a, 2], [b, 1], [c, 0]]);
+        let FxStr = formatPoly([[A, 3], [B, 2], [C, 1]]) + " + C";
+
+        const p_fx = document.getElementById("random-fx");
+        const p_Fx = document.getElementById("random-Fx");
+
+        p_fx.innerHTML = `Si $f(x) = ${fxStr}$`;
+        p_Fx.innerHTML = `Alors sa primitive est $F(x) = ${FxStr}$`;
+
+        // Rafraîchir l'affichage MathJax
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise([p_fx, p_Fx]);
+        }
+    }
+
+    document.getElementById('btnRandomEx').addEventListener('click', generateRandomExample);
+
+
+    // --- Gestion de l'affichage Terminale ---
+    const btnTerm = document.getElementById('btnTerm');
+    const advancedSections = document.getElementById('advancedSections');
+    let isTerminaleInitialized = false;
+
+    btnTerm.addEventListener('click', () => {
+        if (advancedSections.style.display === 'none' || advancedSections.style.display === '') {
+            advancedSections.style.display = 'block';
+            btnTerm.innerHTML = '🔒 Masquer la section Terminale STI2D';
+            btnTerm.style.backgroundColor = 'var(--text-color)';
+            
+            if (!isTerminaleInitialized) {
+                initNewFunction();
+                isTerminaleInitialized = true;
+            }
+        } else {
+            advancedSections.style.display = 'none';
+            btnTerm.innerHTML = '🔓 Terminale STI2D (spécialité PCM)';
+            btnTerm.style.backgroundColor = 'var(--accent-color)';
+        }
+    });
+
+
+    // --- Laboratoire Interactif ---
+    const canvas = document.getElementById('mathCanvas');
+    const ctx = canvas.getContext('2d');
+    const valXDisplay = document.getElementById('valX');
+    const liveResultDisplay = document.getElementById('liveResult');
+    const mathFormulaDisplay = document.getElementById('mathFormula');
+    
+    let mouseX = 400; 
+    let currentProblem = null;
+    const tMax = 6; 
+
+    function formatNb(num) {
+        return parseFloat(num.toFixed(2)).toString().replace(/\./g, '{,}');
+    }
+
+    function getSimpsonsIntegral(func, a, b) {
+        if (a === b) return 0;
+        if (b < a) return -getSimpsonsIntegral(func, b, a);
+        const n = 150; 
+        const h = (b - a) / n;
+        let sum = func(a) + func(b);
+        for (let i = 1; i < n; i++) {
+            sum += func(a + i * h) * (i % 2 === 0 ? 2 : 4);
+        }
+        return (h / 3) * sum;
+    }
+
+    function generateRandomProblem() {
+        let A = parseFloat(((Math.random() * 2 + 1) * (Math.random() < 0.5 ? 1 : -1)).toFixed(1)); 
+        let a2 = parseFloat(((Math.random() * 2 + 0.5) * (Math.random() < 0.5 ? 1 : -1)).toFixed(1));
+        let a0 = parseFloat(((Math.random() * 3 + 1) * (Math.random() < 0.5 ? 1 : -1)).toFixed(1));
+        let b = parseFloat((Math.random() * 1.5 + 1.1).toFixed(1)); 
+
+        const forms = ["cos_poly", "poly_sin", "exp_cos", "inv_poly", "sin_exp"];
+        let form = forms[Math.floor(Math.random() * forms.length)];
+
+        let fTex, func;
+
+        if (form === "cos_poly") {
+            fTex = `${formatNb(A)}\\cos(${formatNb(a2)}t^2 ${a0 > 0 ? '+' : ''} ${formatNb(a0)})`;
+            func = (t) => A * Math.cos(a2 * t * t + a0);
+        } 
+        else if (form === "poly_sin") {
+            fTex = `${formatNb(a2)}(${formatNb(A)}\\sin(t))^2 ${a0 > 0 ? '+' : ''} ${formatNb(a0)}`;
+            func = (t) => a2 * Math.pow(A * Math.sin(t), 2) + a0;
+        }
+        else if (form === "exp_cos") {
+            fTex = `${formatNb(A)} \\times ${formatNb(b)}^{\\cos(t)}`;
+            func = (t) => A * Math.pow(b, Math.cos(t));
+        }
+        else if (form === "inv_poly") {
+            a2 = Math.abs(a2); a0 = Math.abs(a0) + 0.5; 
+            fTex = `\\dfrac{${formatNb(A * 5)}}{${formatNb(a2)}t^2 + ${formatNb(a0)}}`;
+            func = (t) => (A * 5) / (a2 * t * t + a0);
+        }
+        else if (form === "sin_exp") {
+            fTex = `${formatNb(A)}\\sin(${formatNb(b)}^t)`;
+            func = (t) => A * Math.sin(Math.pow(b, t));
+        }
+
+        let min_y = 0;
+        let max_y = 0;
+        for(let t = 0; t <= tMax; t += 0.05) {
+            let val = func(t);
+            if (val < min_y) min_y = val;
+            if (val > max_y) max_y = val;
+        }
+        let range = max_y - min_y;
+        if (range < 2) range = 2; 
+
+        return { func: func, fTex: fTex, yMin: min_y - 0.2 * range, yMax: max_y + 0.2 * range };
+    }
+
+    function drawGraph() {
+        if (!currentProblem || advancedSections.style.display === 'none') return;
+        
+        const width = canvas.width;
+        const height = canvas.height;
+        const padding = 50;
+        const scaleX = (width - padding * 2) / tMax;
+        const scaleY = (height - padding * 2) / (currentProblem.yMax - currentProblem.yMin);
+
+        const style = getComputedStyle(document.body);
+        const bgColor = style.getPropertyValue('--bg-color').trim();
+        const textColor = style.getPropertyValue('--text-color').trim();
+        const accentColor = style.getPropertyValue('--accent-color').trim();
+        const borderColor = style.getPropertyValue('--border-color').trim();
+
+        ctx.fillStyle = bgColor;
+        ctx.fillRect(0, 0, width, height);
+
+        const toPixX = (mathX) => padding + mathX * scaleX;
+        const toPixY = (mathY) => height - padding - (mathY - currentProblem.yMin) * scaleY;
+
+        let zeroY = toPixY(0);
+        if(0 < currentProblem.yMin) zeroY = height - padding;
+        if(0 > currentProblem.yMax) zeroY = padding;
+
+        ctx.strokeStyle = borderColor;
+        ctx.lineWidth = 1;
+        for(let i=0; i<=tMax; i++) {
+            ctx.beginPath(); ctx.moveTo(toPixX(i), padding); ctx.lineTo(toPixX(i), height - padding); ctx.stroke();
+            ctx.fillStyle = textColor; ctx.fillText(i, toPixX(i) - 4, zeroY + 15);
+        }
+
+        ctx.strokeStyle = textColor;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(padding, padding / 2); 
+        ctx.lineTo(padding, height - padding);
+        ctx.moveTo(padding, zeroY); 
+        ctx.lineTo(width - padding / 2, zeroY);
+        ctx.stroke();
+
+        let currentMathX = (mouseX - padding) / scaleX;
+        currentMathX = Math.max(0, Math.min(tMax, currentMathX));
+
+        ctx.fillStyle = accentColor;
+        ctx.beginPath();
+        ctx.moveTo(toPixX(0), zeroY);
+        for(let t = 0; t <= currentMathX; t += 0.05) {
+            ctx.lineTo(toPixX(t), toPixY(currentProblem.func(t)));
+        }
+        ctx.lineTo(toPixX(currentMathX), zeroY);
+        ctx.closePath();
+        ctx.globalAlpha = 0.4;
+        ctx.fill();
+        ctx.globalAlpha = 1.0;
+
+        ctx.strokeStyle = textColor;
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for(let t = 0; t <= tMax; t += 0.05) {
+            if(t===0) ctx.moveTo(toPixX(t), toPixY(currentProblem.func(t)));
+            else ctx.lineTo(toPixX(t), toPixY(currentProblem.func(t)));
+        }
+        ctx.stroke();
+
+        ctx.strokeStyle = accentColor;
+        ctx.setLineDash([5, 5]);
+        ctx.beginPath();
+        ctx.moveTo(toPixX(currentMathX), zeroY);
+        ctx.lineTo(toPixX(currentMathX), toPixY(currentProblem.func(currentMathX)));
+        ctx.stroke();
+        ctx.setLineDash([]); 
+
+        const integralValue = getSimpsonsIntegral(currentProblem.func, 0, currentMathX);
+        valXDisplay.textContent = `x = ${currentMathX.toFixed(2)}`;
+        liveResultDisplay.textContent = `F(x) = ${integralValue.toFixed(3)}`;
+    }
+
+    function initNewFunction() {
+        currentProblem = generateRandomProblem();
+        mouseX = canvas.width / 2; 
+        
+        mathFormulaDisplay.innerHTML = `Fonction étudiée : $$f(t) = ${currentProblem.fTex}$$ <br> Primitive cherchée : $$F(x) = \\int_{0}^{x} f(t) dt$$`;
+        
+        if (window.MathJax && window.MathJax.typesetPromise) {
+            window.MathJax.typesetPromise([mathFormulaDisplay]).then(drawGraph);
+        } else {
+            drawGraph();
+        }
+    }
+
+    function updateMousePos(evt) {
+        if (!isTerminaleInitialized || advancedSections.style.display === 'none') return;
+        const rect = canvas.getBoundingClientRect();
+        const scale = canvas.width / rect.width; 
+        mouseX = (evt.clientX - rect.left) * scale;
+        drawGraph();
+    }
+
+    canvas.addEventListener('mousemove', updateMousePos);
+    canvas.addEventListener('touchmove', (evt) => {
+        if (advancedSections.style.display === 'none') return;
+        evt.preventDefault();
+        updateMousePos(evt.touches[0]);
+    }, { passive: false });
+
+    document.getElementById('newFuncBtn').addEventListener('click', initNewFunction);
+
+    const observer = new MutationObserver(() => {
+        if(isTerminaleInitialized && advancedSections.style.display !== 'none') drawGraph();
+    });
+    observer.observe(document.body, { attributes: true, attributeFilter: ['class'] });
+
+    // --- Gestion de la modale Droits d'auteur ---
+    const modal = document.getElementById("copyrightModal");
+    const btnCopyright = document.getElementById("btnCopyright");
+    const spanClose = document.getElementsByClassName("close-modal")[0];
+
+    btnCopyright.addEventListener('click', () => {
+        modal.style.display = "block";
+        void modal.offsetWidth;
+        modal.classList.add("show");
+    });
+
+    spanClose.addEventListener('click', () => {
+        modal.classList.remove("show");
+        setTimeout(() => {
+            modal.style.display = "none";
+        }, 300); 
+    });
+
+    window.addEventListener('click', (event) => {
+        if (event.target === modal) {
+            modal.classList.remove("show");
+            setTimeout(() => {
+                modal.style.display = "none";
+            }, 300);
+        }
+    });
+
+</script>
+
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h137","r21","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

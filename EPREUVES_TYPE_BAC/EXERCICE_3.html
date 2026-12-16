@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>BAC BLANC - Exercice 3 avec Corrections</title>
+    
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #f0f2f5;
+            --page-bg: #ffffff;
+            --text-color: #000000;
+        }
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            font-size: 12pt;
+            line-height: 1.5;
+        }
+        .controls {
+            text-align: center;
+            margin-bottom: 20px;
+        }
+        .btn-regenerate {
+            background-color: #2c3e50;
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            font-size: 16px;
+            cursor: pointer;
+            border-radius: 5px;
+            font-family: Arial, sans-serif;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            transition: background 0.3s;
+        }
+        .btn-regenerate:hover { background-color: #1a252f; }
+        
+        .btn-correction {
+            background-color: #16a085;
+            color: white;
+            border: none;
+            padding: 4px 10px;
+            font-size: 10pt;
+            cursor: pointer;
+            border-radius: 4px;
+            font-family: Arial, sans-serif;
+            margin-left: 10px;
+            vertical-align: middle;
+            transition: background 0.3s;
+        }
+        .btn-correction:hover { background-color: #117a65; }
+
+        .page {
+            background-color: var(--page-bg);
+            max-width: 21cm;
+            margin: 0 auto 20px auto;
+            padding: 2cm;
+            box-shadow: 0 0 10px rgba(0,0,0,0.1);
+            position: relative;
+        }
+        .section-title { font-size: 14pt; font-weight: bold; margin-top: 1.5cm; margin-bottom: 0.5cm; }
+        .canvas-container { text-align: center; margin: 20px 0; }
+        canvas { border: 1px solid transparent; }
+        
+        .table-probas {
+            width: 80%;
+            margin: 20px auto;
+            border-collapse: collapse;
+        }
+        .table-probas th, .table-probas td {
+            border: 1px solid black;
+            padding: 10px;
+            text-align: center;
+        }
+        
+        li { margin-bottom: 10px; }
+
+        /* Styles pour la modale */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0; 
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(2px);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto; 
+            padding: 30px;
+            border: 1px solid #888;
+            width: 80%; 
+            max-width: 800px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            font-family: 'Times New Roman', Times, serif;
+            font-size: 12pt;
+            line-height: 1.6;
+            position: relative;
+        }
+        .close-btn {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            position: absolute;
+            top: 15px;
+            right: 20px;
+        }
+        .close-btn:hover, .close-btn:focus {
+            color: black;
+            text-decoration: none;
+        }
+        .correction-title {
+            color: #16a085;
+            border-bottom: 2px solid #16a085;
+            padding-bottom: 5px;
+            margin-top: 0;
+        }
+        .methode-box {
+            background-color: #e8f8f5;
+            border-left: 4px solid #16a085;
+            padding: 10px 15px;
+            margin: 15px 0;
+            border-radius: 0 4px 4px 0;
+        }
+
+        @media print {
+            body { background-color: white; padding: 0; }
+            .controls, .btn-correction, .modal { display: none !important; }
+            .page { box-shadow: none; margin: 0; padding: 1.5cm; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="controls">
+        <button class="btn-regenerate" onclick="generateExam()">Générer de nouvelles valeurs</button>
+    </div>
+
+    <div class="page">
+        <div class="section-title">Exercice 3 (5 points)</div>
+        <div id="exo3-texte"></div>
+        
+        <div class="canvas-container" style="margin-top: 1cm;">
+            <canvas id="canvas-tree" width="500" height="300"></canvas>
+            <div><button class="btn-correction" onclick="openModal('q3')">Correction détaillée de l'arbre</button></div>
+        </div>
+    </div>
+
+    <div id="correction-modal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn" onclick="closeModal()">&times;</span>
+            <h2 class="correction-title">Correction détaillée</h2>
+            <div id="modal-body"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- UTILITAIRES ---
+        const rand = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+        let currentCorrections = {}; // Stocke les corrections générées
+
+        // --- GESTION DE LA MODALE ---
+        function openModal(questionId) {
+            const modalBody = document.getElementById('modal-body');
+            modalBody.innerHTML = currentCorrections[questionId];
+            document.getElementById('correction-modal').style.display = "block";
+            // Demande à MathJax de formater les équations nouvellement injectées
+            MathJax.typesetPromise([modalBody]);
+
+            // Si c'est la question 3, on dessine l'arbre de correction après un très court délai pour laisser le DOM s'actualiser
+            if (questionId === 'q3' && window.drawCorrectionTree) {
+                setTimeout(window.drawCorrectionTree, 10);
+            }
+        }
+
+        function closeModal() {
+            document.getElementById('correction-modal').style.display = "none";
+        }
+
+        // Fermer la modale si on clique en dehors
+        window.onclick = function(event) {
+            const modal = document.getElementById('correction-modal');
+            if (event.target == modal) {
+                modal.style.display = "none";
+            }
+        }
+
+        // --- GÉNÉRATION DES DONNÉES ET CORRECTIONS ---
+        function generateExam() {
+            generateExo3();
+            MathJax.typesetPromise();
+        }
+
+        function generateExo3() {
+            const banquesExo3 = [
+                {
+                    pop: "salariés d'une entreprise",
+                    cat1: "Cadres", cat2: "Employés",
+                    prop1: "Parlent anglais", prop2: "Ne parlent pas anglais",
+                    varC1: "C", varC2: "E", varP1: "A",
+                    defC1: "le salarié interrogé est un cadre", defC2: "le salarié interrogé est un employé",
+                    defP1: "le salarié interrogé parle anglais", defP2: "le salarié interrogé ne parle pas anglais",
+                    phraseC1: "des cadres", phraseP1: "parlent anglais",
+                    interroge: "un salarié", pronom: "il", cat1_fem: false
+                },
+                {
+                    pop: "élèves d'un lycée",
+                    cat1: "Filles", cat2: "Garçons",
+                    prop1: "Pratiquent un sport", prop2: "Ne pratiquent aucun sport",
+                    varC1: "F", varC2: "G", varP1: "S",
+                    defC1: "l'élève interrogé est une fille", defC2: "l'élève interrogé est un garçon",
+                    defP1: "l'élève interrogé pratique un sport", defP2: "l'élève interrogé ne pratique aucun sport",
+                    phraseC1: "des filles", phraseP1: "pratiquent un sport",
+                    interroge: "un élève", pronom: "il", cat1_fem: true
+                },
+                {
+                    pop: "pièces produites par une usine",
+                    cat1: "Atelier 1", cat2: "Atelier 2",
+                    prop1: "Ont un défaut", prop2: "N'ont aucun défaut",
+                    varC1: "U", varC2: "D", varP1: "F",
+                    defC1: "la pièce provient de l'atelier 1", defC2: "la pièce provient de l'atelier 2",
+                    defP1: "la pièce a un défaut", defP2: "la pièce n'a aucun défaut",
+                    phraseC1: "des pièces de l'atelier 1", phraseP1: "ont un défaut",
+                    interroge: "une pièce", pronom: "elle", cat1_fem: true
+                }
+            ];
+
+            const ctx = banquesExo3[rand(0, 2)];
+            const tot = rand(100, 250); 
+            const nC1 = Math.floor(tot * rand(30, 45) / 100); 
+            const nC2 = tot - nC1;
+            const nP1_C1 = Math.floor(nC1 * rand(20, 70) / 100); 
+            const nP1_C2 = Math.floor(nC2 * rand(10, 30) / 100);
+            
+            const nP2_C1 = nC1 - nP1_C1;
+            const nP2_C2 = nC2 - nP1_C2;
+            const totP1 = nP1_C1 + nP1_C2;
+            const totP2 = tot - totP1;
+            const pct = Math.floor((nP1_C1/nC1)*100);
+
+            // Construction de l'interface de l'exercice
+            document.getElementById('exo3-texte').innerHTML = `
+                <p>Les ${tot} ${ctx.pop} se répartissent de la façon suivante :</p>
+                <table class="table-probas">
+                    <tr><th></th><th>${ctx.cat1}</th><th>${ctx.cat2}</th><th>TOTAL</th></tr>
+                    <tr><th>${ctx.prop1}</th><td>${nP1_C1}</td><td>${nP1_C2}</td><td>${totP1}</td></tr>
+                    <tr><th>${ctx.prop2}</th><td>${nP2_C1}</td><td>${nP2_C2}</td><td>${totP2}</td></tr>
+                    <tr><th>TOTAL</th><td>${nC1}</td><td>${nC2}</td><td>${tot}</td></tr>
+                </table>
+                <p>Dans cet exercice, les résultats seront donnés sous forme fractionnaire.</p>
+                <ol>
+                    <li>
+                        <ol type="a">
+                            <li>Calculer la fréquence de la catégorie « ${ctx.cat2} » avec la propriété « ${ctx.prop1} ». <button class="btn-correction" onclick="openModal('q1a')">Correction</button></li>
+                            <li>Calculer la fréquence de ceux de la propriété « ${ctx.prop2} » parmi la catégorie « ${ctx.cat1} ». <button class="btn-correction" onclick="openModal('q1b')">Correction</button></li>
+                        </ol>
+                    </li>
+                    <li>On tire au sort ${ctx.interroge} au hasard. On note les événements :<br>
+                    $${ctx.varC1}$ : « ${ctx.defC1} » ;<br>
+                    $${ctx.varC2}$ : « ${ctx.defC2} » ;<br>
+                    $${ctx.varP1}$ : « ${ctx.defP1} » ;<br>
+                    $\\overline{${ctx.varP1}}$ : « ${ctx.defP2} ».<br>
+                        <ol type="a">
+                            <li>Traduire par une phrase l'événement $${ctx.varC1} \\cap \\overline{${ctx.varP1}}$. <button class="btn-correction" onclick="openModal('q2a')">Correction</button></li>
+                            <li>Calculer $P(${ctx.varC1} \\cap ${ctx.varP1})$, $P(\\overline{${ctx.varP1}})$ et $P(${ctx.varC2} \\cap ${ctx.varP1})$. <button class="btn-correction" onclick="openModal('q2b')">Correction</button></li>
+                            <li>Calculer $P_{${ctx.varP1}}(${ctx.varC2})$. <button class="btn-correction" onclick="openModal('q2c')">Correction</button></li>
+                            <li>Sachant que ${ctx.interroge} appartient à la catégorie ${ctx.cat2}, calculer la probabilité qu'${ctx.pronom} vérifie la propriété « ${ctx.prop2} ». <button class="btn-correction" onclick="openModal('q2d')">Correction</button></li>
+                            <li>Définir à l'aide d'une probabilité conditionnelle la proposition : « ${pct}\\% ${ctx.phraseC1} ${ctx.phraseP1} ». <button class="btn-correction" onclick="openModal('q2e')">Correction</button></li>
+                        </ol>
+                    </li>
+                    <li>Compléter l'arbre suivant avec les valeurs fractionnaires :</li>
+                </ol>`;
+
+            // Génération des contenus didactiques des corrections
+            currentCorrections = {
+                'q1a': `
+                    <div class="methode-box">
+                        <strong>Méthode et Définition :</strong><br>
+                        La fréquence globale d'une sous-population se calcule en faisant le quotient de son effectif par l'effectif total de la population.<br>
+                        Formule : $f = \\frac{\\text{Effectif de la sous-population}}{\\text{Effectif Total}}$
+                    </div>
+                    <p>On cherche la fréquence de « ${ctx.cat2} » avec « ${ctx.prop1} ».</p>
+                    <ul>
+                        <li>On lit dans le tableau l'effectif correspondant à l'intersection de la colonne "${ctx.cat2}" et de la ligne "${ctx.prop1}" : il y en a <strong>${nP1_C2}</strong>.</li>
+                        <li>L'effectif total est de <strong>${tot}</strong>.</li>
+                    </ul>
+                    <p><strong>Réponse :</strong> La fréquence est de $$\\frac{${nP1_C2}}{${tot}}$$</p>
+                `,
+                
+                'q1b': `
+                    <div class="methode-box">
+                        <strong>Méthode et Définition (Fréquence conditionnelle ou marginale) :</strong><br>
+                        Le mot-clé "parmi" indique que l'on restreint notre population totale de référence à un sous-groupe (ici, la catégorie « ${ctx.cat1} »). On ne divise plus par le total global, mais par le total de ce sous-groupe.<br>
+                        Formule : $f_A(B) = \\frac{\\text{Effectif}(A \\cap B)}{\\text{Effectif}(A)}$
+                    </div>
+                    <p>On cherche la fréquence de « ${ctx.prop2} » parmi « ${ctx.cat1} ».</p>
+                    <ul>
+                        <li>L'effectif total de la catégorie de référence "${ctx.cat1}" (au bas de la colonne) est <strong>${nC1}</strong>.</li>
+                        <li>Parmi eux, le nombre vérifiant "${ctx.prop2}" est <strong>${nP2_C1}</strong>.</li>
+                    </ul>
+                    <p><strong>Réponse :</strong> La fréquence est de $$\\frac{${nP2_C1}}{${nC1}}$$</p>
+                `,
+
+                'q2a': `
+                    <div class="methode-box">
+                        <strong>Règles de traduction :</strong><br>
+                        - Le symbole d'intersection $\\cap$ se traduit en français par la conjonction de coordination <strong>« ET »</strong>.<br>
+                        - La barre au-dessus d'une lettre (comme $\\overline{${ctx.varP1}}$) désigne l'<strong>événement contraire</strong> (la négation de l'événement).
+                    </div>
+                    <p>On décompose :</p>
+                    <ul>
+                        <li>$${ctx.varC1}$ signifie : « ${ctx.defC1} »</li>
+                        <li>$\\overline{${ctx.varP1}}$ signifie : « ${ctx.defP2} » (le contraire de ${ctx.defP1})</li>
+                    </ul>
+                    <p><strong>Réponse :</strong> $${ctx.varC1} \\cap \\overline{${ctx.varP1}}$ correspond à l'événement :<br>
+                    <em>« ${ctx.defC1.charAt(0).toUpperCase() + ctx.defC1.slice(1)} <strong>et</strong> ${ctx.pronom} vérifie la propriété : ${ctx.prop2.toLowerCase()} »</em>.</p>
+                `,
+
+                'q2b': `
+                    <div class="methode-box">
+                        <strong>Théorème (Équiprobabilité) :</strong><br>
+                        Lorsqu'on tire au hasard, tous les individus ont la même probabilité d'être choisis (loi équirépartie). La probabilité d'un événement $A$ se calcule par :<br>
+                        $P(A) = \\frac{\\text{Nombre de cas favorables}}{\\text{Nombre de cas possibles}}$
+                    </div>
+                    <ul>
+                        <li><strong>Calcul de $P(${ctx.varC1} \\cap ${ctx.varP1})$ :</strong><br>
+                        L'événement $${ctx.varC1} \\cap ${ctx.varP1}$ correspond à la case croisant "${ctx.cat1}" et "${ctx.prop1}". Son effectif est ${nP1_C1}. Le total des cas possibles est ${tot}.<br>
+                        $$P(${ctx.varC1} \\cap ${ctx.varP1}) = \\frac{${nP1_C1}}{${tot}}$$</li>
+                        
+                        <li><strong>Calcul de $P(\\overline{${ctx.varP1}})$ :</strong><br>
+                        L'événement $\\overline{${ctx.varP1}}$ ("${ctx.prop2}") correspond au total de la ligne du bas. Son effectif est ${totP2}.<br>
+                        $$P(\\overline{${ctx.varP1}}) = \\frac{${totP2}}{${tot}}$$</li>
+                        
+                        <li><strong>Calcul de $P(${ctx.varC2} \\cap ${ctx.varP1})$ :</strong><br>
+                        L'événement $${ctx.varC2} \\cap ${ctx.varP1}$ correspond à la case croisant "${ctx.cat2}" et "${ctx.prop1}". Son effectif est ${nP1_C2}.<br>
+                        $$P(${ctx.varC2} \\cap ${ctx.varP1}) = \\frac{${nP1_C2}}{${tot}}$$</li>
+                    </ul>
+                `,
+
+                'q2c': `
+                    <div class="methode-box">
+                        <strong>Définition et Formule (Probabilité conditionnelle) :</strong><br>
+                        $P_{A}(B)$ se lit "probabilité de $B$ sachant $A$". Elle se calcule grâce à la formule :<br>
+                        $P_{A}(B) = \\frac{P(A \\cap B)}{P(A)}$<br>
+                        <em>Méthode pratique avec un tableau d'effectifs :</em> On peut directement diviser l'effectif de l'intersection par l'effectif total de la condition.<br>
+                        $P_{A}(B) = \\frac{\\text{Effectif}(A \\cap B)}{\\text{Effectif}(A)}$
+                    </div>
+                    <p>Ici, on cherche $P_{${ctx.varP1}}(${ctx.varC2})$. La condition est d'appartenir à la ligne "${ctx.prop1}" (total = ${totP1}).</p>
+                    <p>Parmi eux, on regarde combien appartiennent à la colonne "${ctx.cat2}" (effectif = ${nP1_C2}).</p>
+                    <p><strong>Réponse :</strong> $$P_{${ctx.varP1}}(${ctx.varC2}) = \\frac{${nP1_C2}}{${totP1}}$$</p>
+                `,
+
+                'q2d': `
+                    <div class="methode-box">
+                        <strong>Méthode (Lecture de probabilité conditionnelle en français) :</strong><br>
+                        La locution <strong>"Sachant que"</strong> annonce une probabilité conditionnelle. L'événement connu devient le nouvel univers de référence.
+                    </div>
+                    <p>L'événement connu (en indice) est $${ctx.varC2}$ ("${ctx.cat2}"). L'événement dont on cherche la probabilité est $\\overline{${ctx.varP1}}$ ("${ctx.prop2}").</p>
+                    <p>On cherche donc à calculer $P_{${ctx.varC2}}(\\overline{${ctx.varP1}})$.</p>
+                    <ul>
+                        <li>On se restreint à la colonne "${ctx.cat2}" dont le total est <strong>${nC2}</strong>.</li>
+                        <li>Dans cette colonne, le nombre d'individus vérifiant $\\overline{${ctx.varP1}}$ est <strong>${nP2_C2}</strong>.</li>
+                    </ul>
+                    <p><strong>Réponse :</strong> $$P_{${ctx.varC2}}(\\overline{${ctx.varP1}}) = \\frac{${nP2_C2}}{${nC2}}$$</p>
+                `,
+
+                'q2e': `
+                    <div class="methode-box">
+                        <strong>Méthode (Modélisation) :</strong><br>
+                        Traduire un pourcentage relatif à une sous-population en probabilité conditionnelle.<br>
+                        La structure de phrase <em>"X% de la population A vérifient la propriété B"</em> correspond à une probabilité sachant que la condition A est réalisée.
+                    </div>
+                    <p>La phrase « ${pct}% ${ctx.phraseC1} ${ctx.phraseP1} » restreint l'étude aux individus de la catégorie ${ctx.cat1} (événement $${ctx.varC1}$).</p>
+                    <p>L'événement étudié est le fait de vérifier la propriété $${ctx.varP1}$ ("${ctx.phraseP1}").</p>
+                    <p>Il s'agit donc de la probabilité conditionnelle de $${ctx.varP1}$ sachant $${ctx.varC1}$.</p>
+                    <p><strong>Réponse :</strong> On l'écrit : $$P_{${ctx.varC1}}(${ctx.varP1}) = \\frac{${pct}}{100}$$</p>
+                `,
+
+                'q3': `
+                    <div class="methode-box">
+                        <strong>Règles de construction d'un arbre pondéré :</strong><br>
+                        <ul>
+                            <li><strong>Règle 1 (Nœud primaire) :</strong> Les probabilités sur les premières branches partant de l'origine (Ω) sont des probabilités simples (ou marginales). La somme des probabilités issues de ce même nœud vaut 1.</li>
+                            <li><strong>Règle 2 (Nœuds secondaires) :</strong> Les probabilités sur les branches secondaires sont des probabilités <strong>conditionnelles</strong>, sachant que le chemin précédent a été réalisé. La somme des probabilités issues d'un même nœud secondaire vaut 1.</li>
+                        </ul>
+                    </div>
+                    <p><strong>Branches primaires (Origine Ω) :</strong></p>
+                    <ul>
+                        <li>Branche du haut vers $${ctx.varC1}$ : $P(${ctx.varC1}) = \\frac{\\text{Total } ${ctx.cat1}}{\\text{Total général}} = \\mathbf{\\frac{${nC1}}{${tot}}}$</li>
+                        <li>Branche du bas vers $${ctx.varC2}$ : $P(${ctx.varC2}) = \\frac{\\text{Total } ${ctx.cat2}}{\\text{Total général}} = \\mathbf{\\frac{${nC2}}{${tot}}}$</li>
+                    </ul>
+                    <p><strong>Branches secondaires (À partir de $${ctx.varC1}$) :</strong></p>
+                    <ul>
+                        <li>Vers $${ctx.varP1}$ : $P_{${ctx.varC1}}(${ctx.varP1}) = \\frac{\\text{Intersection } ${ctx.varC1} \\cap ${ctx.varP1}}{\\text{Total } ${ctx.cat1}} = \\mathbf{\\frac{${nP1_C1}}{${nC1}}}$</li>
+                        <li>Vers $\\overline{${ctx.varP1}}$ : $P_{${ctx.varC1}}(\\overline{${ctx.varP1}}) = \\frac{\\text{Intersection } ${ctx.varC1} \\cap \\overline{${ctx.varP1}}}{\\text{Total } ${ctx.cat1}} = \\mathbf{\\frac{${nP2_C1}}{${nC1}}}$</li>
+                    </ul>
+                    <p><strong>Branches secondaires (À partir de $${ctx.varC2}$) :</strong></p>
+                    <ul>
+                        <li>Vers $${ctx.varP1}$ : $P_{${ctx.varC2}}(${ctx.varP1}) = \\frac{\\text{Intersection } ${ctx.varC2} \\cap ${ctx.varP1}}{\\text{Total } ${ctx.cat2}} = \\mathbf{\\frac{${nP1_C2}}{${nC2}}}$</li>
+                        <li>Vers $\\overline{${ctx.varP1}}$ : $P_{${ctx.varC2}}(\\overline{${ctx.varP1}}) = \\frac{\\text{Intersection } ${ctx.varC2} \\cap \\overline{${ctx.varP1}}}{\\text{Total } ${ctx.cat2}} = \\mathbf{\\frac{${nP2_C2}}{${nC2}}}$</li>
+                    </ul>
+                    <div class="canvas-container" style="text-align: center; margin-top: 30px;">
+                        <canvas id="canvas-tree-correction" width="500" height="300"></canvas>
+                    </div>
+                `
+            };
+
+            // --- FONCTION DE TRACÉ DE L'ARBRE DE CORRECTION (AVEC FRACTIONS) ---
+            window.drawCorrectionTree = function() {
+                const canvasCorrection = document.getElementById('canvas-tree-correction');
+                if (!canvasCorrection) return;
+                const ctxC = canvasCorrection.getContext('2d');
+                ctxC.clearRect(0, 0, canvasCorrection.width, canvasCorrection.height);
+                const h = canvasCorrection.height;
+                ctxC.font = "18px Times New Roman"; ctxC.fillStyle = "black"; ctxC.textAlign = "center"; ctxC.textBaseline = "middle";
+
+                const pOmega = {x: 50, y: h/2}; 
+                const pC = {x: 200, y: h/4}; const pE = {x: 200, y: 3*h/4};
+                const pCA = {x: 400, y: h/8}; const pCAb = {x: 400, y: 3*h/8}; 
+                const pEA = {x: 400, y: 5*h/8}; const pEAb = {x: 400, y: 7*h/8};
+
+                ctxC.lineWidth = 1.5; ctxC.beginPath();
+                ctxC.moveTo(pOmega.x + 15, pOmega.y); ctxC.lineTo(pC.x - 15, pC.y);
+                ctxC.moveTo(pOmega.x + 15, pOmega.y); ctxC.lineTo(pE.x - 15, pE.y);
+                ctxC.moveTo(pC.x + 15, pC.y); ctxC.lineTo(pCA.x - 15, pCA.y);
+                ctxC.moveTo(pC.x + 15, pC.y); ctxC.lineTo(pCAb.x - 15, pCAb.y);
+                ctxC.moveTo(pE.x + 15, pE.y); ctxC.lineTo(pEA.x - 15, pEA.y);
+                ctxC.moveTo(pE.x + 15, pE.y); ctxC.lineTo(pEAb.x - 15, pEAb.y);
+                ctxC.stroke();
+
+                ctxC.fillText("Ω", pOmega.x, pOmega.y); 
+                ctxC.fillText(ctx.varC1, pC.x, pC.y); 
+                ctxC.fillText(ctx.varC2, pE.x, pE.y);
+                ctxC.fillText(ctx.varP1, pCA.x, pCA.y); 
+                ctxC.fillText(ctx.varP1, pEA.x, pEA.y);
+                
+                ctxC.fillText(ctx.varP1, pCAb.x, pCAb.y); 
+                ctxC.beginPath(); ctxC.moveTo(pCAb.x-7, pCAb.y-12); ctxC.lineTo(pCAb.x+7, pCAb.y-12); ctxC.stroke();
+                
+                ctxC.fillText(ctx.varP1, pEAb.x, pEAb.y); 
+                ctxC.beginPath(); ctxC.moveTo(pEAb.x-7, pEAb.y-12); ctxC.lineTo(pEAb.x+7, pEAb.y-12); ctxC.stroke();
+
+                // Placement des probabilités
+                ctxC.font = "16px Times New Roman";
+                ctxC.fillStyle = "#16a085"; // Valeurs en couleur pour la correction
+                ctxC.fillText(nC1 + "/" + tot, (pOmega.x + pC.x)/2, (pOmega.y + pC.y)/2 - 15); 
+                ctxC.fillText(nC2 + "/" + tot, (pOmega.x + pE.x)/2, (pOmega.y + pE.y)/2 + 15);
+                ctxC.fillText(nP1_C1 + "/" + nC1, (pC.x + pCA.x)/2, (pC.y + pCA.y)/2 - 10); 
+                ctxC.fillText(nP2_C1 + "/" + nC1, (pC.x + pCAb.x)/2, (pC.y + pCAb.y)/2 + 15);
+                ctxC.fillText(nP1_C2 + "/" + nC2, (pE.x + pEA.x)/2, (pE.y + pEA.y)/2 - 10); 
+                ctxC.fillText(nP2_C2 + "/" + nC2, (pE.x + pEAb.x)/2, (pE.y + pEAb.y)/2 + 15);
+            };
+
+            // --- TRACÉ DE L'ARBRE DE L'ÉNONCÉ (AVEC POINTILLÉS) ---
+            const canvasTree = document.getElementById('canvas-tree');
+            const ctxT = canvasTree.getContext('2d');
+            ctxT.clearRect(0, 0, canvasTree.width, canvasTree.height);
+            const h = canvasTree.height;
+            ctxT.font = "18px Times New Roman"; ctxT.fillStyle = "black"; ctxT.textAlign = "center"; ctxT.textBaseline = "middle";
+
+            const pOmega = {x: 50, y: h/2}; 
+            const pC = {x: 200, y: h/4}; const pE = {x: 200, y: 3*h/4};
+            const pCA = {x: 400, y: h/8}; const pCAb = {x: 400, y: 3*h/8}; 
+            const pEA = {x: 400, y: 5*h/8}; const pEAb = {x: 400, y: 7*h/8};
+
+            ctxT.lineWidth = 1.5; ctxT.beginPath();
+            ctxT.moveTo(pOmega.x + 15, pOmega.y); ctxT.lineTo(pC.x - 15, pC.y);
+            ctxT.moveTo(pOmega.x + 15, pOmega.y); ctxT.lineTo(pE.x - 15, pE.y);
+            ctxT.moveTo(pC.x + 15, pC.y); ctxT.lineTo(pCA.x - 15, pCA.y);
+            ctxT.moveTo(pC.x + 15, pC.y); ctxT.lineTo(pCAb.x - 15, pCAb.y);
+            ctxT.moveTo(pE.x + 15, pE.y); ctxT.lineTo(pEA.x - 15, pEA.y);
+            ctxT.moveTo(pE.x + 15, pE.y); ctxT.lineTo(pEAb.x - 15, pEAb.y);
+            ctxT.stroke();
+
+            // Lettres dynamiques
+            ctxT.fillText("Ω", pOmega.x, pOmega.y); 
+            ctxT.fillText(ctx.varC1, pC.x, pC.y); 
+            ctxT.fillText(ctx.varC2, pE.x, pE.y);
+            ctxT.fillText(ctx.varP1, pCA.x, pCA.y); 
+            ctxT.fillText(ctx.varP1, pEA.x, pEA.y);
+            
+            ctxT.fillText(ctx.varP1, pCAb.x, pCAb.y); 
+            ctxT.beginPath(); ctxT.moveTo(pCAb.x-7, pCAb.y-12); ctxT.lineTo(pCAb.x+7, pCAb.y-12); ctxT.stroke();
+            
+            ctxT.fillText(ctx.varP1, pEAb.x, pEAb.y); 
+            ctxT.beginPath(); ctxT.moveTo(pEAb.x-7, pEAb.y-12); ctxT.lineTo(pEAb.x+7, pEAb.y-12); ctxT.stroke();
+
+            // Pointillés de base pour l'énoncé
+            ctxT.font = "italic 16px Times New Roman";
+            ctxT.fillText("...", (pOmega.x + pC.x)/2, (pOmega.y + pC.y)/2 - 15); ctxT.fillText("...", (pOmega.x + pE.x)/2, (pOmega.y + pE.y)/2 + 15);
+            ctxT.fillText("...", (pC.x + pCA.x)/2, (pC.y + pCA.y)/2 - 10); ctxT.fillText("...", (pC.x + pCAb.x)/2, (pC.y + pCAb.y)/2 + 15);
+            ctxT.fillText("...", (pE.x + pEA.x)/2, (pE.y + pEA.y)/2 - 10); ctxT.fillText("...", (pE.x + pEAb.x)/2, (pE.y + pEAb.y)/2 + 15);
+        }
+
+        window.onload = generateExam;
+
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h038","r08","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

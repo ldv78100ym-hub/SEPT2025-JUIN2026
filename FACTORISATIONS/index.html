@@ -1,0 +1,984 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> 
+    <title>Générateur Ultime : Factorisation</title>
+    
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']], 
+                displayMath: [['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #007bff; 
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545; 
+            --blue-color: #007bff;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --copyright-color: #ffc107; 
+            --rules-color: #6610f2; 
+            --detail-color: #e83e8c; 
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            padding: 20px;
+            color: #343a40;
+            line-height: 1.6;
+            margin: 0; 
+        }
+
+        .container { max-width: 1100px; margin: auto; padding: 0 10px; }
+
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { 
+            color: var(--primary-color); 
+            border-bottom: 3px solid var(--primary-color); 
+            padding-bottom: 10px; 
+            display: inline-block; 
+            font-size: 2rem; 
+        }
+
+        #date-btn {
+            background-color: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+            cursor: default;
+            font-size: 0.9rem;
+            padding: 8px 20px;
+            margin-top: 10px;
+            box-shadow: none;
+            width: auto;
+            display: inline-block;
+            border-radius: 5px;
+            font-weight: bold;
+        }
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .controls { 
+            display: flex; gap: 15px; margin-bottom: 20px; 
+            align-items: center; flex-wrap: wrap; justify-content: center; 
+        }
+
+        select { 
+            padding: 12px; border-radius: 50px; border: 1px solid #ced4da; 
+            font-size: 1em; background-color: white; max-width: 100%;
+        }
+
+        button {
+            padding: 12px 24px; border: none; border-radius: 50px;
+            cursor: pointer; font-weight: bold; color: white; font-size: 1em;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            white-space: nowrap; 
+        }
+        button:active { transform: scale(0.98); }
+        
+        #generate-btn { background-color: var(--success-color); }
+        #show-solution-btn { background-color: var(--primary-color); }
+        #rules-btn { background-color: var(--rules-color); } 
+        #print-btn { background-color: var(--secondary-color); } 
+
+        .detail-btn {
+            background-color: var(--detail-color);
+            padding: 8px 16px; border-radius: 5px;
+            font-size: 0.9em; margin-top: 10px;
+        }
+
+        .bottom-buttons { 
+            display: flex; justify-content: center; gap: 15px;
+            margin: 30px auto 10px auto; flex-wrap: wrap; 
+        }
+
+        /* CORRECTION : Rendre le bouton Copyright explicite pour forcer l'affichage du texte */
+        #copyright-btn { 
+            background-color: var(--copyright-color); 
+            color: #343a40; 
+            padding: 12px 24px; /* Répéter le padding pour garantir l'espace */
+            width: auto; /* Garantir que la largeur est adaptée au contenu */
+        }
+
+        #exercise-output {
+            font-size: 1.3em; padding: 20px;
+            border: 2px dashed var(--primary-color);
+            background-color: #f0f8ff;
+            border-radius: 10px; min-height: 80px; margin-bottom: 20px; text-align: center;
+            word-wrap: break-word; 
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+
+        #solution-output {
+            margin-top: 20px; border-left: 5px solid var(--success-color);
+            padding: 20px; background-color: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 5px; display: none; 
+        }
+        
+        .math-container {
+            margin: 15px 0; padding: 10px; background-color: #f8f9fa;
+            border-radius: 5px; overflow-x: auto; 
+            text-align: center; border: 1px solid #e9ecef;
+            min-width: 200px;
+        }
+
+        /* MODALES */
+        .modal {
+            display: none; position: fixed; z-index: 1000; 
+            left: 0; top: 0; width: 100%; height: 100%;
+            overflow: auto; background-color: rgba(0,0,0,0.6); 
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto; padding: 20px;
+            border: 1px solid #888;
+            width: 90%; max-width: 800px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            animation: fadeIn 0.3s;
+        }
+        .close-btn { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close-btn:hover { color: #000; }
+        
+        /* PAS À PAS STYLE */
+        .step-row {
+            margin-bottom: 25px; padding: 15px;
+            border-left: 4px solid #ddd; background: #fff;
+            transition: opacity 0.5s ease-in-out;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+        .step-hidden { opacity: 0; display: none; }
+        .step-visible { opacity: 1; display: block; animation: slideIn 0.5s ease-out; }
+        .step-instruction { font-weight: bold; color: #555; margin-bottom: 10px; font-size: 1.05em; }
+        .step-math { text-align: center; font-size: 1.3em; background-color: #f8f9fa; padding: 10px; border-radius: 5px; border: 1px dashed #ccc; }
+        
+        .sync-control {
+            display: flex; align-items: center; gap: 15px;
+            background: #f1f3f5; padding: 10px; border-radius: 50px;
+            margin-bottom: 15px; width: fit-content;
+        }
+        .sync-control input[type="checkbox"] { transform: scale(1.5); margin-right: 5px; cursor: pointer; }
+        
+        @keyframes slideIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-20px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* RÈGLES */
+        .rules-list li {
+            background-color: #e6f7ff; border: 1px solid #b3e6ff;
+            padding: 15px; margin-bottom: 15px; border-radius: 8px;
+        }
+        .formula-box {
+            background: white; padding: 10px; border-radius: 5px; border: 1px dashed var(--primary-color);
+            text-align: center; margin-top: 5px;
+        }
+
+        @media print {
+            .controls, #generate-btn, #show-solution-btn, #print-btn, #rules-btn, #copyright-btn, .modal, .detail-btn, #date-btn { display: none !important; }
+            #solution-output { display: block !important; border: none; padding: 0; }
+            .card { box-shadow: none; border: none; }
+        }
+        @media (max-width: 768px) {
+            .controls { flex-direction: column; }
+            button, select { width: 100%; }
+        }
+		/* STYLE DU BOUTON AJOUTÉ */
+        .btn-retour-ressources {
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: #f8f9fa; /* Fond clair pour le contraste */
+            color: #333; /* Texte sombre */
+            text-decoration: none; /* Enlève le soulignement */
+            border-radius: 5px;
+            font-weight: bold;
+            margin-top: 10px;
+            border: 1px solid #ced4da;
+            transition: background-color 0.3s;
+            font-size: 1em;
+        }
+
+        .btn-retour-ressources:hover {
+            background-color: #e2e6ea;
+        }
+        /* FIN STYLE BOUTON AJOUTÉ */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🧩 Générateur de Factorisations</h1>
+            <p>Facteur commun & Identités remarquables</p>
+	        <p><b>Auteur : Yann Merdy (yann.merdy@gmail.com)</b></p>
+			<a href="https://ldv78100ym-hub.github.io/HOME/" class="btn-retour-ressources">
+            ⬅️ Retour ressources
+        </a>
+            <button id="date-btn">26 novembre 2025</button>
+        </header>
+
+        <div class="card">
+            <div class="controls">
+                <label for="complexity"><b>Type de factorisation :</b></label>
+                <select id="complexity">
+                    <option value="1">1. Facteur commun simple</option>
+                    <option value="2">2. Facteur commun complexe</option>
+                    <option value="3">3. Différence de carrés simple</option>
+                    <option value="4">4. Différence de carrés complexe</option>
+                    <option value="5">5. Carré parfait</option>
+                    <option value="6">6. Expert (Mixte)</option>
+                    <option value="7">7. Double Facteur</option>
+                    <option value="8">8. Puissances Cachées (Expert+)</option>
+                    <option value="9">9. Aléatoire (Tous types)</option>
+                </select>
+                <button id="generate-btn">🔄 Nouveau</button>
+                <button id="show-solution-btn">💡 Solution</button>
+                <button id="rules-btn">📚 Rappels Formules</button>
+            </div>
+
+            <div id="exercise-output">
+                <p>Cliquez sur "Nouveau" pour commencer.</p>
+            </div>
+            
+            <div id="solution-output"></div>
+            
+            <div class="bottom-buttons">
+                <button id="copyright-btn">⚖️ Droits d'Auteur</button>
+                <button id="print-btn" onclick="window.print()">🖨️ Imprimer / PDF</button>
+            </div>
+        </div>
+    </div>
+    
+    <div id="rulesModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn rules-close-btn">&times;</span>
+            <h2>📚 Rappels : Les 3 Techniques</h2>
+            <hr>
+            <ul class="rules-list">
+                <li><b>1. Le Facteur Commun :</b><div class="formula-box">\[ {\color{#dc3545} k} a + {\color{#dc3545} k} b = {\color{#dc3545} k} (a + b) \]</div></li>
+                <li><b>2. Différence de carrés :</b><div class="formula-box">\[ A^2 - B^2 = (A - B)(A + B) \]</div></li>
+                <li><b>3. Carré Parfait :</b><div class="formula-box">\[ A^2 \pm 2AB + B^2 = (A \pm B)^2 \]</div></li>
+            </ul>
+        </div>
+    </div>
+    
+    <div id="detailedStepModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn step-close-btn">&times;</span>
+            <h2 style="color: var(--detail-color);">🔍 Factorisation Pas à Pas</h2>
+            <div class="sync-control">
+                <label><input type="checkbox" id="sync-read-cb"> 🔊 Lecture audio</label>
+                <button id="replay-steps-btn" style="background-color: var(--secondary-color); font-size: 0.8em; padding: 6px 12px; margin-left: 10px;">🔄 Rejouer</button>
+            </div>
+            <div id="detailed-steps-content"></div>
+        </div>
+    </div>
+
+    <div id="copyrightModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn copyright-close-btn">&times;</span>
+            <h2>⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
+            <p><b>Auteur : Yann Merdy (yann.merdy@gmail.com)</b> - Novembre 2025</p>
+            <hr>
+            <h3>Licence d'Utilisation Non Commerciale</h3>
+            <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ("Générateur de Factorisations") sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy (yann.merdy@gmail.com).</p>
+            
+            <h4>Conditions :</h4>
+            <ul>
+                <li><b>Utilisation Privée et Éducative (Autorisée) :</b> Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu <b>uniquement</b> à des fins <b>personnelles, éducatives et non lucratives</b>.</li>
+                <li><b>Utilisation Commerciale (Interdite) :</b> Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins <b>commerciales, lucratives ou professionnelles</b> est <b>strictement interdite</b> sans un accord écrit préalable et explicite de l'auteur.</li>
+                <li><b>Attribution :</b> Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</li>
+            </ul>
+            <p style="margin-top: 20px; font-style: italic;">Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur.</p>
+        </div>
+    </div>
+
+    <script>
+        const speechSynthesis = window.speechSynthesis;
+        let stepAnimationTimeouts = [];
+        let voices = [];
+        let currentExercise = null;
+
+        function loadVoices() { voices = speechSynthesis.getVoices(); }
+        if (speechSynthesis.onvoiceschanged !== undefined) speechSynthesis.onvoiceschanged = loadVoices;
+        loadVoices();
+        function getFrenchVoice() {
+            return voices.find(v => v.name.includes('Google') && v.lang.includes('fr')) || voices.find(v => v.lang.startsWith('fr'));
+        }
+
+        // --- NOUVELLE FONCTION POUR LE CHOIX DES COEFFICIENTS ---
+        function getRandomInt(min, max, nonZero = true) {
+            let num; 
+            do { 
+                num = Math.floor(Math.random() * (max - min + 1)) + min; 
+            } while (num === 0 && nonZero);
+            return num;
+        }
+
+        // --- MAX COEFF GÉNÉRAL ---
+        const MAX_COEFF_GENERAL = 20;
+        // --- MAX COEFF POUR RACINE DE CARRÉ (max 400) ---
+        const MAX_COEFF_SQUARED_BASE = 20; // sqrt(400)
+
+        function generateTerm(maxAbsCoeff = MAX_COEFF_GENERAL, constantOnly = false, variable = 'x') { 
+            if (constantOnly) {
+                const val = getRandomInt(1, maxAbsCoeff, true); 
+                return { a: 0, b: val, str: `${val}`, isPoly: false, rawStr: `${val}` };
+            }
+            const a = getRandomInt(-maxAbsCoeff, maxAbsCoeff, true); 
+            const b = getRandomInt(-maxAbsCoeff, maxAbsCoeff, false); 
+            let str = "";
+            if (a === 1) str = variable; else if (a === -1) str = `-${variable}`; else str = `${a}${variable}`;
+            if (b > 0) str += `+${b}`; else if (b < 0) str += `${b}`;
+            return { a: a, b: b, str: `(${str})`, rawStr: str, isPoly: true };
+        }
+        
+        // --- Moteur Polynomial ---
+        const Poly = {
+            fromTerm: (t) => [t.b, t.a], 
+            add: (p1, p2) => {
+                let res = [];
+                for(let i=0; i<Math.max(p1.length, p2.length); i++) res.push((p1[i]||0) + (p2[i]||0));
+                return res;
+            },
+            sub: (p1, p2) => {
+                let res = [];
+                for(let i=0; i<Math.max(p1.length, p2.length); i++) res.push((p1[i]||0) - (p2[i]||0));
+                return res;
+            },
+            mul: (p1, p2) => {
+                let res = new Array(p1.length + p2.length - 1).fill(0);
+                for(let i=0; i<p1.length; i++) {
+                    for(let j=0; j<p2.length; j++) res[i+j] += p1[i] * p2[j];
+                }
+                return res;
+            },
+            scale: (p, k) => p.map(c => c * k),
+            pow: (p, n) => {
+                if (n===0) return [1];
+                let res = p;
+                for(let i=1; i<n; i++) res = Poly.mul(res, p);
+                return res;
+            },
+            toStr: (p, variable = 'x') => { 
+                if(p.length === 0) return "0";
+                let str = "";
+                let first = true;
+                for(let i=p.length-1; i>=0; i--) {
+                    let c = p[i];
+                    if (c === 0) continue;
+                    let sign = c > 0 ? "+" : "-";
+                    if (first) { sign = c < 0 ? "-" : ""; first = false; }
+                    let abs = Math.abs(c);
+                    let val = abs === 1 && i > 0 ? "" : abs;
+                    let xPart = i === 0 ? "" : (i === 1 ? variable : `${variable}^${i}`);
+                    str += `${sign}${val}${xPart}`;
+                }
+                return str || "0";
+            }
+        };
+
+        
+        // --- MOTEUR DE GÉNÉRATION ---
+        function generateFactorizationExercise() {
+            const complexityInput = document.getElementById('complexity');
+            let level = parseInt(complexityInput.value);
+            if (level === 9) level = getRandomInt(1, 8, false); 
+
+            const variableOptions = ['x', 't'];
+            const currentVariable = variableOptions[Math.floor(Math.random() * variableOptions.length)];
+            
+            let ex = { type: '', steps: [], expression: '', solution: '', variable: currentVariable };
+
+            const genTerm = (constOnly = false) => generateTerm(MAX_COEFF_GENERAL, constOnly, currentVariable);
+            
+            const formatSimplePoly = (a, b) => {
+                 if (a === 0 && b === 0) return "0";
+                 let s = "";
+                 if (a !== 0) {
+                     if (a === 1) s = currentVariable;
+                     else if (a === -1) s = `-${currentVariable}`;
+                     else s = `${a}${currentVariable}`;
+                 }
+                 if (b !== 0) {
+                     if (b > 0 && a !== 0) s += `+${b}`;
+                     else s += `${b}`;
+                 }
+                 return s;
+             };
+
+            if (level <= 2) { /* Facteur Commun simple/complexe */
+                 let k; do { k = genTerm(level === 1); if (!k.isPoly && Math.abs(k.b) === 1) continue; else break; } while (true);
+                 let A = genTerm(false); let B = genTerm(false);
+                 if (!k.isPoly && k.b < 0) k.b = -k.b; k.str = k.isPoly ? k.str : `${k.b}`;
+                 let sign = Math.random() < 0.5 ? '+' : '-';
+                 ex.expression = `${k.str}${A.str} ${sign} ${k.str}${B.str}`;
+                 
+                 let resA = sign === '+' ? A.a + B.a : A.a - B.a;
+                 let resB = sign === '+' ? A.b + B.b : A.b - B.b;
+                 
+                 let solutionStr = "";
+                 
+                 if (resA === 0 && resB === 0) {
+                     solutionStr = "0";
+                 } else {
+                     if (!k.isPoly) {
+                         let kVal = k.b; 
+                         if (resB === 0) { 
+                             let coeff = kVal * resA;
+                             if (coeff === 1) solutionStr = currentVariable;
+                             else if (coeff === -1) solutionStr = `-${currentVariable}`;
+                             else solutionStr = `${coeff}${currentVariable}`;
+                         } else if (resA === 0) { 
+                             let val = kVal * resB;
+                             solutionStr = `${val}`;
+                         } else {
+                              let innerX = (resA===1?currentVariable:(resA===-1?`-${currentVariable}`:`${resA}${currentVariable}`));
+                              let inner = innerX + (resB>0?`+${resB}`:`${resB}`);
+                              solutionStr = `${k.str}(${inner})`;
+                         }
+                     } else {
+                         let polyStr = k.str;
+                         if (resB === 0) { 
+                              if (resA === 1) solutionStr = `${currentVariable}${polyStr}`;
+                              else if (resA === -1) solutionStr = `-${currentVariable}${polyStr}`;
+                              else solutionStr = `${resA}${currentVariable}${polyStr}`;
+                         } else if (resA === 0) { 
+                              if (resB === 1) solutionStr = polyStr;
+                              else if (resB === -1) solutionStr = `-${polyStr}`;
+                              else solutionStr = `${resB}${polyStr}`;
+                         } else {
+                              let innerX = (resA===1?currentVariable:(resA===-1?`-${currentVariable}`:`${resA}${currentVariable}`));
+                              let inner = innerX + (resB>0?`+${resB}`:`${resB}`);
+                              solutionStr = `${polyStr}(${inner})`;
+                         }
+                     }
+                 }
+                 ex.solution = solutionStr;
+                 
+                 let step3Inner = "";
+                 if(sign === '+') {
+                     step3Inner = `${A.rawStr} + ${B.rawStr}`.replace(/\+\+/g, '+').replace(/\+\-/g, '-');
+                     ex.steps = [
+                         { text: "On repère le facteur commun.", math: `{\\color{#dc3545}${k.str} \\times} ${A.str} ${sign} {\\color{#dc3545}${k.str} \\times} ${B.str}` },
+                         { text: "On factorise.", math: `{\\color{#dc3545}${k.str} \\times} [ ${A.str} ${sign} ${B.str} ]` },
+                         { text: "On supprime les parenthèses inutiles.", math: `${k.str}(${step3Inner})` },
+                         { text: "Résultat final (réduit au maximum) :", math: ex.solution }
+                     ];
+                 } else {
+                     let negB_a = -B.a; let negB_b = -B.b;
+                     let strNegBX = ""; if (negB_a !== 0) { let s = negB_a > 0 ? "+" : ""; let val = Math.abs(negB_a) === 1 ? currentVariable : `${Math.abs(negB_a)}${currentVariable}`; if (negB_a < 0) s = "-"; strNegBX = `${s}${val}`; }
+                     let strNegBC = ""; if (negB_b !== 0) { let s = negB_b > 0 ? "+" : ""; if (negB_b < 0) s = "-"; strNegBC = `${s}${Math.abs(negB_b)}`; }
+                     step3Inner = `${A.rawStr} ${strNegBX} ${strNegBC}`.replace(/\s+/g, '');
+                     
+                     ex.steps = [
+                         { text: "On repère le facteur commun.", math: `{\\color{#dc3545}${k.str} \\times} ${A.str} ${sign} {\\color{#dc3545}${k.str} \\times} ${B.str}` },
+                         { text: "On factorise.", math: `{\\color{#dc3545}${k.str} \\times} [ ${A.str} ${sign} ${B.str} ]` },
+                         { text: "On réduit (le signe moins change les signes de la parenthèse !).", math: `${k.str}(${step3Inner})` },
+                         { text: "Résultat final (réduit au maximum) :", math: ex.solution }
+                     ];
+                 }
+            }
+            // --- DIFFÉRENCE DE CARRÉS (REDUCTION) ---
+            else if (level <= 4) { 
+                 let A = generateTerm(MAX_COEFF_SQUARED_BASE, false, currentVariable); 
+                 
+                 let B;
+                 if (level === 3) {
+                    let B_base = getRandomInt(1, MAX_COEFF_SQUARED_BASE, true);
+                    B = { a: 0, b: B_base, str: `${B_base}`, isPoly: false, rawStr: `${B_base}` };
+                 } else { 
+                    B = generateTerm(MAX_COEFF_SQUARED_BASE, false, currentVariable);
+                 }
+
+                 let termA = `${A.str}^2`; 
+                 let termB = B.isPoly ? `${B.str}^2` : `${B.b*B.b}`; 
+                 ex.expression = `${termA} - ${termB}`;
+                 
+                 let sum_a = A.a + B.a;
+                 let sum_b = A.b + B.b;
+                 let diff_a = A.a - B.a;
+                 let diff_b = A.b - B.b;
+                 
+                 let factorDiff = formatSimplePoly(diff_a, diff_b);
+                 let factorSum = formatSimplePoly(sum_a, sum_b);
+                 ex.solution = `(${factorDiff})(${factorSum})`;
+                 
+                 let negB_a = -B.a; 
+                 let negB_b = -B.b;
+                 let strNegB = "";
+                 if (negB_a !== 0) strNegB += (negB_a > 0 ? `+${negB_a===1?currentVariable:`${negB_a}${currentVariable}`}` : `${negB_a===-1?`-${currentVariable}`:`${negB_a}${currentVariable}`}`);
+                 if (negB_b !== 0) strNegB += (negB_b > 0 ? `+${negB_b}` : `${negB_b}`);
+                 
+                 let stepInnerDiff = `${A.rawStr} ${strNegB}`;
+                 let strPosB = "";
+                 if (B.a !== 0) strPosB += (B.a > 0 ? `+${B.a===1?currentVariable:`${B.a}${currentVariable}`}` : `${B.a===-1?`-${currentVariable}`:`${B.a}${currentVariable}`}`);
+                 if (B.b !== 0) strPosB += (B.b > 0 ? `+${B.b}` : `${B.b}`);
+                 let stepInnerSum = `${A.rawStr} ${strPosB}`;
+                 
+                 let stepGroupingDiff = `{\\color{red}(${diff_a}${currentVariable})} ${diff_b > 0 ? `{\\color{blue}+${diff_b}}` : `{\\color{blue}${diff_b}}`}`;
+                 let stepGroupingSum = `{\\color{red}(${sum_a}${currentVariable})} ${sum_b > 0 ? `{\\color{blue}+${sum_b}}` : `{\\color{blue}${sum_b}}`}`;
+
+
+                 ex.steps = [
+                     {text: "Identité Remarquable A² - B²", math: "A^2 - B^2 = (A-B)(A+B)"}, 
+                     {text: `On applique la formule en identifiant ${A.str} et ${B.str} :`, math: `[${A.rawStr} - (${B.str})][${A.rawStr} + (${B.str})]`},
+                     {text: "On supprime les parenthèses intérieures (Attention aux signes !) :", math: `(${stepInnerDiff})(${stepInnerSum})`},
+                     {text: `Regroupement des termes en ${currentVariable} (Rouge) et des constantes (Bleu) :`, math: `\\left( ${stepGroupingDiff} \\right) \\left( ${stepGroupingSum} \\right)`},
+                     {text: "Résultat final réduit", math: ex.solution}
+                 ];
+            }
+            // --- CARRÉ PARFAIT (VÉRIFICATION) ---
+            else if (level === 5) { 
+                 let A_base = getRandomInt(1, MAX_COEFF_SQUARED_BASE, true); 
+                 let B_base = getRandomInt(1, MAX_COEFF_SQUARED_BASE, true); 
+                 
+                 let sign = Math.random() < 0.5 ? '+' : '-'; 
+                 
+                 let coeffX = (sign === '+') ? 2 * A_base * B_base : -2 * A_base * B_base;
+                 
+                 ex.expression = `${A_base*A_base}${currentVariable}^2 ${coeffX >= 0 ? '+' : '-'} ${Math.abs(coeffX)}${currentVariable} + ${B_base*B_base}`;
+                 ex.solution = `(${A_base}${currentVariable} ${sign} ${B_base})^2`;
+
+                 ex.steps = [
+                     {text: "On identifie les termes au carré (A² et B²) :", math: `\\mathbf{A^2} = ${A_base*A_base}${currentVariable}^2 \\Rightarrow \\mathbf{A} = ${A_base}${currentVariable} \\quad ; \\quad \\mathbf{B^2} = ${B_base*B_base} \\Rightarrow \\mathbf{B} = ${B_base}`},
+                     {text: `Vérification du double produit (2AB) :`, math: `2 \\times A \\times B = 2 \\times (${A_base}${currentVariable}) \\times ${B_base} = ${2*A_base*B_base}${currentVariable}`},
+                     {text: `L'expression est bien de la forme A² ${sign} 2AB + B². On applique l'identité remarquable :`, math: ex.solution}
+                 ];
+            }
+            // --- EXPERT MIXTE (FACTORISATION SUCCESSIVE) ---
+            else if (level === 6) { 
+                 let A_base = getRandomInt(2, 5, true); 
+                 let B_base = getRandomInt(2, 5, true); 
+                 let C_poly = generateTerm(5, false, currentVariable); 
+                 
+                 let A_term = `${A_base}${currentVariable}`;
+                 let B_val = `${B_base}`;
+
+                 let F1_str = `(${A_term} - ${B_val})`; 
+                 let F2_str = `(${A_term} + ${B_val})`; 
+                 
+                 ex.expression = `${A_base*A_base}${currentVariable}^2 - ${B_base*B_base} + ${F1_str}${C_poly.str}`; 
+                 
+                 let resA = A_base + C_poly.a;
+                 let resB = B_base + C_poly.b;
+                 let secondFactor = formatSimplePoly(resA, resB);
+
+                 ex.solution = `${F1_str}(${secondFactor})`;
+                 
+                 ex.steps = [
+                     { text: "1. On factorise le premier terme par l'identité remarquable Différence de Carrés (A² - B²).",
+                       math: `{\\color{#dc3545} ${A_base*A_base}${currentVariable}^2 - ${B_base*B_base}} = (${A_term} - ${B_val})(${A_term} + ${B_val})` },
+                     
+                     { text: "2. On réécrit l'expression et on identifie le Facteur Commun (en rouge).",
+                       math: `{\\color{#dc3545} ${F1_str}}(${A_term} + ${B_val}) + {\\color{#dc3545} ${F1_str}}${C_poly.str}` },
+                     
+                     { text: `3. On factorise par le Facteur Commun (${A_term} - 3).`,
+                       math: `${F1_str} \\times [ (${A_term} + ${B_val}) + ${C_poly.str} ]` },
+                       
+                     { text: "4. On simplifie l'expression dans le grand crochet (regroupement des termes).",
+                       math: `${F1_str} \\times [ ${A_term} + ${B_val} ${C_poly.a > 0 ? `+${C_poly.a}${currentVariable}` : `${C_poly.a}${currentVariable}`} ${C_poly.b > 0 ? `+${C_poly.b}` : `${C_poly.b}`} ]` },
+    
+                     { text: "Résultat final (réduit au maximum) :",
+                       math: ex.solution }
+                 ];
+            }
+            // --- DOUBLE FACTEUR (PLUS D'ÉTAPES) ---
+            else if (level === 7) { 
+                 let gcd=getRandomInt(2, 8, true), m1=getRandomInt(1, 3, true), m2=getRandomInt(1, 3, true), 
+                     poly=genTerm(false), s1=genTerm(false), s2=genTerm(false);
+                 let k1 = gcd*m1; let k2 = gcd*m2;
+                 ex.expression = `${k1}${poly.str}${s1.str} ${Math.random() < 0.5 ? '+' : '-'} ${k2}${poly.str}${s2.str}`;
+                 
+                 const reducedInnerA = m1 * s1.a + m2 * s2.a;
+                 const reducedInnerB = m1 * s1.b + m2 * s2.b;
+                 
+                 let sol = "";
+                 let innerReduced = "";
+
+                 if (reducedInnerB === 0) {
+                     let totalCoeff = gcd * reducedInnerA;
+                     let term = (totalCoeff===1?currentVariable:(totalCoeff===-1?`-${currentVariable}`:`${totalCoeff}${currentVariable}`));
+                     sol = `${term}${poly.str}`;
+                     innerReduced = `${reducedInnerA}${currentVariable}`;
+                 }
+                 else if (reducedInnerA === 0) {
+                     let totalVal = gcd * reducedInnerB;
+                     sol = `${totalVal}${poly.str}`;
+                     innerReduced = `${reducedInnerB}`;
+                 }
+                 else {
+                     let termX = reducedInnerA === 1 ? currentVariable : (reducedInnerA === -1 ? `-${currentVariable}` : `${reducedInnerA}${currentVariable}`);
+                     let termC = reducedInnerB > 0 ? `+${reducedInnerB}` : `${reducedInnerB}`;
+                     sol = `${gcd}${poly.str}(${termX}${termC})`;
+                     innerReduced = `${m1*s1.a}${currentVariable}${m1*s1.b > 0 ? `+${m1*s1.b}` : `${m1*s1.b}`}${m2*s2.a > 0 ? `+${m2*s2.a}${currentVariable}` : `${m2*s2.a}${currentVariable}`}${m2*s2.b > 0 ? `+${m2*s2.b}` : `${m2*s2.b}`}`;
+                 }
+                 ex.solution = sol;
+                 
+                 ex.steps = [
+                     {text: "On identifie le facteur commun (expression et numérique).", math: `\\text{Facteur expression : } \\mathbf{${poly.str}} \\quad \\text{Facteur numérique : } \\mathbf{${gcd}}`},
+                     {text: "On factorise par le facteur commun complet :", math: `{\\color{red}${gcd}${poly.str}} \\times [ \\underbrace{${k1/gcd}${s1.str}}_{\\text{Reste G}} + \\underbrace{${k2/gcd}${s2.str}}_{\\text{Reste D}} ]`},
+                     {text: "On développe l'intérieur du grand crochet et on réduit :", math: `${gcd}${poly.str} \\times [ ${innerReduced} ]`},
+                     {text: "On simplifie (le coefficient ${gcd} est intégré si le crochet est un monôme) :", math: ex.solution} 
+                 ];
+            }
+            // --- PUISSANCES CACHÉES (PLUS D'ÉTAPES) ---
+            else if (level === 8) { 
+                let P = genTerm(false); 
+                let Q = genTerm(false); 
+                let R = genTerm(false); 
+                let c1 = getRandomInt(1, 4, true);
+                let c2 = getRandomInt(1, 4, true);
+                let n1 = getRandomInt(1, 3, true);
+                let n2 = getRandomInt(1, 3, true);
+                let n3 = getRandomInt(1, 3, true);
+                let n4 = getRandomInt(1, 3, true);
+                let minP = Math.min(n1, n3);
+                let op = Math.random() < 0.5 ? "+" : "-";
+
+                const hidePoly = (polyObj, n) => {
+                    if (n === 1) return polyObj.str;
+                    let pArr = Poly.fromTerm(polyObj);
+                    if (n === 2) {
+                        let expanded = Poly.pow(pArr, 2);
+                        return `(${Poly.toStr(expanded, currentVariable)})`;
+                    }
+                    if (n === 3) {
+                        let expandedSq = Poly.pow(pArr, 2);
+                        return `${polyObj.str}(${Poly.toStr(expandedSq, currentVariable)})`;
+                    }
+                    return polyObj.str;
+                };
+
+                let term1Display = `${c1===1?"":c1}${hidePoly(P, n1)}${hidePoly(Q, n2)}`;
+                let term2Display = `${c2===1?"":c2}${hidePoly(P, n3)}${hidePoly(R, n4)}`;
+                ex.expression = `${term1Display} ${op} ${term2Display}`;
+
+                let polyP = Poly.fromTerm(P);
+                let polyQ = Poly.fromTerm(Q);
+                let polyR = Poly.fromTerm(R);
+
+                let remL = Poly.scale(Poly.mul(Poly.pow(polyP, n1 - minP), Poly.pow(polyQ, n2)), c1);
+                let remR = Poly.scale(Poly.mul(Poly.pow(polyP, n3 - minP), Poly.pow(polyR, n4)), c2);
+
+                let totalPolyInside;
+                if (op === "+") totalPolyInside = Poly.add(remL, remR);
+                else totalPolyInside = Poly.sub(remL, remR);
+                
+                let commonPartStr = (minP > 0) ? (minP === 1 ? P.str : P.str + "^" + minP) : "";
+                let insideStr = Poly.toStr(totalPolyInside, currentVariable);
+                if (!insideStr.startsWith("-") && !insideStr.startsWith("(")) insideStr = `(${insideStr})`;
+                else if (insideStr.startsWith("-")) insideStr = `(${insideStr})`; 
+
+                ex.solution = `${commonPartStr}${insideStr}`;
+
+                let factorMath = (minP > 1) ? `${P.str}^${minP}` : P.str;
+                let factoredOut = `{\\color{#dc3545}${factorMath}}`;
+                
+                let remL_Str = (n1-minP > 0 ? `${P.str}^${n1-minP}` : "") + (n2>1 ? `${Q.str}^${n2}` : Q.str);
+                if(c1>1) remL_Str = c1 + remL_Str;
+                
+                let remR_Str = (n3-minP > 0 ? `${P.str}^${n3-minP}` : "") + (n4>1 ? `${R.str}^${n4}` : R.str);
+                if(c2>1) remR_Str = c2 + remR_Str;
+
+                ex.steps = [];
+                ex.steps.push({
+                    text: "On repère une expression avec des puissances développées.",
+                    math: ex.expression
+                });
+                ex.steps.push({
+                    text: `1. On identifie le facteur commun ${P.str} et la puissance minimale (${minP}).`,
+                    math: `\\text{L'exposant minimal à mettre en facteur est } \\mathbf{\\min(${n1}, ${n3}) = ${minP}}`
+                });
+                ex.steps.push({
+                    text: `2. On sépare les puissances (par exemple ${n1} = ${minP} + ${n1-minP}) :`,
+                    math: `\\text{On factorise ensuite par } ${factoredOut}`
+                });
+                ex.steps.push({
+                    text: `3. On met en facteur la puissance minimale et les termes restants :`,
+                    math: `${factoredOut} \\times [ \\underbrace{${remL_Str}}_{\\text{Reste G}} ${op} \\underbrace{${remR_Str}}_{\\text{Reste D}} ]`
+                });
+                ex.steps.push({
+                    text: "4. On développe et réduit l'expression à l'intérieur du grand crochet (polynomiale) :",
+                    math: `${factoredOut} ( ${Poly.toStr(totalPolyInside, currentVariable)} )`
+                });
+            }
+
+            return ex;
+        }
+
+        // --- INTERFACE ---
+        
+        function openModal(modalElement) {
+             modalElement.style.display = "block";
+             if (window.MathJax) {
+                 MathJax.typesetPromise([modalElement]).catch((err) => console.log('MathJax Error in Modal:', err));
+             }
+        }
+
+        function closeModal(modalElement) {
+             modalElement.style.display = "none";
+             if (speechSynthesis.speaking) {
+                 speechSynthesis.cancel();
+             }
+        }
+        
+        function generate() {
+            currentExercise = generateFactorizationExercise();
+            const exDiv = document.getElementById('exercise-output');
+            exDiv.innerHTML = `<p>Factoriser :</p><div class="math-container">\\[ E(${currentExercise.variable}) = ${currentExercise.expression} \\]</div>`;
+            document.getElementById('solution-output').style.display = 'none';
+            MathJax.typesetPromise([exDiv]);
+        }
+        function showSolution() {
+            if (!currentExercise) return;
+            const solDiv = document.getElementById('solution-output');
+            solDiv.innerHTML = `<h3>Résultat :</h3><div class="math-container">\\[ E(${currentExercise.variable}) = ${currentExercise.solution} \\]</div><button class="detail-btn" onclick="openStepModal()">🔍 Étapes</button>`;
+            solDiv.style.display = 'block';
+            MathJax.typesetPromise([solDiv]);
+        }
+        
+        function openStepModal() {
+            const modal = document.getElementById('detailedStepModal');
+            const content = document.getElementById('detailed-steps-content');
+            content.innerHTML = '';
+            
+            if (!currentExercise || !currentExercise.steps) return;
+
+            currentExercise.steps.forEach((step, i) => {
+                const row = document.createElement('div');
+                row.className = 'step-row step-hidden';
+                row.id = `step-row-${i}`;
+                const mathExpression = step.math.replace(/x/g, currentExercise.variable);
+                row.innerHTML = `<div class="step-instruction">${step.text}</div><div class="step-math">\\[ ${mathExpression} \\]</div>`;
+                content.appendChild(row);
+            });
+
+            modal.style.display = "block";
+            MathJax.typesetPromise([content]).then(() => {
+                launchStepSequence(currentExercise.steps);
+            });
+        }
+
+        function launchStepSequence(stepsData) {
+            stepAnimationTimeouts.forEach(t => clearTimeout(t));
+            stepAnimationTimeouts = [];
+            if (speechSynthesis.speaking) speechSynthesis.cancel();
+            
+            document.querySelectorAll('.step-row').forEach(el => {
+                el.classList.remove('step-visible');
+                el.classList.add('step-hidden');
+            });
+            
+            const useAudio = document.getElementById('sync-read-cb').checked;
+            const frVoice = getFrenchVoice();
+
+            let playFunc = (i) => {
+                 if (i >= stepsData.length) return;
+                 const el = document.getElementById(`step-row-${i}`);
+                 if (el) {
+                     el.classList.remove('step-hidden');
+                     el.classList.add('step-visible');
+                     el.scrollIntoView({behavior: "smooth", block: "center"});
+                 }
+                 
+                 if (useAudio) {
+                     const utterance = new SpeechSynthesisUtterance(stepsData[i].text);
+                     utterance.lang = 'fr-FR'; 
+                     if(frVoice) utterance.voice = frVoice;
+                     utterance.rate = 1.0;
+                     utterance.onend = () => { 
+                        stepAnimationTimeouts.push(setTimeout(() => playFunc(i+1), 800)); 
+                     };
+                     speechSynthesis.speak(utterance);
+                 } else {
+                     stepAnimationTimeouts.push(setTimeout(() => playFunc(i+1), 1500));
+                 }
+            };
+            
+            playFunc(0);
+        }
+
+        // --- ÉVÉNEMENTS DU DOCUMENT ---
+        document.addEventListener('DOMContentLoaded', function() {
+            const copyrightBtn = document.getElementById('copyright-btn');
+            const copyrightModal = document.getElementById('copyrightModal');
+            const rulesBtn = document.getElementById('rules-btn');
+            const rulesModal = document.getElementById('rulesModal');
+
+            // Listeners généraux pour les boutons de modale
+            if (copyrightBtn) {
+                copyrightBtn.addEventListener('click', () => { 
+                    closeModal(rulesModal); 
+                    openModal(copyrightModal);
+                });
+            }
+
+            if (rulesBtn) {
+                rulesBtn.addEventListener('click', () => { 
+                    closeModal(copyrightModal); 
+                    openModal(rulesModal);
+                });
+            }
+
+            document.getElementById('generate-btn').addEventListener('click', generate);
+            document.getElementById('show-solution-btn').addEventListener('click', showSolution);
+            document.getElementById('replay-steps-btn').onclick = () => launchStepSequence(currentExercise.steps);
+            
+            document.querySelectorAll('.close-btn').forEach(btn => btn.onclick = function() { 
+                const m = this.closest('.modal');
+                closeModal(m);
+            });
+            window.onclick = (e) => { 
+                if (e.target.classList.contains('modal')) {
+                    closeModal(e.target);
+                }
+            };
+            
+            generate();
+        });
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h042","r09","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>
+

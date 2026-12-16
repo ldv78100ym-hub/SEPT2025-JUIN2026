@@ -1,0 +1,656 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Bio-Laboratoire de Collatz</title>
+    
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><path d=%22M50 50 Q90 10 50 10 T50 90 T10 50%22 stroke=%22%2300d2ff%22 stroke-width=%223%22 fill=%22none%22/></svg>">
+
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #080a10;
+            --panel-bg: rgba(20, 25, 35, 0.95);
+            --text-color: #e6edf3;
+            --accent-color: #00d2ff; /* Cyan */
+            --branch-div-color: #00ff9d; /* Vert Néon (Division) */
+            --branch-mult-color: #ff0055; /* Rose Néon (Multiplication) */
+            --modal-overlay: rgba(0,0,0,0.9);
+        }
+
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            height: 100vh;
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* En-tête mathématique */
+        header {
+            position: absolute;
+            top: 20px; left: 50%; transform: translateX(-50%);
+            z-index: 10; text-align: center;
+            background: rgba(10, 15, 20, 0.85);
+            padding: 10px 40px; border-radius: 50px;
+            border: 1px solid #333; backdrop-filter: blur(8px);
+            pointer-events: none;
+        }
+        .latex-wrapper { font-size: 1.2em; color: var(--text-color); }
+
+        #canvas-wrapper { flex: 1; position: relative; cursor: move; }
+        canvas { display: block; }
+
+        /* Panneau Latéral */
+        .controls {
+            position: absolute; top: 20px; left: 20px; width: 320px;
+            background-color: var(--panel-bg); padding: 20px;
+            border-radius: 12px; box-shadow: 0 0 30px rgba(0,0,0,0.8);
+            border: 1px solid #333; z-index: 20;
+            max-height: 90vh; overflow-y: auto;
+            backdrop-filter: blur(5px);
+        }
+
+        h2 { font-size: 0.9em; text-transform: uppercase; color: #888; border-bottom: 1px solid #444; padding-bottom: 5px; margin-top: 20px; letter-spacing: 1px;}
+        h2:first-child { margin-top: 0; }
+
+        .control-group { margin-bottom: 12px; }
+        label { display: flex; justify-content: space-between; font-size: 0.9em; margin-bottom: 4px; color: #ccc; }
+        span.val { color: var(--accent-color); font-family: monospace; }
+        
+        /* Inputs numériques (petits) */
+        input[type="number"] {
+            background: #111; border: 1px solid #444; color: var(--accent-color);
+            padding: 4px; border-radius: 4px; width: 50px; font-family: monospace; text-align: right;
+        }
+        input[type="range"] { width: 100%; accent-color: var(--accent-color); cursor: pointer; height: 4px; }
+
+        /* Toggle Switch */
+        .toggle-row { display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; cursor: pointer;}
+        .toggle-switch {
+            position: relative; width: 36px; height: 18px; background: #333;
+            border-radius: 18px; transition: 0.3s;
+        }
+        .toggle-switch::after {
+            content: ''; position: absolute; top: 2px; left: 2px; width: 14px; height: 14px;
+            background: #fff; border-radius: 50%; transition: 0.3s;
+        }
+        input[type="checkbox"] { display: none; }
+        input[type="checkbox"]:checked + .toggle-switch { background: var(--accent-color); }
+        input[type="checkbox"]:checked + .toggle-switch::after { transform: translateX(18px); }
+
+        .btn {
+            background: #222; color: white; border: 1px solid #444;
+            padding: 10px; width: 100%; border-radius: 6px; cursor: pointer;
+            margin-top: 10px; transition: 0.2s; font-size: 0.9em; font-weight: bold;
+        }
+        .btn:hover { background: #333; border-color: var(--accent-color); }
+        .btn-explain { border-color: #666; background: rgba(255,255,255,0.05); }
+
+        .presets { display: flex; gap: 5px; margin-bottom: 10px; flex-wrap: wrap; }
+        .preset-btn { flex: 1; padding: 5px; font-size: 0.8em; background: #151515; border: 1px solid #333; color: #aaa; cursor: pointer; border-radius: 4px;}
+        .preset-btn:hover { color: #fff; border-color: var(--accent-color); }
+
+        /* Tooltip & Modal */
+        #tooltip {
+            position: absolute; pointer-events: none; background: rgba(0, 0, 0, 0.9);
+            border: 1px solid var(--accent-color); padding: 5px 10px; border-radius: 4px;
+            display: none; z-index: 30; font-family: monospace; box-shadow: 0 0 10px var(--accent-color);
+        }
+
+        .modal-overlay {
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background-color: var(--modal-overlay); z-index: 1000;
+            justify-content: center; align-items: center;
+        }
+        .modal-content {
+            background-color: #1a1a1a; padding: 30px; border-radius: 12px;
+            max-width: 550px; width: 90%; max-height: 85vh; overflow-y: auto;
+            position: relative; border: 1px solid #444;
+        }
+        .close-btn { position: absolute; top: 15px; right: 20px; font-size: 24px; cursor: pointer; color: #888; }
+        .modal-body p { line-height: 1.6; color: #ccc; }
+        .modal-body h3 { color: var(--accent-color); margin-top: 20px; }
+        
+        .hl-green { color: var(--branch-div-color); font-weight: bold; }
+        .hl-pink { color: var(--branch-mult-color); font-weight: bold; }
+
+    </style>
+</head>
+<body>
+
+    <header>
+        <div id="latexFormula" class="latex-wrapper">
+            \[ f(x) = \dots \]
+        </div>
+    </header>
+
+    <div class="controls">
+	<div><button class="btn btn-explain" id="explainBtn">Comprendre le graphe</button></div>
+	<p></p>      
+        <div class="presets">
+            <button class="preset-btn" onclick="applyPreset(3,1,0,2)">3x+1</button>
+            <button class="preset-btn" onclick="applyPreset(5,1,0,2)">5x+1</button>
+            <button class="preset-btn" onclick="applyPreset(1,1,0,2)">x+1</button>
+        </div>
+
+        <h2>Arithmétique (f)</h2>
+        <div class="control-group">
+            <label>Multiplicateur (a) <input type="number" id="inputA" value="3"></label>
+        </div>
+        <div class="control-group">
+            <label>Ajout (b) <input type="number" id="inputB" value="1"></label>
+        </div>
+        <div class="control-group">
+            <label>Diviseur (d) <input type="number" id="inputD" value="2"></label>
+        </div>
+        <div class="control-group">
+            <label>Résidu (v) <input type="number" id="inputV" value="0"></label>
+            <small style="color:#666; font-size:0.8em;">Condition: \( x \equiv v \pmod d \)</small>
+        </div>
+
+        <h2>Géométrie Organique</h2>
+        
+        <label class="toggle-row">
+            <span>Activer Ondulations</span>
+            <input type="checkbox" id="trigoToggle" checked>
+            <div class="toggle-switch"></div>
+        </label>
+
+        <div class="control-group">
+            <label>Amplitude (Sinuosité) <span id="ampVal" class="val">0.3</span></label>
+            <input type="range" id="ampInput" min="0" max="1.5" step="0.05" value="0.3">
+        </div>
+        <div class="control-group">
+            <label>Fréquence (Complexité) <span id="freqVal" class="val">0.4</span></label>
+            <input type="range" id="freqInput" min="0.1" max="2.0" step="0.1" value="0.4">
+        </div>
+
+        <h2>Structure</h2>
+        <div class="control-group">
+            <label>Profondeur <span id="depthVal" class="val">13</span></label>
+            <input type="range" id="depthInput" min="5" max="18" value="13">
+        </div>
+        <div class="control-group">
+            <label>Angle Base <span id="angleVal" class="val">20°</span></label>
+            <input type="range" id="angleInput" min="5" max="90" value="20">
+        </div>
+
+        <button class="btn" id="resetCamBtn">Recentrer la vue</button>
+        
+    </div>
+
+    <div id="explanationModal" class="modal-overlay">
+        <div class="modal-content">
+            <span class="close-btn">&times;</span>
+            <div class="modal-body">
+                <h2 style="border-bottom: 1px solid #444; padding-bottom:10px;">Le Bio-Laboratoire</h2>
+                
+                <p>Ce graphe inverse permet de visualiser la complexité de toute suite de Collatz généralisée, avec une esthétique organique.</p>
+                
+                <h3>La Formule</h3>
+                <p>Vous définissez la fonction de descente \( f(x) \) :</p>
+                <ul>
+                    <li>Si \( x \equiv v \pmod d \) (congruence), on divise : \( x \to x/d \).</li>
+                    <li>Sinon, on transforme : \( x \to ax + b \).</li>
+                </ul>
+                <p><em>Note : Pour le Collatz classique, v=0 (on divise les nombres pairs). Si v≠0, l'arbre peut être radicalement différent (ou vide !).</em></p>
+
+                <h3>Les Branches</h3>
+                <ul>
+                    <li><span class="hl-green">Vertes (Division inversée)</span> : On remonte via \( n \times d \). Cette branche n'existe que si \( n \times d \equiv v \pmod d \).</li>
+                    <li><span class="hl-pink">Roses (Transformation inversée)</span> : On remonte via \( (n-b)/a \).</li>
+                </ul>
+
+                <h3>Les Ondulations</h3>
+                <p>Les fonctions circulaires (Sinus) perturbent l'angle des branches selon la profondeur, donnant l'impression que le graphe flotte dans un courant marin.</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="canvas-wrapper">
+        <canvas id="treeCanvas"></canvas>
+    </div>
+    <div id="tooltip"></div>
+
+    <script>
+        const canvas = document.getElementById('treeCanvas');
+        const ctx = canvas.getContext('2d');
+        const tooltip = document.getElementById('tooltip');
+        const latexContainer = document.getElementById('latexFormula');
+
+        // Inputs Maths
+        const inputA = document.getElementById('inputA');
+        const inputB = document.getElementById('inputB');
+        const inputD = document.getElementById('inputD');
+        const inputV = document.getElementById('inputV');
+        
+        // Inputs Visuels
+        const depthInput = document.getElementById('depthInput');
+        const angleInput = document.getElementById('angleInput');
+        const ampInput = document.getElementById('ampInput');
+        const freqInput = document.getElementById('freqInput');
+        const trigoToggle = document.getElementById('trigoToggle');
+
+        // Modal
+        const explainBtn = document.getElementById('explainBtn');
+        const modal = document.getElementById('explanationModal');
+        const closeBtn = document.querySelector('.close-btn');
+
+        // Paramètres Système
+        let pA = 3, pB = 1, pD = 2, pV = 0;
+        let maxDepth = 13;
+        let baseAngle = 20 * Math.PI / 180;
+        let baseLen = 35;
+        let useTrigo = true;
+        let sinAmp = 0.3;
+        let sinFreq = 0.4;
+
+        // Viewport
+        let offsetX = window.innerWidth / 2;
+        let offsetY = window.innerHeight - 50;
+        let scale = 1;
+        let isDragging = false;
+        let lastX, lastY;
+        let nodes = [];
+        let hoveredNode = null;
+
+        // --- CŒUR LOGIQUE ---
+        function generateTree() {
+            nodes = [];
+            let root = { val: 1, x: 0, y: 0, angle: -Math.PI/2, depth: 0, parent: null };
+            nodes.push(root);
+            
+            let queue = [root];
+            let seen = new Set([1]);
+
+            while(queue.length > 0) {
+                let curr = queue.shift();
+                if(curr.depth >= maxDepth) continue;
+
+                let n = curr.val;
+                let nextD = curr.depth + 1;
+                let len = baseLen * Math.pow(0.92, curr.depth);
+
+                // Calcul de la perturbation trigonométrique (Ondulation)
+                let wave = 0;
+                if (useTrigo) {
+                    // sin(depth * freq) crée des vagues le long des générations
+                    wave = Math.sin(curr.depth * sinFreq) * sinAmp;
+                }
+
+                // --- BRANCHE 1 : INVERSE DIVISION (x -> x/d) ---
+                // On cherche x tel que x/d = n => x = n * d
+                // Condition Forward : ce x doit satisfaire x ≡ v [d]
+                // Donc (n * d) ≡ v [d]
+                // Comme n*d est un multiple de d, (n*d)%d est toujours 0.
+                // Donc cette branche n'existe QUE si v ≡ 0 [d]. (généralement v=0)
+                
+                // Note : on vérifie (n*pD) % pD === pV % pD
+                // Ce qui se simplifie en 0 === pV % pD.
+                if ( (n * pD) % pD === (pV % pD + pD) % pD ) { 
+                    let val1 = n * pD;
+                    if(!seen.has(val1)) {
+                        seen.add(val1);
+                        
+                        // Angle : base + wave + léger bruit
+                        let ang1 = curr.angle - (baseAngle + wave) * 0.7;
+                        ang1 += (Math.random() - 0.5) * 0.05;
+
+                        let node1 = {
+                            val: val1,
+                            x: curr.x + Math.cos(ang1) * len,
+                            y: curr.y + Math.sin(ang1) * len,
+                            angle: ang1, depth: nextD, parent: curr,
+                            type: 'div'
+                        };
+                        nodes.push(node1);
+                        queue.push(node1);
+                    }
+                }
+
+                // --- BRANCHE 2 : INVERSE TRANSFORMATION (x -> ax+b) ---
+                // On cherche x tel que ax+b = n => x = (n-b)/a
+                // Conditions :
+                // 1. Division entière possible
+                // 2. Condition Forward : ce x ne doit PAS satisfaire x ≡ v [d]
+                // 3. Boucle : x > 1
+                
+                if ( (n - pB) % pA === 0 ) {
+                    let cand = (n - pB) / pA;
+                    
+                    // Vérification de la contrainte modulo v
+                    // Forward logic: si cand ≡ v [d], on aurait dû diviser par d.
+                    // Donc pour être ici, il faut que cand ≢ v [d].
+                    let candMod = (cand % pD + pD) % pD; // Modulo positif propre
+                    let vMod = (pV % pD + pD) % pD;
+
+                    if (candMod !== vMod && cand > 1 && !seen.has(cand)) {
+                        seen.add(cand);
+
+                        // Cette branche part de l'autre côté
+                        let ang2 = curr.angle + (baseAngle + wave) * 1.5;
+                        
+                        let node2 = {
+                            val: cand,
+                            x: curr.x + Math.cos(ang2) * len,
+                            y: curr.y + Math.sin(ang2) * len,
+                            angle: ang2, depth: nextD, parent: curr,
+                            type: 'mult'
+                        };
+                        nodes.push(node2);
+                        queue.push(node2);
+                    }
+                }
+            }
+        }
+
+        function draw() {
+            ctx.canvas.width = window.innerWidth;
+            ctx.canvas.height = window.innerHeight;
+            
+            // Fond dégradé radial profond
+            let grad = ctx.createRadialGradient(canvas.width/2, canvas.height, 0, canvas.width/2, canvas.height/2, canvas.height);
+            grad.addColorStop(0, '#101520');
+            grad.addColorStop(1, '#050505');
+            ctx.fillStyle = grad;
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            ctx.save();
+            ctx.translate(offsetX, offsetY);
+            ctx.scale(scale, scale);
+
+            // Dessin des arêtes
+            ctx.lineWidth = 2;
+            ctx.lineCap = 'round';
+            nodes.forEach(node => {
+                if(node.parent) {
+                    ctx.beginPath();
+                    ctx.moveTo(node.parent.x, node.parent.y);
+                    // On pourrait utiliser bezierCurveTo pour plus d'organique
+                    ctx.lineTo(node.x, node.y);
+                    
+                    if(node.type === 'mult') {
+                        // Branche "Complexe" : Rose
+                        ctx.strokeStyle = '#ff0055';
+                        ctx.lineWidth = 2.5 / Math.pow(scale, 0.2);
+                        ctx.shadowBlur = 5; ctx.shadowColor = '#ff0055';
+                    } else {
+                        // Branche "Simple" : Vert/Cyan
+                        ctx.strokeStyle = '#00ff9d';
+                        ctx.lineWidth = 1.5 / Math.pow(scale, 0.2);
+                        ctx.shadowBlur = 0;
+                    }
+                    ctx.stroke();
+                    ctx.shadowBlur = 0;
+                }
+            });
+
+            // Dessin des nœuds
+            nodes.forEach(node => {
+                if(scale < 0.6 && node.depth > 6 && node !== hoveredNode) return; // Optimisation
+
+                ctx.beginPath();
+                let r = Math.max(2, 5 - node.depth * 0.2) / Math.pow(scale, 0.5);
+                
+                if(hoveredNode && isOnPath(node, hoveredNode)) {
+                    ctx.fillStyle = '#fff';
+                    ctx.shadowBlur = 15; ctx.shadowColor = '#fff';
+                    if(node === hoveredNode) r *= 2;
+                } else {
+                    ctx.fillStyle = (node.type === 'mult') ? '#ff0055' : '#00ff9d';
+                    ctx.shadowBlur = 0;
+                }
+                
+                ctx.arc(node.x, node.y, r, 0, Math.PI * 2);
+                ctx.fill();
+            });
+
+            ctx.restore();
+        }
+
+        function isOnPath(node, target) {
+            let curr = target;
+            while(curr) {
+                if(curr === node) return true;
+                curr = curr.parent;
+            }
+            return false;
+        }
+
+        // --- UPDATE ---
+
+        function updateFormulaLatex() {
+            let sign = pB >= 0 ? '+' : '';
+            let latex = `
+                f(x) = \\begin{cases} 
+                x/${pD} & \\text{si } x \\equiv ${pV} \\pmod{${pD}} \\\\ 
+                ${pA}x ${sign} ${pB} & \\text{sinon} 
+                \\end{cases}
+            `;
+            latexContainer.innerHTML = `\\[ ${latex} \\]`;
+            if(window.MathJax) MathJax.typesetPromise([latexContainer]);
+        }
+
+        function updateParams() {
+            pA = parseInt(inputA.value) || 1;
+            pB = parseInt(inputB.value) || 0;
+            pD = parseInt(inputD.value) || 2;
+            pV = parseInt(inputV.value) || 0;
+            
+            if(pD < 2) pD = 2;
+
+            // Paramètres visuels
+            maxDepth = parseInt(depthInput.value);
+            baseAngle = parseInt(angleInput.value) * Math.PI / 180;
+            useTrigo = trigoToggle.checked;
+            sinAmp = parseFloat(ampInput.value);
+            sinFreq = parseFloat(freqInput.value);
+
+            // Mise à jour labels
+            document.getElementById('ampVal').textContent = sinAmp;
+            document.getElementById('freqVal').textContent = sinFreq;
+            document.getElementById('depthVal').textContent = maxDepth;
+            document.getElementById('angleVal').textContent = angleInput.value + "°";
+
+            generateTree();
+            draw();
+            updateFormulaLatex();
+        }
+
+        window.applyPreset = function(a, b, v, d) {
+            inputA.value = a;
+            inputB.value = b;
+            inputV.value = v;
+            inputD.value = d;
+            updateParams();
+        };
+
+        // Modal Logic
+        explainBtn.onclick = () => modal.style.display = 'flex';
+        closeBtn.onclick = () => modal.style.display = 'none';
+        window.onclick = (e) => { if(e.target === modal) modal.style.display = 'none'; };
+
+        // Listeners
+        [inputA, inputB, inputD, inputV].forEach(el => el.addEventListener('change', updateParams));
+        [depthInput, angleInput, ampInput, freqInput].forEach(el => el.addEventListener('input', updateParams));
+        trigoToggle.addEventListener('change', updateParams);
+
+        // Souris
+        canvas.addEventListener('mousedown', e => { isDragging=true; lastX=e.clientX; lastY=e.clientY; });
+        window.addEventListener('mouseup', () => isDragging=false);
+        window.addEventListener('mousemove', e => {
+            if(isDragging) {
+                offsetX += e.clientX - lastX; offsetY += e.clientY - lastY;
+                lastX = e.clientX; lastY = e.clientY;
+                draw();
+            }
+            let mx = (e.clientX - offsetX) / scale;
+            let my = (e.clientY - offsetY) / scale;
+            let found = null; let minD = 15 / scale;
+            for(let i=nodes.length-1; i>=0; i--) {
+                let n = nodes[i];
+                if(Math.sqrt((n.x-mx)**2 + (n.y-my)**2) < minD) { found = n; break; }
+            }
+            if(found !== hoveredNode) {
+                hoveredNode = found; draw();
+                if(found) {
+                    tooltip.style.display = 'block';
+                    tooltip.style.left = (e.clientX+15)+'px'; tooltip.style.top = (e.clientY+15)+'px';
+                    tooltip.textContent = `Val: ${found.val}`;
+                } else tooltip.style.display = 'none';
+            }
+        });
+
+        canvas.addEventListener('wheel', e => {
+            e.preventDefault();
+            let f = 1 - e.deltaY * 0.001;
+            let newScale = Math.max(0.1, Math.min(50, scale * f));
+            offsetX -= (e.clientX - offsetX) * (newScale/scale - 1);
+            offsetY -= (e.clientY - offsetY) * (newScale/scale - 1);
+            scale = newScale;
+            draw();
+        }, {passive:false});
+
+        document.getElementById('resetCamBtn').onclick = () => {
+            offsetX = window.innerWidth/2; offsetY = window.innerHeight-50; scale=1; draw();
+        };
+        window.onresize = draw;
+
+        updateParams();
+
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h049","r11","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

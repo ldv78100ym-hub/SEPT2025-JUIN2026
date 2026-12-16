@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S1 : Divisibilité et Propriétés (Version Finale Corrigée)</title>
+    
+    <script type="text/javascript" id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <script>
+        // Configuration MathJax pour les délimiteurs LaTeX
+        // Les formules en ligne sont délimitées par $...$ ou \(\dots\)
+        // Les formules en bloc sont délimitées par $$...$$ ou \[...\]
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+
+    <style>
+        /* CHARTE GRAPHIQUE FONDAMENTALE (S1) */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            line-height: 1.6;
+            margin: 0 auto;
+            max-width: 900px;
+            padding: 20px;
+            color: #333;
+            background-color: #f4f4f9;
+        }
+
+        h1, h2, h3 {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+
+        p {
+            margin-bottom: 15px;
+        }
+
+        /* STYLES DES BLOCS DE COURS */
+        .statement-block {
+            border-left: 5px solid #3498db;
+            padding: 15px;
+            margin-bottom: 20px;
+            background-color: #ecf0f1;
+            border-radius: 5px;
+        }
+
+        .statement-block .statement-title {
+            display: block;
+            font-weight: bold;
+            font-size: 1.1em;
+            color: #2c3e50;
+            margin-bottom: 10px;
+        }
+        
+        .statement-block.definition {
+            border-color: #2ecc71;
+            background-color: #e8f8f5;
+        }
+        
+        .statement-block.theoreme {
+            border-color: #e67e22;
+            background-color: #fcf3ee;
+        }
+
+        /* STYLES DES EXERCICES */
+        .exercice-title {
+            color: #c0392b;
+            border-bottom: 1px dashed #c0392b;
+            padding-bottom: 3px;
+        }
+
+        .dynamic-division-container, .dynamic-remainder-container {
+            border: 1px solid #ddd;
+            padding: 15px;
+            margin-bottom: 25px;
+            background-color: #fff;
+            border-radius: 5px;
+        }
+        
+        .dynamic-remainder-container {
+            border-color: #ff4d4d;
+        }
+
+        .help-buttons {
+            margin-top: 15px;
+            margin-bottom: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            padding: 8px 15px;
+            font-size: 0.9em;
+            cursor: pointer;
+            border: none;
+            border-radius: 4px;
+            transition: background-color 0.3s ease;
+            color: white;
+            font-weight: bold;
+        }
+
+        .btn-generation {
+            background-color: #3498db;
+        }
+        .btn-generation:hover {
+            background-color: #2980b9;
+        }
+
+        .btn-indication {
+            background-color: #f39c12;
+        }
+        .btn-indication:hover {
+            background-color: #e67e22;
+        }
+
+        .btn-solution {
+            background-color: #2ecc71;
+        }
+        .btn-solution:hover {
+            background-color: #27ae60;
+        }
+        
+        .btn-demonstration {
+             background-color: #9b59b6;
+        }
+
+        /* CONTENU A AFFICHER/MASQUER */
+        .help-content {
+            border: 1px solid #ccc;
+            padding: 10px;
+            margin-top: 10px;
+            border-radius: 4px;
+            display: none; /* Masqué par défaut */
+        }
+        
+        .help-indication {
+            border-left: 5px solid #f39c12;
+            background-color: #fffde7; /* Jaune très clair */
+        }
+        
+        .help-solution {
+            border-left: 5px solid #2ecc71;
+            background-color: #f1fff1; /* Vert très clair */
+        }
+        
+        .ex4-difficulty {
+            font-size: 0.9em;
+            font-style: italic;
+            color: #888;
+            margin-bottom: 10px;
+        }
+
+    </style>
+</head>
+<body>
+    <a href="https://ldv78100ym-hub.github.io/HOME/" target="_blank" style="text-decoration: none;">
+            <button
+                style="padding: 10px 20px; font-size: 1em; cursor: pointer; border: none; border-radius: 5px; background-color: #5bc0de; color: white;">
+                Autres chapitres 📚
+            </button>
+        </a>
+    <h1 class="session-title">Séance $S_1$ (50 min) : Divisibilité et Propriétés</h1>
+    <p class="theme-principal"><strong>Thème Principal :</strong> Les fondations de l'Arithmétique dans $\mathbb{Z}$</p>
+
+    <h2>I. Cours : Divisibilité dans $\mathbb{Z}$</h2>
+    <div class="statement-block definition">
+        <span class="statement-title">Définition [Divisibilité]</span>
+        <p>Soient $a$ et $b$ deux entiers relatifs ($a, b \in \mathbb{Z}$). On dit que $a$ <strong>divise</strong> $b$ s'il existe un entier relatif $k \in \mathbb{Z}$ tel que :</p>
+        \[b = k \times a\]
+        <p>On note $a | b$ (lire : « $a$ divise $b$ ») ou $b$ est un <strong>multiple</strong> de $a$.</p>
+    </div>
+    <div class="statement-block theoreme">
+        <span class="statement-title">Théorème [Propriété de Combinaison Linéaire]</span>
+        <p>Soient $a, b, c$ trois entiers relatifs. Si $c$ divise $a$ <strong>et</strong> si $c$ divise $b$, alors pour tout couple d'entiers $(\lambda, \mu) \in \mathbb{Z}^2$, $c$ divise la <strong>combinaison linéaire</strong> $\lambda a + \mu b$.</p>
+        \[c|a \text{ et } c|b \implies \forall (\lambda, \mu) \in \mathbb{Z}^2, c | (\lambda a + \mu b)\]
+    </div>
+    <div class="statement-block theoreme" id="theoreme-consecutif">
+        <span class="statement-title">Théorème [Divisibilité du Produit Consécutif]</span>
+        <p>Rappelez-vous que le produit de $k$ entiers consécutifs est toujours divisible par $k!$.</p>
+        \[\forall n \in \mathbb{N}, \forall k \in \mathbb{N}^*, k! \mid n(n+1)\cdots(n+k-1)\]
+        
+        <div class="help-buttons">
+            <button class="btn-demonstration" onclick="generateConsecutiveProductDemonstration(this, 'analyse')" data-type="analyse" style="background-color:#cc00cc;">Démonstration (Analyse $k=3$)</button>
+            <button class="btn-demonstration" onclick="generateConsecutiveProductDemonstration(this, 'recurrence')" data-type="recurrence" style="background-color:#ff8c00;">Démonstration (Récurrence Générale)</button>
+            <button class="btn-demonstration" onclick="generateConsecutiveProductDemonstration(this, 'binomial')" data-type="binomial" style="background-color:#008080;">Démonstration (Nombres Binomiaux)</button>
+        </div>
+        <div id="help-content-demonstration_k3" class="help-content help-solution">
+            <p style="font-style:italic;">Cliquez sur l'un des boutons pour voir la démonstration.</p>
+        </div>
+    </div>
+    <hr>
+
+    <h2>II. Exercices $S_1$</h2>
+
+    <h3 class="exercice-title">Exercice 1 : Recherche de diviseurs</h3>
+    <div id="container-ex1-q1" class="dynamic-division-container">
+        <p><strong>Question 1/2 :</strong> Donner l'ensemble $\mathcal{D}_{pos}(N)$ des diviseurs positifs de : <strong id="dynamicNumberCompact">N</strong>.</p>
+        <div class="help-buttons">
+            <button onclick="generateNewNumber()" class="btn-generation">Générer un nombre</button>
+            <button onclick="toggleHelp(this, 'help-content-ind1_ex1_q1', 'Masquer l\'Indication')" class="btn-indication">Indication</button>
+            <button onclick="toggleHelp(this, 'help-content-sol1_ex1_q1', 'Masquer la Solution')" class="btn-solution">Solution</button>
+        </div>
+        <div id="dynamic-content-ex1-q1">
+            <div id="help-content-ind1_ex1_q1" class="help-content help-indication">
+                <p><strong>Indication :</strong> Commencez par calculer $\lfloor\sqrt{N}\rfloor$ et testez tous les entiers positifs jusqu'à cette valeur.</p>
+            </div>
+            <div id="help-content-sol1_ex1_q1" class="help-content help-solution"></div>
+        </div>
+        <p id="placeholder-ex1-q1">Cliquer sur le bouton <strong>Générer un nombre</strong> pour commencer.</p>
+    </div>
+
+    <div id="container-ex1-q2" class="dynamic-division-container">
+        <p><strong>Question 2/2 :</strong> Donner l'ensemble $\mathcal{D}(N)$ de tous les diviseurs (positifs et négatifs) de : <strong id="dynamicNumberCompact2">N</strong>.</p>
+        <div class="help-buttons">
+            <button onclick="generateNewNumber2()" class="btn-generation">Générer un nombre</button>
+            <button onclick="toggleHelp(this, 'help-content-ind2_ex1_q2', 'Masquer l\'Indication')" class="btn-indication">Indication</button>
+            <button onclick="toggleHelp(this, 'help-content-sol2_ex1_q2', 'Masquer la Solution')" class="btn-solution">Solution</button>
+        </div>
+        <div id="dynamic-content-ex1-q2">
+            <div id="help-content-ind2_ex1_q2" class="help-content help-indication">
+                <p><strong>Indication :</strong> $\mathcal{D}(N) = \mathcal{D}_{pos}(|N|) \cup \{ -d \mid d \in \mathcal{D}_{pos}(|N|) \}$.</p>
+            </div>
+            <div id="help-content-sol2_ex1_q2" class="help-content help-solution"></div>
+        </div>
+        <p id="placeholder-ex1-q2">Cliquer sur le bouton <strong>Générer un nombre</strong> pour commencer.</p>
+    </div>
+
+    <hr>
+
+    <h3 class="exercice-title">Exercice 2 : Preuve par définition et factorisation</h3>
+    <div id="container-ex2-q1" class="dynamic-remainder-container">
+        <div class="dynamic-question-container">
+            <p id="dynamicProofQuestion" style="margin: 0; padding: 0;"><strong>Question :</strong> Prouver que, pour tout $n \in \mathbb{Z}$, <strong>[Question générée]</strong>.</p>
+        </div>
+        <div class="help-buttons">
+            <button onclick="generateNewProof()" class="btn-generation">Générer un exercice</button>
+            <button onclick="toggleHelp(this, 'help-content-ind1_ex2_q1', 'Masquer l\'Indication')" class="btn-indication">Indication</button>
+            <button onclick="toggleHelp(this, 'help-content-sol1_ex2_q1', 'Masquer la Solution')" class="btn-solution">Solution</button>
+        </div>
+        <div id="dynamic-content-ex2-q1">
+            <div id="help-content-ind1_ex2_q1" class="help-content help-indication">
+                <p><strong>Indication :</strong> Essayez de factoriser l'expression à l'aide d'identités remarquables ou d'une décomposition astucieuse ($n^3+5n = n^3-n+6n$).</p>
+            </div>
+            <div id="help-content-sol1_ex2_q1" class="help-content help-solution"></div>
+        </div>
+        <p id="placeholder-ex2-q1">Cliquer sur le bouton <strong>Générer une preuve</strong> pour commencer.</p>
+    </div>
+
+    <div id="container-ex2-q2" class="dynamic-remainder-container">
+        <div class="dynamic-question-container">
+            <p id="dynamicDivisibilityQuestion" style="margin: 0; padding: 0;"><strong>Question :</strong> Prouver que, pour tout $n \in \mathbb{N}$, <strong>[Question générée]</strong>.</p>
+        </div>
+        <div class="help-buttons">
+            <button onclick="generateNewDivisibility()" class="btn-generation">Générer un exercice</button>
+            <button onclick="toggleHelp(this, 'help-content-ind2_ex2_q2', 'Masquer l\'Indication')" class="btn-indication">Indication</button>
+            <button onclick="toggleHelp(this, 'help-content-sol2_ex2_q2', 'Masquer la Solution')" class="btn-solution">Solution</button>
+        </div>
+        <div id="dynamic-content-ex2-q2">
+            <div id="help-content-ind2_ex2_q2" class="help-content help-indication">
+                <p><strong>Indication :</strong> Pensez à l'identité $n^2 - 1 = (n-1)(n+1)$. Un produit de $k$ entiers consécutifs est toujours divisible par $k!$.</p>
+            </div>
+            <div id="help-content-sol2_ex2_q2" class="help-content help-solution"></div>
+        </div>
+        <p id="placeholder-ex2-q2">Cliquer sur le bouton <strong>Générer un exercice</strong> pour commencer.</p>
+    </div>
+
+    <hr>
+
+    <h3 class="exercice-title">Exercice 3 : Combinaison Linéaire</h3>
+    <div id="container-ex3" class="dynamic-remainder-container" style="border-color: #ff4d4d;">
+        <div class="dynamic-question-container">
+            <p id="dynamicLinearCombinationQuestion" style="margin: 0; padding: 0;"><strong>Question :</strong> <strong>[Question générée]</strong></p>
+        </div>
+        <div class="help-buttons">
+            <button onclick="generateNewLinearCombination()" class="btn-generation">Générer un exercice</button>
+            <button onclick="toggleHelp(this, 'help-content-ind1_ex3', 'Masquer l\'Indication')" class="btn-indication">Indication</button>
+            <button onclick="toggleHelp(this, 'help-content-sol1_ex3', 'Masquer la Solution')" class="btn-solution">Solution</button> 
+        </div>
+        <div id="dynamic-content-ex3">
+            <div id="help-content-ind1_ex3" class="help-content help-indication">
+                <p><strong>Indication :</strong> Le théorème dit que si $d$ divise $a$ et $d$ divise $b$, alors $d$ divise $\lambda a + \mu b$ pour n'importe quel coefficient entier $\lambda$ et $\mu$. Vous n'avez pas besoin de calculer l'expression finale, juste de citer la propriété.</p>
+            </div>
+            <div id="help-content-sol1_ex3" class="help-content help-solution"></div>
+        </div>
+        <p id="placeholder-ex3">Cliquer sur le bouton <strong>Générer un exercice</strong> pour commencer.</p>
+    </div>
+
+    <hr>
+
+    <h3 class="exercice-title">Exercice 4 : Problème de Synthèse (15 Niveaux de Difficulté)</h3>
+    <div id="container-ex4" class="dynamic-remainder-container">
+        <p id="ex4-difficulty-level" class="ex4-difficulty">Difficulté : Niveau 1 (Élémentaire)</p>
+        <div class="dynamic-question-container">
+            <p id="dynamicSynthesisProblem" style="margin: 0; padding: 0;"><strong>[Question générée]</strong></p>
+        </div>
+        <div class="help-buttons">
+            <button onclick="generateNewSynthesisProblemV2()" class="btn-generation">Générer un nouvel exercice (Aléatoire)</button>
+            <button onclick="toggleHelp(this, 'help-content-ind1_ex4', 'Masquer l\'Indication')" class="btn-indication">Indication</button>
+            <button onclick="toggleHelp(this, 'help-content-sol1_ex4', 'Masquer la Solution')" class="btn-solution">Solution</button>
+        </div>
+        <div id="dynamic-content-ex4">
+            <div id="help-content-ind1_ex4" class="help-content help-indication">
+                <p><strong>Indication :</strong> L'approche est la même pour tous les niveaux. 1. Identifiez la propriété de divisibilité ou congruence à utiliser. 2. Appliquez-la en utilisant des cas ou une factorisation.</p>
+            </div>
+            <div id="help-content-sol1_ex4" class="help-content help-solution"></div>
+        </div>
+        <p id="placeholder-ex4">Cliquer sur le bouton <strong>Générer un nouvel exercice</strong> pour commencer.</p>
+    </div>
+
+    <div style="text-align: center; margin-top: 50px; display: flex; justify-content: center; gap: 20px;">
+        
+        
+        <button id="show-auteur-btn" onclick="toggleDisclaimer()" 
+            style="padding: 10px 20px; font-size: 1em; cursor: pointer; border: none; border-radius: 5px; background-color: #333; color: white;">
+            Auteur et Droits d'Auteur
+        </button>
+    </div>
+
+    <div id="disclaimer-content" style="margin-top: 20px; padding: 20px; border: 1px solid #ddd; border-radius: 5px; background-color: #fff; display: none;">
+        <h3>Droits d'Auteur et Source</h3>
+            <p><strong>Auteur du problème :</strong> Yann Merdy</p>
+            <p><strong>Droits d'Auteur et Utilisation :</strong></p>
+            <p>Ce contenu, y compris l'énoncé, les solutions et le code interactif, est protégé par les droits d'auteur. <strong>Toute utilisation à des fins commerciales, y compris la revente, la distribution ou l'intégration dans des produits commerciaux, est strictement interdite sans autorisation écrite explicite de l'auteur.</strong></p>
+    </div>
+    <script>
+        // --- FONCTIONS UTILITAIRES GÉNÉRALES ---
+        
+        /**
+         * Génère un nombre aléatoire
+         */
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        /**
+         * Fonction générique pour basculer l'affichage de l'aide/solution
+         * @param {HTMLElement} button Le bouton cliqué (this)
+         * @param {string} contentId L'ID du div à afficher/masquer
+         * @param {string} newTextOnShow Le texte du bouton quand le contenu est affiché
+         */
+        function toggleHelp(button, contentId, newTextOnShow) {
+            const contentDiv = document.getElementById(contentId);
+            if (!contentDiv) {
+                console.error("Élément non trouvé avec l'ID : " + contentId);
+                return; // Sécurité si l'ID est incorrect
+            }
+            
+            // Trouver le conteneur parent (Exercice) pour gérer les autres boutons
+            const parent = button.closest('.dynamic-division-container, .dynamic-remainder-container, .statement-block');
+            
+            const isVisible = contentDiv.style.display === 'block';
+
+            if (isVisible) {
+                // MASQUER le contenu
+                contentDiv.style.display = 'none';
+                button.textContent = button.getAttribute('data-original-text') || button.textContent; // Rétablir le texte original
+                button.setAttribute('aria-expanded', 'false');
+            } else {
+                // AFFICHER le contenu
+                
+                // 1. Masquer tous les autres contenus d'aide/solution ouverts dans le même conteneur (exercice)
+                if (parent) {
+                    parent.querySelectorAll('.help-content').forEach(div => {
+                        if (div.id !== contentId) {
+                            div.style.display = 'none';
+                        }
+                    });
+                    // Rétablir le texte original sur les autres boutons d'aide
+                    parent.querySelectorAll('.help-buttons button').forEach(otherButton => {
+                         // On ne masque pas le texte original des boutons de génération
+                        if (otherButton !== button && otherButton.getAttribute('data-type') === undefined && otherButton.getAttribute('aria-expanded') === 'true') {
+                            otherButton.textContent = otherButton.getAttribute('data-original-text') || otherButton.textContent;
+                            otherButton.setAttribute('aria-expanded', 'false');
+                        }
+                    });
+                }
+
+                // 2. Afficher le contenu actuel
+                contentDiv.style.display = 'block';
+                
+                // 3. Mettre à jour le bouton cliqué
+                if (!button.getAttribute('data-original-text')) {
+                    button.setAttribute('data-original-text', button.textContent);
+                }
+                button.textContent = newTextOnShow || "Masquer l'Aide"; // Texte par défaut amélioré
+                button.setAttribute('aria-expanded', 'true');
+                
+                // 4. Assurer le rendu MathJax pour le nouveau contenu
+                if (window.MathJax) {
+                    // Force le rendu du nouveau contenu
+                    MathJax.typeset([contentDiv]);
+                }
+            }
+        }
+
+        // Fonction spécifique pour le bouton Auteur et Droits d'Auteur
+        function toggleDisclaimer() {
+            const disclaimer = document.getElementById('disclaimer-content');
+            const button = document.getElementById('show-auteur-btn');
+            const isVisible = disclaimer.style.display === 'block';
+
+            if (isVisible) {
+                disclaimer.style.display = 'none';
+                button.textContent = 'Auteur et Droits d\'Auteur';
+                button.style.backgroundColor = '#333';
+            } else {
+                disclaimer.style.display = 'block';
+                button.textContent = 'Masquer les Droits d\'Auteur';
+                button.style.backgroundColor = '#dc3545';
+            }
+        }
+        
+        // --- FONCTIONS SPÉCIFIQUES AUX EXERCICES ---
+        
+        // Ex 1
+        function getDivisors(n) {
+            n = Math.abs(n);
+            let divisors = new Set();
+            for (let i = 1; i * i <= n; i++) {
+                if (n % i === 0) {
+                    divisors.add(i);
+                    divisors.add(n / i);
+                }
+            }
+            return Array.from(divisors).sort((a, b) => a - b);
+        }
+
+        function generateNewNumber() {
+            let N = getRandomInt(12, 120);
+            document.getElementById('dynamicNumberCompact').textContent = N;
+            document.getElementById('placeholder-ex1-q1').style.display = 'none';
+            
+            let divisors = getDivisors(N);
+            let solHTML = `<p><strong>Solution :</strong></p>
+                           <p>On cherche les diviseurs jusqu'à $\\lfloor\\sqrt{${N}}\\rfloor = ${Math.floor(Math.sqrt(N))}$.</p>
+                           <p>L'ensemble des diviseurs positifs est : $\\mathcal{D}_{pos}(${N}) = \\{${divisors.join(', ')}\\}$.</p>`;
+            document.getElementById('help-content-sol1_ex1_q1').innerHTML = solHTML;
+            // On s'assure que MathJax est rendu immédiatement après la génération du contenu
+            if (window.MathJax) { MathJax.typeset([document.getElementById('help-content-sol1_ex1_q1')]); }
+        }
+
+        function generateNewNumber2() {
+            let N = getRandomInt(12, 120);
+            let sign = Math.random() < 0.5 ? -1 : 1;
+            N *= sign;
+            
+            document.getElementById('dynamicNumberCompact2').textContent = N;
+            document.getElementById('placeholder-ex1-q2').style.display = 'none';
+            
+            let posDivisors = getDivisors(Math.abs(N));
+            let allDivisors = [...posDivisors, ...posDivisors.map(d => -d)].sort((a, b) => a - b);
+            
+            let solHTML = `<p><strong>Solution :</strong></p>
+                           <p>Les diviseurs de ${N}$ sont les diviseurs positifs de $|${N}|$ et leurs opposés.</p>
+                           <p>L'ensemble de tous les diviseurs est : $\\mathcal{D}(${N}) = \\{${allDivisors.join(', ')}\\}$.</p>`;
+            document.getElementById('help-content-sol2_ex1_q2').innerHTML = solHTML;
+            if (window.MathJax) { MathJax.typeset([document.getElementById('help-content-sol2_ex1_q2')]); }
+        }
+
+        // Ex 2 - Q1 (Preuve par factorisation)
+        function generateNewProof() {
+            const problems = [
+                {
+                    q: 'Prouver que, pour tout $n \\in \\mathbb{Z}$, $\\mathbf{n^3 - n}$ est divisible par $\\mathbf{6}$.',
+                    s: `$$n^3 - n = n(n^2 - 1) = n(n-1)(n+1)$$
+                        <p>Le terme $\\mathbf{(n-1)n(n+1)}$ est le produit de trois entiers consécutifs. Ce produit est donc toujours divisible par $3! = 6$.</p>`
+                },
+                {
+                    q: 'Prouver que, pour tout $n \\in \\mathbb{Z}$, $\\mathbf{n^3 + 2n}$ est divisible par $\\mathbf{3}$.',
+                    s: `$$n^3 + 2n = n^3 - n + 3n = n(n^2 - 1) + 3n = n(n-1)(n+1) + 3n$$
+                        <p>Le terme $\\mathbf{n(n-1)(n+1)}$ est le produit de trois entiers consécutifs, donc il est divisible par $3$. Le terme $\\mathbf{3n}$ est également divisible par $3$.</p>
+                        <p>La somme de deux nombres divisibles par $3$ est divisible par $3$. Donc $n^3 + 2n$ est divisible par $3$.</p>`
+                }
+            ];
+            
+            const problem = problems[getRandomInt(0, problems.length - 1)];
+            document.getElementById('dynamicProofQuestion').innerHTML = '<strong>Question :</strong> ' + problem.q;
+            document.getElementById('help-content-sol1_ex2_q1').innerHTML = '<p><strong>Solution détaillée :</strong></p>' + problem.s;
+            document.getElementById('placeholder-ex2-q1').style.display = 'none';
+
+            if (window.MathJax) { MathJax.typeset([document.getElementById('dynamicProofQuestion'), document.getElementById('help-content-sol1_ex2_q1')]); }
+        }
+
+        // Ex 2 - Q2 (Preuve par produit de consécutifs)
+        function generateNewDivisibility() {
+            const problems = [
+                {
+                    q: 'Prouver que, pour tout $n \\in \\mathbb{N}$, $\\mathbf{n(n+1)(n+2)(n+3)}$ est divisible par $\\mathbf{24}$.',
+                    s: `<p>Le terme $\\mathbf{n(n+1)(n+2)(n+3)}$ est le produit de quatre entiers consécutifs. Ce produit est donc toujours divisible par $4! = 24$.</p>`
+                },
+                {
+                    q: 'Prouver que, pour tout $n \\in \\mathbb{N}$, $\\mathbf{n^5 - n}$ est divisible par $\\mathbf{5}$.',
+                    s: `<p>On utilise le Petit Théorème de Fermat : si $p$ est un nombre premier (ici $p=5$), alors pour tout entier $n$, $n^p - n$ est divisible par $p$.</p>
+                        <p>Alternativement, $\\mathbf{n^5 - n = n(n^4-1) = n(n-1)(n+1)(n^2+1)}$. Par cas sur $n \\pmod 5$: Si $n \\equiv 0, 1, 4 \\pmod 5$, le facteur $n, n-1, n+1$ divise $\\mathbf{5}$. Si $n \\equiv 2 \\pmod 5$, $n^2+1 = 5$, qui divise $\\mathbf{5}$. Si $n \\equiv 3 \\pmod 5$, $n^2+1 = 10$, qui divise $\\mathbf{5}$.</p>`
+                }
+            ];
+
+            const problem = problems[getRandomInt(0, problems.length - 1)];
+            document.getElementById('dynamicDivisibilityQuestion').innerHTML = '<strong>Question :</strong> ' + problem.q;
+            document.getElementById('help-content-sol2_ex2_q2').innerHTML = '<p><strong>Solution détaillée :</strong></p>' + problem.s;
+            document.getElementById('placeholder-ex2-q2').style.display = 'none';
+
+            if (window.MathJax) { MathJax.typeset([document.getElementById('dynamicDivisibilityQuestion'), document.getElementById('help-content-sol2_ex2_q2')]); }
+        }
+
+        // Ex 3 (Combinaison linéaire)
+        function generateNewLinearCombination() {
+            let a = getRandomInt(10, 50);
+            let b = getRandomInt(10, 50);
+            let d = getRandomInt(2, 5); // Le diviseur commun
+
+            // Assurer que d divise a et b
+            a = Math.floor(a / d) * d;
+            b = Math.floor(b / d) * d;
+
+            let lambda = getRandomInt(-5, 5);
+            let mu = getRandomInt(-5, 5);
+            while (lambda === 0 && mu === 0) { // S'assurer que la combinaison n'est pas triviale
+                lambda = getRandomInt(-5, 5);
+                mu = getRandomInt(-5, 5);
+            }
+
+            let question = `Sachant que $${d} \\mid ${a}$ et que $${d} \\mid ${b}$, prouver sans calculer que $${d}$ divise la combinaison linéaire $\\mathbf{${lambda} \\times ${a} + (${mu}) \\times ${b}}$.`;
+            let solution = `<p><strong>Solution :</strong></p>
+                            <p>D'après le <strong>Théorème de la Combinaison Linéaire</strong> (vu en partie I du cours), si un entier $d$ divise deux entiers $a$ et $b$, alors $d$ divise toute combinaison linéaire de $a$ et $b$ de la forme $\\lambda a + \\mu b$, où $\\lambda$ et $\\mu$ sont des entiers.</p>
+                            <p>Ici, $d = ${d}$, $a = ${a}$, $b = ${b}$, $\\lambda = ${lambda}$, et $\\mu = ${mu}$. Les conditions du théorème sont remplies. Donc $\\mathbf{${d}}$ divise $\\mathbf{${lambda} \\times ${a} + ${mu} \\times ${b}}$$.</p>`;
+
+            document.getElementById('dynamicLinearCombinationQuestion').innerHTML = '<strong>Question :</strong> ' + question;
+            document.getElementById('help-content-sol1_ex3').innerHTML = solution; 
+            document.getElementById('placeholder-ex3').style.display = 'none';
+            
+            if (window.MathJax) { MathJax.typeset([document.getElementById('dynamicLinearCombinationQuestion'), document.getElementById('help-content-sol1_ex3')]); }
+        }
+        
+        // Ex 4 - (Problème de synthèse V2 - simplification)
+        function generateNewSynthesisProblemV2() {
+            // Simplification: Nous allons générer un exercice de base
+            let n = getRandomInt(2, 5);
+            let k = getRandomInt(2, 5);
+
+            const problems = [
+                {
+                    level: 1, q: 'Trouver tous les entiers relatifs $n$ tels que $\\mathbf{n+2 \\mid 2n+10}$.',
+                    s: `$$2n+10 = 2(n+2) + 6$$
+                        <p>Pour que $\\mathbf{n+2}$ divise $2n+10$, il faut que $\\mathbf{n+2}$ divise le reste, soit $6$.</p>
+                        <p>Les diviseurs de $6$ sont $\\{\\pm 1, \\pm 2, \\pm 3, \\pm 6\\}$.</p>
+                        <p>On résout $n+2 = d$, pour chaque diviseur $d$: $n \\in \\{-8, -5, -4, -3, -1, 0, 1, 4\\}$.</p>`
+                },
+                {
+                    level: 3, q: `Montrer que, pour tout entier $n \\ge 1$, $\\mathbf{\\text{PGCD}(n^2+n, n+1) = n+1}$.`,
+                    s: `<p>On utilise la propriété $\\mathbf{\\text{PGCD}(a, b) = \\text{PGCD}(a - kb, b)}$.</p>
+                        <p>$$\\text{PGCD}(n^2+n, n+1) = \\text{PGCD}(n(n+1), n+1)$$</p>
+                        <p>Puisque $n(n+1) = n \\times (n+1)$, $n+1$ divise $n^2+n$. Le PGCD de deux multiples est le plus petit, soit $n+1$.</p>
+                        <p>Alternativement :</p>
+                        $$\\text{PGCD}(n^2+n, n+1) = \\text{PGCD}(n^2+n - n(n+1), n+1) = \\text{PGCD}(0, n+1) = n+1$$`
+                }
+            ];
+
+            const problem = problems[getRandomInt(0, problems.length - 1)];
+            document.getElementById('dynamicSynthesisProblem').innerHTML = '<strong>Question :</strong> ' + problem.q;
+            document.getElementById('ex4-difficulty-level').innerHTML = `Difficulté : Niveau ${problem.level} (Synthèse)`;
+            document.getElementById('help-content-sol1_ex4').innerHTML = '<p><strong>Solution détaillée :</strong></p>' + problem.s; 
+            document.getElementById('placeholder-ex4').style.display = 'none';
+
+            if (window.MathJax) { MathJax.typeset([document.getElementById('dynamicSynthesisProblem'), document.getElementById('help-content-sol1_ex4')]); }
+        }
+
+        // La fonction de démonstration pour le cours.
+        function generateConsecutiveProductDemonstration(button, type) {
+            const contentDiv = document.getElementById('help-content-demonstration_k3');
+            let solution = '';
+            
+            if (type === 'analyse') {
+                solution = `<h3>Démonstration par Analyse pour $k=3$</h3>
+                            <p>Nous voulons montrer que $\\mathbf{3! = 6}$ divise $\\mathbf{n(n+1)(n+2)}$.</p>
+                            <p><strong>Divisibilité par 2 :</strong> Dans tout ensemble de 2 entiers consécutifs (comme $n$ et $n+1$), l'un est pair. Donc le produit est divisible par 2.</p>
+                            <p><strong>Divisibilité par 3 :</strong> Dans tout ensemble de 3 entiers consécutifs ($n, n+1, n+2$), l'un est multiple de 3. Donc le produit est divisible par 3.</p>
+                            <p>Puisque 2 et 3 sont premiers entre eux, le produit est divisible par $2 \\times 3 = 6$.</p>`;
+            } else if (type === 'recurrence') {
+                solution = `<h3>Démonstration par Récurrence</h3>
+                            <p>Nous voulons montrer que $\\mathbf{k! \\mid n(n+1)...(n+k-1)}$.</p>
+                            <p>La preuve se fait généralement par <strong>récurrence forte</strong> sur $k$. La base est triviale pour $k=1$. L'étape inductive utilise les propriétés des nombres binomiaux $\\binom{n}{k}$.</p>`;
+            } else if (type === 'binomial') {
+                solution = `<h3>Démonstration par Nombres Binomiaux</h3>
+                            <p>Le produit de $k$ entiers consécutifs $n(n+1)\\cdots(n+k-1)$ est égal à $\\mathbf{\\frac{(n+k-1)!}{(n-1)!}}$.</p>
+                            <p>Nous savons que le coefficient binomial $\\mathbf{\\binom{n+k-1}{k} = \\frac{(n+k-1)!}{k! (n-1)!}}$ est toujours un entier.</p>
+                            <p>Donc, $\\mathbf{\\frac{n(n+1)\\cdots(n+k-1)}{k!} = \\binom{n+k-1}{k}}$ est un entier. Cela prouve que $\\mathbf{k!}$ divise le produit.</p>`;
+            } else {
+                 solution = '<p style="font-style:italic;">Cliquez sur l\'un des boutons pour voir la démonstration.</p>';
+            }
+            
+            contentDiv.innerHTML = solution;
+            // Appel de la fonction toggleHelp pour l'affichage/masquage
+            // Note: Ici l'ID était correct dans le fichier original, pas besoin de modif
+            toggleHelp(button, 'help-content-demonstration_k3', "Masquer la Démonstration");
+            // Le rendu MathJax est déjà géré à l'intérieur de toggleHelp.
+        }
+
+
+        // Initialisation de tous les exercices au chargement de la page
+        document.addEventListener('DOMContentLoaded', () => {
+             // 1. Génération du contenu de tous les exercices
+             generateNewNumber();
+             generateNewNumber2();
+             generateNewProof();
+             generateNewDivisibility();
+             generateNewLinearCombination();
+             generateNewSynthesisProblemV2();
+             
+             // 2. Assure le rendu MathJax pour les formules LaTeX statiques (cours)
+             if (window.MathJax) {
+                MathJax.typeset();
+            }
+            
+            // 3. Masquer tout le contenu d'aide au début (même s'il a été généré)
+            document.querySelectorAll('.help-content').forEach(div => {
+                div.style.display = 'none';
+            });
+            
+            // 4. S'assurer que les conteneurs dynamiques sont visibles et que les placeholders sont cachés.
+             document.getElementById('placeholder-ex1-q1').style.display = 'none';
+             document.getElementById('placeholder-ex1-q2').style.display = 'none';
+             document.getElementById('placeholder-ex2-q1').style.display = 'none';
+             document.getElementById('placeholder-ex2-q2').style.display = 'none';
+             document.getElementById('placeholder-ex3').style.display = 'none';
+             document.getElementById('placeholder-ex4').style.display = 'none';
+             
+             document.getElementById('dynamic-content-ex1-q1').style.display = 'block';
+             document.getElementById('dynamic-content-ex1-q2').style.display = 'block';
+             document.getElementById('dynamic-content-ex2-q1').style.display = 'block';
+             document.getElementById('dynamic-content-ex2-q2').style.display = 'block';
+             document.getElementById('dynamic-content-ex3').style.display = 'block';
+             document.getElementById('dynamic-content-ex4').style.display = 'block';
+             
+        });
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h007","r02","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

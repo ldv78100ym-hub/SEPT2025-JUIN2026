@@ -1,0 +1,765 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Calcul de la Portance – Avion en papier "The Bird"</title>
+    
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        :root {
+            --bg-room: #cfd8dc;
+            --text-color: #1a1a1a;
+            --highlight-main: #1565c0;
+            --highlight-alert: #b71c1c;
+            --highlight-success: #2e7d32;
+            --board-bg: #fdfbf7;
+            --board-border: #3e2723;
+            --radius: min(1500px, 100vw);
+            --boards-count: 10;
+        }
+
+        * { box-sizing: border-box; }
+
+        body, html {
+            margin: 0; padding: 0;
+            width: 100%; height: 100%;
+            background-color: var(--bg-room);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            overflow: hidden;
+            color: var(--text-color);
+        }
+
+        .scene {
+            width: 100vw; height: 100vh;
+            perspective: 1500px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            overflow: hidden;
+        }
+
+        .room {
+            width: 100%;
+            height: 100%;
+            position: absolute;
+            transform-style: preserve-3d;
+            transition: transform 0.9s cubic-bezier(0.2, 0.9, 0.4, 1.1);
+        }
+
+        .board {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: var(--board-bg);
+            border: 3px solid var(--board-border);
+            border-radius: 0;
+            box-shadow: none;
+            backface-visibility: hidden;
+            transform: rotateY(calc(var(--i) * (360deg / var(--boards-count)))) translateZ(var(--radius));
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.6s ease;
+            overflow-y: auto;
+            overflow-x: hidden;
+            padding: clamp(18px, 4vh, 35px);
+        }
+
+        .board.active {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Style pour les tooltips texte */
+        .tech-term {
+            border-bottom: 1px dashed #1565c0;
+            cursor: help;
+            font-weight: 500;
+        }
+
+        /* Styles pour les images The Bird */
+        .bird-img {
+            width: 120px;
+            height: auto;
+            margin: 0 15px 10px 0;
+            float: left;
+            border-radius: 12px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+        }
+        .bird-img-small {
+            width: 80px;
+            margin-right: 10px;
+            vertical-align: middle;
+            border-radius: 8px;
+        }
+        .bird-img-right {
+            float: right;
+            width: 100px;
+            margin-left: 15px;
+            margin-bottom: 10px;
+        }
+        /* Nouveau style pour la grande image à droite dans la diapo caractéristiques */
+        .bird-img-large-right {
+            float: right;
+            width: 200px;
+            margin-left: 25px;
+            margin-bottom: 20px;
+            border-radius: 16px;
+            box-shadow: 0 6px 12px rgba(0,0,0,0.15);
+        }
+        .clearfix::after {
+            content: "";
+            clear: both;
+            display: table;
+        }
+
+        h1 {
+            font-size: clamp(1.8rem, 5vh, 2.6rem);
+            color: var(--highlight-main);
+            text-align: center;
+            border-bottom: 3px double var(--highlight-main);
+            padding-bottom: 0.8vh;
+            margin: 0 0 1.5vh 0;
+        }
+        h2 {
+            font-size: clamp(1.4rem, 3.6vh, 2rem);
+            color: var(--highlight-alert);
+            border-left: 6px solid var(--highlight-alert);
+            padding-left: 15px;
+            margin: 0 0 1.8vh 0;
+        }
+        h3 {
+            font-size: clamp(1.2rem, 2.8vh, 1.6rem);
+            color: #0d3c5e;
+            margin: 1.2vh 0 0.8vh 0;
+        }
+
+        .defi-box, .tip {
+            background: #ffe0b5;
+            border-radius: 28px;
+            padding: 12px 20px;
+            margin: 1.5vh 0;
+            border-left: 8px solid #e67e22;
+            font-weight: bold;
+        }
+        .science-note {
+            background: #e8eaf6;
+            padding: 12px 18px;
+            border-radius: 18px;
+            margin: 1.5vh 0;
+            border-right: 4px solid #3949ab;
+        }
+        .formula {
+            background: #e3f2fd;
+            border-radius: 32px;
+            padding: 12px 20px;
+            text-align: center;
+            margin: 20px auto;
+            font-size: 1.2rem;
+            font-weight: bold;
+            display: inline-block;
+            width: auto;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        .formula-fit {
+            display: table;
+            margin-left: auto;
+            margin-right: auto;
+        }
+        .step {
+            background: #f1f8e9;
+            border-radius: 20px;
+            padding: 12px 18px;
+            margin: 15px 0;
+            border-left: 6px solid #558b2f;
+        }
+        ul, ol {
+            font-size: clamp(1rem, 2.3vh, 1.3rem);
+            line-height: 1.45;
+            margin: 0.8vh 0 1.2vh 0;
+            padding-left: 1.8rem;
+        }
+        li { margin-bottom: 0.6vh; }
+
+        .btn-test {
+            background-color: var(--highlight-success);
+            color: white;
+            border: none;
+            border-radius: 40px;
+            padding: 8px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            margin-top: 12px;
+            transition: 0.2s;
+            text-decoration: none;
+            display: inline-block;
+        }
+        .btn-test:hover {
+            background-color: #1b5e20;
+            transform: scale(1.02);
+        }
+
+        .nav-buttons {
+            position: fixed;
+            bottom: 20px;
+            left: 0;
+            right: 0;
+            display: flex;
+            justify-content: center;
+            gap: 25px;
+            z-index: 1100;
+        }
+        .round-nav {
+            background: var(--highlight-main);
+            color: white;
+            border: none;
+            width: 60px;
+            height: 60px;
+            border-radius: 60px;
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 6px 14px rgba(0,0,0,0.3);
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+        .round-nav:hover {
+            background-color: #0d47a1;
+            transform: scale(1.05);
+        }
+        .copyright-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #37474f;
+            color: white;
+            border: none;
+            padding: 8px 14px;
+            border-radius: 30px;
+            cursor: pointer;
+            z-index: 1100;
+            font-size: 0.8rem;
+        }
+
+        /* ===== STYLE DES MODALES – IDENTIQUE À AVION_PBL_QCM.html ===== */
+        .modal {
+            visibility: hidden;
+            opacity: 0;
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background: rgba(0,0,0,0.8);
+            z-index: 2000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: 0.2s;
+        }
+        .modal.active {
+            visibility: visible;
+            opacity: 1;
+        }
+        .modal-content {
+            background: #fdfbf7;
+            max-width: 500px;
+            width: 90%;
+            padding: 20px;
+            border-radius: 28px;
+            border-top: 8px solid #b71c1c;
+            position: relative;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.4);
+        }
+        .modal-content h3 {
+            margin-top: 0;
+            color: #1565c0;
+        }
+        .close-modal {
+            position: absolute;
+            top: 12px;
+            right: 18px;
+            font-size: 1.8rem;
+            cursor: pointer;
+            color: #b71c1c;
+            font-weight: bold;
+        }
+
+        footer {
+            font-size: 0.75rem;
+            text-align: center;
+            margin-top: 20px;
+            color: #5d5d5d;
+        }
+
+        /* ===== STYLES POUR LE POPUP PERSONNALISÉ ===== */
+        .tech-popup {
+            position: fixed;
+            background: #1e2a1e;
+            color: #ffd966;
+            padding: 10px 15px;
+            border-radius: 12px;
+            font-size: 0.9rem;
+            font-weight: normal;
+            max-width: 300px;
+            z-index: 10000;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+            border-left: 4px solid #ffaa44;
+            pointer-events: none;
+            font-family: 'Segoe UI', sans-serif;
+            line-height: 1.4;
+            transition: opacity 0.1s;
+            word-wrap: break-word;
+        }
+    </style>
+</head>
+<body>
+
+<button class="copyright-btn" onclick="toggleModal(true)">📜 Droits & Licence</button>
+
+<div class="scene">
+    <div class="room" id="room">
+        <!-- Diapo 0 : Introduction -->
+        <div class="board" style="--i:0;">
+            <div>
+                <h1>✈️ Calcul de la <span class="tech-term" title="Force aérodynamique verticale qui s’oppose au poids et permet à un aéronef de se maintenir en vol. Source : Encyclopædia Universalis, 'Portance aérodynamique'.">portance</span></h1>
+                <div class="clearfix">
+                    <img src="THE_BIRD.webp" alt="Avion The Bird" class="bird-img-right" style="width: 100px;">
+                    <h2>Application à l'avion "The Bird"</h2>
+                </div>
+                <div class="defi-box">
+                    🎯 DÉFI : Comprendre pourquoi un avion en papier peut planer... ou pas !
+                </div>
+                <p>Nous allons calculer la <strong>vitesse minimale</strong> que doit atteindre l'avion pour que la <span class="tech-term" title="Force verticale qui s’oppose au poids. Source : Encyclopædia Universalis.">portance</span> équilibre son <span class="tech-term" title="Force d’attraction gravitationnelle exercée par la Terre sur un objet, égale au produit de la masse par l’accélération de la pesanteur (P = m·g). Source : CNRTL, 'Poids'.">poids</span>.</p>
+                <div class="science-note">
+                    📐 <strong>À la fin de cette présentation</strong>, tu sauras :
+                    <ul>
+                        <li>Ce qu’est la portance et comment elle se calcule.</li>
+                        <li>Quelle <span class="tech-term" title="Norme du vecteur vitesse, exprimée en mètres par seconde (m/s). Source : Wikipédia, 'Vitesse'.">vitesse</span> est nécessaire pour voler.</li>
+                        <li>De quelle hauteur il faut lâcher l’avion pour qu’il ait une chance de planer.</li>
+                    </ul>
+                </div>
+                <footer>➡️ Utilise les boutons ronds en bas pour naviguer</footer>
+            </div>
+        </div>
+
+        <!-- Diapo 1 : Qu'est-ce que la portance ? -->
+        <div class="board" style="--i:1;">
+            <div>
+                <h2>📖 La <span class="tech-term" title="Force aérodynamique verticale qui s’oppose au poids. Source : Futura-Sciences, 'Portance'.">portance</span>, c’est quoi ?</h2>
+                <p>C’est la force qui <strong>maintient l’avion en l’air</strong> et s’oppose au poids. Elle naît de l’interaction entre les ailes et l’air.</p>
+                <div class="formula formula-fit">
+                    \[ F = \frac{1}{2} \, \rho \, V^2 \, S \, C_L \]
+                </div>
+                <ul>
+                    <li>🎈 <strong>ρ (rhô)</strong> : <span class="tech-term" title="Densité de l’air : masse par unité de volume (environ 1,225 kg/m³ au niveau de la mer à 15 °C). Source : Météo-France / Wikipédia, 'Masse volumique de l'air'.">densité de l’air</span> (1,225 kg/m³ au niveau de la mer).</li>
+                    <li>⚡ <strong>V</strong> : <span class="tech-term" title="Norme de la vitesse de l’avion par rapport à l’air ambiant, en m/s. Source : Encyclopædia Universalis, 'Vitesse aérodynamique'.">vitesse de l’avion</span> (en m/s). Plus on va vite, plus la portance augmente... avec le carré de la vitesse !</li>
+                    <li>📐 <strong>S</strong> : <span class="tech-term" title="Surface projetée des ailes (vue de dessus), généralement en m². Source : Cours d'aérodynamique, ISAE.">surface alaire</span> (en m²).</li>
+                    <li>🔄 <strong>C<sub>L</sub></strong> : <span class="tech-term" title="Coefficient sans dimension caractérisant l’efficacité d’une aile à produire de la portance pour une incidence donnée. Source : NASA / 'Coefficient of Lift'.">coefficient de portance</span> (sans unité). Pour une aile plate, il est souvent proche de 0,4.</li>
+                </ul>
+                <div class="tip">💡 Si tu doubles la vitesse, la portance est multipliée par 4 !</div>
+            </div>
+        </div>
+
+        <!-- Diapo 2 : Notre avion "The Bird" (image agrandie à droite) -->
+        <div class="board" style="--i:2;">
+            <div>
+                <h2>📏 Les caractéristiques de l’avion</h2>
+                <div class="clearfix">
+                    <img src="THE_BIRD.webp" alt="Avion The Bird" class="bird-img-large-right" style = "width:15%;">
+                    <p>Nous utilisons le modèle <strong>"The Bird"</strong>, un avion en papier classique.</p>
+                </div>
+                <ul>
+                    <li>📦 <strong>Masse m</strong> : une <span class="tech-term" title="Feuille A4 : format standard 210×297 mm, grammage usuel 80 g/m², soit environ 5 g. Source : ISO 216.">feuille A4</span> pèse environ 5 g → \( m = 0,005\ \text{kg} \).</li>
+                    <li>📐 <strong>Surface alaire S</strong> : environ \( 0,016\ \text{m}^2 \) (16 cm × 10 cm).<br>
+                        <span style="font-size:0.9rem; color:#1565c0;">💡 Pourquoi 16 cm × 10 cm ?</span><br>
+                        La feuille A4 (21 cm × 29,7 cm) est pliée selon les plans classiques de l’avion « The Bird ».<br>
+                        Les ailes obtenues mesurent environ 16 cm d’<span class="tech-term" title="Distance entre les deux extrémités des ailes. Source : Encyclopædia Universalis, 'Envergure'.">envergure</span> (d’une extrémité à l’autre) et 10 cm de profondeur (du bord d’attaque au bord de fuite).<br>
+                        Ces dimensions donnent une surface de \( 0,16 \times 0,10 = 0,016\ \text{m}^2 \), valeur réaliste pour un avion en papier de cette taille.
+                    </li>
+                    <li>🔄 <strong>Coefficient C<sub>L</sub></strong> : on prend \( C_L = 0,4 \) (valeur typique pour une aile plate à faible <span class="tech-term" title="Angle entre la corde de l’aile et la direction de l’écoulement d’air. Source : Futura-Sciences, 'Angle d'attaque'.">incidence</span>).</li>
+                </ul>
+                <div class="step">🔍 Dans les diapos suivantes, nous allons calculer la vitesse nécessaire pour que la portance = poids.</div>
+            </div>
+        </div>
+
+        <!-- Diapo 3 : Calcul du poids -->
+        <div class="board" style="--i:3;">
+            <div>
+                <h2>⚖️ Étape 1 : Le <span class="tech-term" title="Force d’attraction gravitationnelle exercée par la Terre. P = m·g, avec g = 9,81 m/s². Source : CNRTL.">poids</span> de l’avion</h2>
+                <p>Le poids \( P \) se calcule par \( P = m \times g \) avec \( g = 9,81\ \text{m/s}^2 \) (<span class="tech-term" title="Accélération de la pesanteur terrestre, valeur moyenne à la surface. Source : BIPM.">accélération de la pesanteur</span>).</p>
+                <div class="formula formula-fit">
+                    \[ P = 0,005 \times 9,81 = 0,04905\ \text{N} \]
+                </div>
+                <p>Le poids est d’environ <strong>0,049 <span class="tech-term" title="Unité de force du Système international (kg·m·s⁻²). Source : BIPM.">N</span></strong> (newton). C’est très faible : l’avion est léger !</p>
+                <div class="science-note">💡 Pour soulever l’avion, la portance devra atteindre cette valeur.</div>
+            </div>
+        </div>
+
+        <!-- Diapo 4 : Vitesse minimale de vol (théorie) -->
+        <div class="board" style="--i:4;">
+            <div>
+                <h2>⚡ Étape 2 : <span class="tech-term" title="Vitesse la plus faible permettant à la portance d’égaler le poids. Source : Cours de mécanique du vol.">Vitesse minimale</span></h2>
+                <p>On cherche \( V \) telle que \( \frac{1}{2} \rho V^2 S C_L = P \).</p>
+                <div class="formula formula-fit">
+                    \[ V^2 = \frac{2P}{\rho S C_L} \]
+                </div>
+                <p>Application numérique :</p>
+                <div class="formula formula-fit">
+                    \[ V^2 = \frac{2 \times 0,04905}{1,225 \times 0,016 \times 0,4} = \frac{0,0981}{0,00784} \approx 12,51 \]
+                </div>
+                <div class="formula formula-fit">
+                    \[ V \approx \sqrt{12,51} \approx 3,54\ \text{m/s} \]
+                </div>
+                <p><strong>Résultat :</strong> L’avion doit voler à environ <strong>3,5 m/s</strong> (soit 12,6 km/h) pour que la portance équilibre son poids.</p>
+            </div>
+        </div>
+
+        <!-- Diapo 5 : Hauteur de chute libre (sans frottement) -->
+        <div class="board" style="--i:5;">
+            <div>
+                <h2>📏 Étape 3 : Hauteur minimale de lâcher</h2>
+                <p>Si on lâche l’avion sans vitesse initiale, il accélère sous l’effet de la gravité. En <span class="tech-term" title="Mouvement d’un corps uniquement soumis à la pesanteur, sans frottement. Source : Wikipédia, 'Chute libre'.">chute libre</span> (sans frottement), la vitesse atteinte après une hauteur \( h \) est :</p>
+                <div class="formula formula-fit">
+                    \[ V = \sqrt{2 g h} \quad \Rightarrow \quad h_{\text{min}} = \frac{V^2}{2g} \]
+                </div>
+                <div class="formula formula-fit">
+                    \[ h_{\text{min}} = \frac{(3,54)^2}{2 \times 9,81} = \frac{12,53}{19,62} \approx 0,639\ \text{m} \]
+                </div>
+                <p><strong>Soit environ 64 cm.</strong> En théorie, si on lâche l’avion de plus haut que 64 cm, il pourra dépasser 3,5 m/s.</p>
+                <div class="tip">⚠️ Ce calcul ignore le <span class="tech-term" title="Force de résistance aérodynamique qui s’oppose au mouvement de l’avion dans l’air. Source : Encyclopædia Universalis, 'Traînée'.">frottement de l’air</span>. En réalité, il faudra plus de hauteur.</div>
+            </div>
+        </div>
+
+        <!-- Diapo 6 : Prise en compte de la traînée -->
+        <div class="board" style="--i:6;">
+            <div>
+                <h2>🌬️ La <span class="tech-term" title="Force de résistance aérodynamique s’opposant au déplacement. Source : Futura-Sciences, 'Traînée'.">traînée</span> freine l’avion</h2>
+                <p>L’air oppose une force de <strong>traînée</strong> qui s’oppose à la chute. La véritable équation du mouvement est :</p>
+                <div class="formula formula-fit">
+                    \[ m \frac{dV}{dt} = mg - \frac{1}{2} \rho V^2 S C_D \]
+                </div>
+                <p>Avec \( C_D \approx 0,5 \) (<span class="tech-term" title="Coefficient sans dimension caractérisant la traînée d’un objet. Source : NASA / 'Drag coefficient'.">coefficient de traînée</span>).</p>
+                <p>En résolvant cette équation pas à pas (<span class="tech-term" title="Méthode numérique d’approximation de solutions d’équations différentielles. Source : Wikipédia, 'Méthode d'Euler'.">méthode d’Euler</span>), on trouve qu’il faut environ <strong>1,20 m</strong> de hauteur pour atteindre 3,5 m/s.</p>
+                <div class="science-note">
+                    🚀 <strong>Conclusion pratique :</strong> Pour un lâcher à bout de bras (hauteur ~1,20 m), l’avion a le temps d’atteindre sa vitesse de vol.
+                </div>
+                <div style="text-align:center; margin-top:20px;">
+                    <a href="AVION_PBL_METHODE_EULER.html" class="btn-test" style="background:#ff8f00; text-decoration:none;">🔍 Découvrir la méthode d’Euler (pas à pas)</a>
+                </div>
+            </div>
+        </div>
+
+        <!-- Diapo 7 : Optimisation de la portance -->
+        <div class="board" style="--i:7;">
+            <div>
+                <h2>🔧 Comment améliorer la portance ?</h2>
+                <div class="clearfix">
+                    <img src="THE_BIRD.webp" alt="Avion The Bird" class="bird-img-right" style="width: 100px;">
+                    <ul>
+                        <li>✅ <strong>Augmenter la surface S</strong> : ailes plus larges → plus de portance à vitesse égale.</li>
+                        <li>✅ <strong>Augmenter C<sub>L</sub></strong> : en inclinant légèrement l’avion (<span class="tech-term" title="Angle d’incidence de l’aile par rapport à l’écoulement. Source : Encyclopædia Universalis, 'Angle d'attaque'.">angle d’attaque</span>), mais attention au <span class="tech-term" title="Perte soudaine de portance lorsque l’angle d’attaque dépasse une valeur critique. Source : Wikipédia, 'Décrochage'.">décrochage</span>.</li>
+                        <li>✅ <strong>Réduire la masse m</strong> : papier plus léger → poids plus faible → vitesse minimale plus basse.</li>
+                    </ul>
+                </div>
+                <div class="tip">💡 L’avion "The Bird" a déjà des ailes larges. Tu peux essayer de le construire avec du papier 70 g/m² pour le rendre plus léger !</div>
+            </div>
+        </div>
+
+        <!-- Diapo 8 : Résumé -->
+        <div class="board" style="--i:8;">
+            <div>
+                <h2>📌 En résumé</h2>
+                <div class="clearfix">
+                    <img src="THE_BIRD.webp" alt="Avion The Bird" class="bird-img" style="width: 110px;">
+                    <ul>
+                        <li>La portance \( F = \frac{1}{2} \rho V^2 S C_L \) doit égaler le poids \( P = mg \) pour voler horizontalement.</li>
+                        <li>L’avion "The Bird" a besoin d’environ <strong>3,5 m/s</strong>.</li>
+                        <li>Pour atteindre cette vitesse en chute libre, il faut au moins <strong>64 cm</strong> (théorique) ou plutôt <strong>1,20 m</strong> avec le frottement.</li>
+                        <li>On peut améliorer la portance en augmentant la surface des ailes ou en réduisant la masse.</li>
+                    </ul>
+                </div>
+                <div class="defi-box">✈️ Maintenant, à toi de jouer : construis "The Bird" et teste-le dans un couloir !</div>
+            </div>
+        </div>
+
+        <!-- Diapo 9 : Expérimentation -->
+        <div class="board" style="--i:9;">
+            <div>
+                <h2>🔬 Expérimente !</h2>
+                <p>Tu peux vérifier ces calculs par toi-même :</p>
+                <ul>
+                    <li>📏 Mesure la surface alaire de ton avion.</li>
+                    <li>⚖️ Pèse-le (balance de cuisine).</li>
+                    <li>🎥 Filme la chute au ralenti pour estimer sa vitesse.</li>
+                    <li>📊 Compare la distance parcourue avec différents lestages (trombones).</li>
+                </ul>
+                <div class="tip">💡 Plus l’avion est symétrique et bien équilibré, mieux il volera !</div>
+                <footer>🚀 Prêt pour l’étape suivante ? Découvre la méthode d’Euler pour simuler la chute.</footer>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="nav-buttons">
+    <button class="round-nav" onclick="rotateRoom(-1)" aria-label="Précédent">◀</button>
+    <button class="round-nav" onclick="rotateRoom(1)" aria-label="Suivant">▶</button>
+</div>
+
+<!-- Modale droits d'auteur – structure et style identiques au QCM -->
+<div id="copyrightModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal" onclick="toggleModal(false)">&times;</span>
+        <h3 style="margin-top:0;">📚 Licence pédagogique</h3>
+        <p><strong>Auteur :</strong> Yann Merdy – Juin 2026.</p>
+        <p>Ce document HTML est libre d’utilisation pour tout usage éducatif et non commercial dans les établissements scolaires. Vous pouvez le modifier, le partager, mais toute exploitation commerciale est interdite sans autorisation explicite.</p>
+        <p>✨ Mention obligatoire : "Inspiré du projet PBL Avion en Papier – Yann Merdy"</p>
+        <button class="btn-test" onclick="toggleModal(false)" style="margin-top:15px;">Fermer</button>
+    </div>
+</div>
+
+<script>
+    const totalBoards = 10;
+    let currentIndex = 0;
+    const room = document.getElementById('room');
+    const boards = document.querySelectorAll('.board');
+
+    function applyRotation() {
+        const angle = currentIndex * (360 / totalBoards) * -1;
+        room.style.transform = `translateZ(calc(-1 * var(--radius))) rotateY(${angle}deg)`;
+        boards.forEach((board, idx) => {
+            if (idx === currentIndex) board.classList.add('active');
+            else board.classList.remove('active');
+        });
+    }
+
+    function rotateRoom(delta) {
+        let newIndex = currentIndex + delta;
+        if (newIndex < 0) newIndex = totalBoards - 1;
+        if (newIndex >= totalBoards) newIndex = 0;
+        currentIndex = newIndex;
+        applyRotation();
+    }
+
+    function toggleModal(show) {
+        const modal = document.getElementById('copyrightModal');
+        if (show) modal.classList.add('active');
+        else modal.classList.remove('active');
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowLeft') rotateRoom(-1);
+        if (e.key === 'ArrowRight') rotateRoom(1);
+        if (e.key === 'Escape') toggleModal(false);
+    });
+
+    window.onload = applyRotation;
+</script>
+
+<!-- ===== SCRIPT POUR LES POPUPS PERSONNALISÉS ===== -->
+<script>
+    (function() {
+        const techTerms = document.querySelectorAll('.tech-term');
+        let popupDiv = null;
+
+        function getPopup() {
+            if (!popupDiv) {
+                popupDiv = document.createElement('div');
+                popupDiv.className = 'tech-popup';
+                popupDiv.style.opacity = '0';
+                document.body.appendChild(popupDiv);
+            }
+            return popupDiv;
+        }
+
+        techTerms.forEach(term => {
+            const originalTitle = term.getAttribute('title');
+            if (originalTitle) {
+                term.setAttribute('data-title', originalTitle);
+                term.removeAttribute('title');
+            }
+        });
+
+        techTerms.forEach(term => {
+            term.addEventListener('mouseenter', function(e) {
+                const content = this.getAttribute('data-title');
+                if (!content) return;
+                const popup = getPopup();
+                popup.textContent = content;
+                popup.style.opacity = '1';
+                positionPopup(popup, e.target);
+            });
+
+            term.addEventListener('mousemove', function(e) {
+                const popup = getPopup();
+                if (popup.style.opacity === '1') {
+                    positionPopup(popup, e.target);
+                }
+            });
+
+            term.addEventListener('mouseleave', function() {
+                const popup = getPopup();
+                popup.style.opacity = '0';
+            });
+        });
+
+        function positionPopup(popup, target) {
+            const rect = target.getBoundingClientRect();
+            const popupWidth = popup.offsetWidth;
+            const popupHeight = popup.offsetHeight;
+            let left = rect.left + (rect.width / 2) - (popupWidth / 2);
+            let top = rect.top - popupHeight - 10;
+
+            if (left < 10) left = 10;
+            if (left + popupWidth > window.innerWidth - 10) {
+                left = window.innerWidth - popupWidth - 10;
+            }
+            if (top < 10) {
+                top = rect.bottom + 10;
+            }
+            popup.style.left = left + 'px';
+            popup.style.top = top + 'px';
+        }
+    })();
+</script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h122","r20","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

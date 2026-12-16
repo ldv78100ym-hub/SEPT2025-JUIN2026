@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cours : Suites Arithmétiques et Géométriques</title>
+    
+    <script>
+    MathJax = {
+      tex: {
+        inlineMath: [['\\(', '\\)']],
+        displayMath: [['\\[', '\\]']]
+      }
+    };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #3498db;
+            --bg-color: #f8f9fa;
+            --box-bg: #ffffff;
+            --border-color: #e2e8f0;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: var(--bg-color);
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+
+        h1 {
+            text-align: center;
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            color: var(--secondary-color);
+            margin-top: 40px;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 5px;
+        }
+
+        .definition, .theoreme, .propriete {
+            background-color: var(--box-bg);
+            border-left: 5px solid;
+            padding: 15px 20px;
+            margin: 20px 0;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .definition { border-left-color: #27ae60; }
+        .theoreme { border-left-color: #e74c3c; }
+        .propriete { border-left-color: #f39c12; }
+
+        .tag {
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.85em;
+            margin-bottom: 10px;
+            display: block;
+        }
+
+        .definition .tag { color: #27ae60; }
+        .theoreme .tag { color: #e74c3c; }
+        .propriete .tag { color: #f39c12; }
+
+        .canvas-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 30px 0;
+            background: var(--box-bg);
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        canvas {
+            border: 1px solid var(--border-color);
+            background-color: #fafafa;
+            max-width: 100%;
+        }
+
+        .canvas-caption {
+            margin-top: 10px;
+            font-size: 0.9em;
+            color: #666;
+            font-style: italic;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Suites Arithmétiques et Géométriques</h1>
+
+    <section>
+        <h2>1. Suites Arithmétiques</h2>
+
+        <div class="definition">
+            <span class="tag">Définition</span>
+            Une suite \( (u_n) \) est dite <strong>arithmétique</strong> s'il existe un nombre réel \( r \) tel que, pour tout entier naturel \( n \), on passe d'un terme au suivant en ajoutant toujours ce même nombre \( r \).
+            <br><br>
+            Ce nombre réel \( r \) est appelé la <strong>raison</strong> de la suite arithmétique.
+        </div>
+
+        <div class="theoreme">
+            <span class="tag">Formule de récurrence</span>
+            Pour tout entier naturel \( n \), la relation de récurrence d'une suite arithmétique de raison \( r \) s'écrit :
+            \[ u_{n+1} = u_n + r \]
+        </div>
+
+        <div class="propriete">
+            <span class="tag">Propriétés : Sens de variation</span>
+            Le sens de variation d'une suite arithmétique dépend uniquement du signe de sa raison \( r \) :
+            <ul>
+                <li>Si \( r > 0 \), alors la suite \( (u_n) \) est <strong>strictement croissante</strong>.</li>
+                <li>Si \( r < 0 \), alors la suite \( (u_n) \) est <strong>strictement décroissante</strong>.</li>
+                <li>Si \( r = 0 \), alors la suite \( (u_n) \) est <strong>constante</strong>.</li>
+            </ul>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="arithmeticCanvas" width="600" height="300"></canvas>
+            <div class="canvas-caption">Représentation graphique : Les points d'une suite arithmétique sont alignés (ici \(u_0 = 1\), \(r = 2\)).</div>
+        </div>
+    </section>
+
+    <section>
+        <h2>2. Suites Géométriques</h2>
+
+        <div class="definition">
+            <span class="tag">Définition</span>
+            Une suite \( (v_n) \) est dite <strong>géométrique</strong> s'il existe un nombre réel \( q \) tel que, pour tout entier naturel \( n \), on passe d'un terme au suivant en multipliant toujours par ce même nombre \( q \).
+            <br><br>
+            Ce nombre réel \( q \) est appelé la <strong>raison</strong> de la suite géométrique.
+        </div>
+
+        <div class="theoreme">
+            <span class="tag">Formule de récurrence</span>
+            Pour tout entier naturel \( n \), la relation de récurrence d'une suite géométrique de raison \( q \) s'écrit :
+            \[ v_{n+1} = v_n \times q \]
+        </div>
+
+        <div class="propriete">
+            <span class="tag">Propriétés : Sens de variation (pour \( v_0 > 0 \))</span>
+            Le sens de variation d'une suite géométrique dépend de sa raison \( q \) et du signe de son premier terme. En supposant \( v_0 > 0 \) :
+            <ul>
+                <li>Si \( q > 1 \), alors la suite \( (v_n) \) est <strong>strictement croissante</strong>.</li>
+                <li>Si \( 0 < q < 1 \), alors la suite \( (v_n) \) est <strong>strictement décroissante</strong>.</li>
+                <li>Si \( q = 1 \), alors la suite \( (v_n) \) est <strong>constante</strong>.</li>
+                <li>Si \( q < 0 \), la suite n'est ni croissante ni décroissante (ses termes sont de signes alternés).</li>
+            </ul>
+        </div>
+
+        <div class="canvas-container">
+            <canvas id="geometricCanvas" width="600" height="300"></canvas>
+            <div class="canvas-caption">Représentation graphique : Évolution non linéaire d'une suite géométrique (ici \(v_0 = 1\), \(q = 1.5\)).</div>
+        </div>
+    </section>
+
+    <script>
+        // Fonction générique pour dessiner un repère et placer des points
+        function drawSequence(canvasId, sequenceValues, color) {
+            const canvas = document.getElementById(canvasId);
+            const ctx = canvas.getContext('2d');
+            const width = canvas.width;
+            const height = canvas.height;
+            const padding = 40;
+
+            // Effacer le canvas
+            ctx.clearRect(0, 0, width, height);
+
+            // Trouver le max pour l'échelle
+            const maxValue = Math.max(...sequenceValues);
+            const numPoints = sequenceValues.length;
+            
+            // Échelles
+            const xScale = (width - 2 * padding) / (numPoints - 1);
+            const yScale = (height - 2 * padding) / (maxValue * 1.1); // 10% de marge en haut
+
+            // Dessiner les axes
+            ctx.beginPath();
+            ctx.strokeStyle = '#95a5a6';
+            ctx.lineWidth = 1;
+            // Axe X
+            ctx.moveTo(padding, height - padding);
+            ctx.lineTo(width - padding + 20, height - padding);
+            // Axe Y
+            ctx.moveTo(padding, height - padding);
+            ctx.lineTo(padding, padding - 20);
+            ctx.stroke();
+
+            // Flèches des axes
+            ctx.beginPath();
+            ctx.fillStyle = '#95a5a6';
+            ctx.moveTo(width - padding + 20, height - padding);
+            ctx.lineTo(width - padding + 10, height - padding - 5);
+            ctx.lineTo(width - padding + 10, height - padding + 5);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(padding, padding - 20);
+            ctx.lineTo(padding - 5, padding - 10);
+            ctx.lineTo(padding + 5, padding - 10);
+            ctx.fill();
+
+            // Labels des axes
+            ctx.fillStyle = '#333';
+            ctx.font = '14px Arial';
+            ctx.fillText('n', width - padding + 10, height - padding + 20);
+            ctx.fillText('Valeur', padding - 35, padding - 10);
+
+            // Dessiner les points
+            ctx.fillStyle = color;
+            for (let i = 0; i < numPoints; i++) {
+                const x = padding + i * xScale;
+                const y = height - padding - (sequenceValues[i] * yScale);
+                
+                // Dessiner le point
+                ctx.beginPath();
+                ctx.arc(x, y, 5, 0, 2 * Math.PI);
+                ctx.fill();
+                
+                // Dessiner la ligne de projection vers l'axe X (optionnel, pour l'esthétique discrète)
+                ctx.beginPath();
+                ctx.setLineDash([2, 4]);
+                ctx.strokeStyle = 'rgba(0,0,0,0.1)';
+                ctx.moveTo(x, y);
+                ctx.lineTo(x, height - padding);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                // Afficher l'indice n sur l'axe X
+                ctx.fillStyle = '#333';
+                ctx.fillText(i, x - 4, height - padding + 20);
+            }
+        }
+
+        // --- Données pour la Suite Arithmétique ---
+        // u_0 = 1, r = 2
+        const arithData = [];
+        let u = 1;
+        for(let n = 0; n <= 8; n++) {
+            arithData.push(u);
+            u += 2;
+        }
+        drawSequence('arithmeticCanvas', arithData, '#e74c3c'); // Rouge
+
+        // --- Données pour la Suite Géométrique ---
+        // v_0 = 1, q = 1.5
+        const geomData = [];
+        let v = 1;
+        for(let n = 0; n <= 8; n++) {
+            geomData.push(v);
+            v *= 1.5;
+        }
+        drawSequence('geometricCanvas', geomData, '#3498db'); // Bleu
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h439","r27","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

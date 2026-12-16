@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Nombres Complexes - Cours Complet Forme Algébrique</title>
+    
+    <script>
+        window.MathJax = {
+            tex: { 
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                packages: {'[+]': ['ams', 'amsfonts']}
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script type="text/javascript" id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+
+    <style>
+        :root {
+            --primary: #2563eb;
+            --secondary: #db2777;
+            --success: #059669;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --card-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .container {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+            max-width: 900px;
+            width: 100%;
+            text-align: center;
+            margin-bottom: 2rem;
+            position: relative; 
+            z-index: 10;
+        }
+
+        .lesson-section {
+            max-width: 900px;
+            width: 100%;
+            text-align: left;
+            display: grid;
+            gap: 1.5rem;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border-left: 5px solid var(--primary);
+            box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        }
+
+        .card h2 { margin-top: 0; color: var(--primary); font-size: 1.4rem; }
+        .card h3 { color: var(--secondary); font-size: 1.1rem; }
+
+        .theorem {
+            background: #fff1f2;
+            padding: 1rem;
+            border-radius: 8px;
+            border: 1px solid #fda4af;
+            margin: 1rem 0;
+        }
+
+        .formula-display {
+            font-size: 1.6rem;
+            margin: 1rem 0;
+            padding: 1rem;
+            background: #eff6ff;
+            border: 2px solid #dbeafe;
+            border-radius: 8px;
+            min-height: 3.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        canvas {
+            border: 1px solid #cbd5e1;
+            border-radius: 8px;
+            background-color: white;
+            cursor: crosshair;
+            touch-action: none;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .controls {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .control-group {
+            background: #f1f5f9;
+            padding: 10px;
+            border-radius: 8px;
+        }
+
+        input[type="range"] { width: 100%; cursor: pointer; }
+        
+        .toggle-group {
+            margin-top: 10px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            font-size: 0.85rem;
+        }
+
+        .math-block { overflow-x: auto; padding: 10px 0; }
+
+        /* Styles pour la Modal Droits d'Auteur */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            backdrop-filter: blur(4px);
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto;
+            padding: 2rem;
+            border-radius: 12px;
+            width: 80%;
+            max-width: 700px;
+            box-shadow: 0 25px 50px -12px rgba(0,0,0,0.25);
+            position: relative;
+            max-height: 80vh;
+            overflow-y: auto;
+            text-align: left;
+        }
+
+        .close-btn {
+            position: absolute;
+            right: 20px;
+            top: 15px;
+            color: #aaa;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close-btn:hover { color: #000; }
+
+        .copyright-trigger {
+            margin-top: 2rem;
+            padding: 10px 20px;
+            background: #64748b;
+            color: white;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9rem;
+            transition: background 0.2s;
+        }
+
+        .copyright-trigger:hover { background: #475569; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Exploration des Nombres Complexes</h1>
+    <p style="margin: 0 0 10px 0; color: #64748b; font-style: italic;">Manipulez le point d'affixe $z$ pour illustrer les propriétés ci-dessous.</p>
+
+    <div id="math-output" class="formula-display"></div>
+
+    <canvas id="complexPlane" width="500" height="400"></canvas>
+
+    <div class="controls">
+        <div class="control-group">
+            <label>$\text{Re}(z) = a$ : <span id="valA">2.0</span></label>
+            <input type="range" id="inputA" min="-10" max="10" step="0.1" value="2">
+        </div>
+        <div class="control-group">
+            <label>$\text{Im}(z) = b$ : <span id="valB">3.0</span></label>
+            <input type="range" id="inputB" min="-10" max="10" step="0.1" value="3">
+        </div>
+    </div>
+
+    <div class="toggle-group">
+        <label><input type="checkbox" id="showConjugate"> Afficher le conjugué $\bar{z}$</label>
+        <label><input type="checkbox" id="showOpposite"> Afficher l'opposé $-z$</label>
+    </div>
+</div>
+
+<div class="lesson-section">
+    <div class="card">
+        <h2>1. Définition et Vocabulaire</h2>
+        <p>L'ensemble des nombres complexes est noté $\mathbb{C}$. Tout élément $z \in \mathbb{C}$ possède une unique <strong>forme algébrique</strong> :</p>
+        <div class="math-block">
+            $$z = a + ib \quad \text{avec } (a, b) \in \mathbb{R}^2$$
+        </div>
+        <ul>
+            <li>$a$ est la <strong>partie réelle</strong> de $z$, notée $\text{Re}(z)$.</li>
+            <li>$b$ est la <strong>partie imaginaire</strong> de $z$, notée $\text{Im}(z)$.</li>
+            <li>$i$ est l'unité imaginaire telle que $i^2 = -1$.</li>
+        </ul>
+        <div class="theorem">
+            <strong>Théorème d'égalité :</strong> Deux nombres complexes sont égaux si et seulement s'ils ont la même partie réelle et la même partie imaginaire.
+            $$z = z' \iff \text{Re}(z) = \text{Re}(z') \text{ et } \text{Im}(z) = \text{Im}(z')$$
+        </div>
+    </div>
+
+    <div class="card" style="border-left-color: var(--success);">
+        <h2>2. Réels et Imaginaires purs</h2>
+        <p>Soit $z = a + ib$ :</p>
+        <ul>
+            <li>Si $b = 0$, alors $z = a$. $z$ est un <strong>réel</strong> ($z \in \mathbb{R}$).</li>
+            <li>Si $a = 0$ et $b \neq 0$, alors $z = ib$. $z$ est un <strong>imaginaire pur</strong> ($z \in i\mathbb{R}$).</li>
+        </ul>
+        <p><em>Observation : Sur le plan ci-dessus, les réels sont situés sur l'axe horizontal, et les imaginaires purs sur l'axe vertical.</em></p>
+    </div>
+
+    <div class="card">
+        <h2>3. Opérations algébriques</h2>
+        <h3>Addition et Soustraction</h3>
+        <p>On traite séparément les parties réelles et imaginaires :</p>
+        <div class="math-block">
+            $$(a + ib) + (a' + ib') = (a + a') + i(b + b')$$
+            $$(a + ib) - (a' + ib') = (a - a') + i(b - b')$$
+        </div>
+        
+        <h3>Multiplication</h3>
+        <p>On développe l'expression en utilisant la propriété $i^2 = -1$ :</p>
+        <div class="math-block">
+            $$(a + ib)(a' + ib') = (aa' - bb') + i(ab' + ba')$$
+        </div>
+
+        <h3 style="color: var(--secondary);">Inverse et Division</h3>
+        <p>Pour diviser par un nombre complexe, on multiplie le numérateur et le dénominateur par le <strong>conjugué du dénominateur</strong> afin de rendre le dénominateur réel.</p>
+        
+        <div class="theorem">
+            <strong>L'inverse :</strong> Pour $z \neq 0$, l'inverse de $z = a + ib$ est :
+            $$\dfrac{1}{z} = \dfrac{\bar{z}}{z\bar{z}} = \dfrac{a - ib}{a^2 + b^2} = \dfrac{a}{a^2+b^2} - i\dfrac{b}{a^2+b^2}$$
+        </div>
+
+        <div class="theorem">
+            <strong>La division :</strong> Pour diviser $z_1 = a + ib$ par $z_2 = c + id$ ($z_2 \neq 0$) :
+            $$\dfrac{z_1}{z_2} = \dfrac{z_1 \cdot \overline{z_2}}{z_2 \cdot \overline{z_2}} = \dfrac{(a + ib)(c - id)}{c^2 + d^2}$$
+        </div>
+    </div>
+
+    <div class="card" style="border-left-color: var(--secondary);">
+        <h2>4. La Conjugaison</h2>
+        <p>Le <strong>conjugué</strong> de $z = a + ib$ est le nombre $\bar{z} = a - ib$.</p>
+        
+        <div class="theorem">
+            <strong>Propriétés fondamentales :</strong>
+            <ul style="columns: 2;">
+                <li>$\overline{z + z'} = \bar{z} + \bar{z'}$</li>
+                <li>$\overline{z \cdot z'} = \bar{z} \cdot \bar{z'}$</li>
+                <li>$\overline{z^n} = (\bar{z})^n$</li>
+                <li>$z \cdot \bar{z} = a^2 + b^2$</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div class="card" style="border-left-color: var(--success);">
+        <h2>5. Le Module d'un nombre complexe</h2>
+        <p>Le <strong>module</strong> d'un nombre complexe $z = a + ib$ est le nombre réel positif, noté $|z|$, défini par :</p>
+        <div class="formula-display" style="font-size: 1.8rem; background: #f0fdf4; border-color: #bbf7d0;">
+            $$|z| = \sqrt{a^2 + b^2}$$
+        </div>
+        <p><em>Interprétation géométrique :</em> $|z|$ correspond à la distance entre l'origine $O$ et le point $M$ d'affixe $z$.</p>
+        
+        <div class="theorem">
+            <strong>Propriétés du module :</strong>
+            <ul style="columns: 2;">
+                <li>$|z|^2 = z\bar{z} = a^2 + b^2$</li>
+                <li>$|z| = |\bar{z}| = |-z|$</li>
+                <li>$|z \times z'| = |z| \times |z'|$</li>
+                <li>$\left| \dfrac{z}{z'} \right| = \dfrac{|z|}{|z'|} \text{ (si } z' \neq 0)$</li>
+            </ul>
+        </div>
+    </div>
+    <div class="card" style="border-left-color: var(--primary);">
+        <h2>6. Affixes de points et de vecteurs</h2>
+        <p>Dans le plan muni d'un repère orthonormé $(O; \vec{u}, \vec{v})$, on établit un lien direct entre la géométrie et les nombres complexes.</p>
+        
+        <h3>Affixe d'un point</h3>
+        <p>À tout nombre complexe $z = a + ib$, on associe un unique point $M$ de coordonnées $(a, b)$.</p>
+        <ul>
+            <li>Le nombre $z$ est appelé <strong>affixe</strong> du point $M$, noté $z_M$.</li>
+            <li>Le point $M$ est appelé <strong>image</strong> du nombre complexe $z$.</li>
+        </ul>
+
+        <h3>Affixe d'un vecteur</h3>
+        <p>À tout vecteur $\vec{w}$ de coordonnées $(x; y)$, on associe son affixe $z_{\vec{w}} = x + iy$.</p>
+        <div class="theorem">
+            <strong>Vecteur $\vec{AB}$ :</strong> Si $A$ et $B$ sont deux points d'affixes respectives $z_A$ et $z_B$, alors l'affixe du vecteur $\vec{AB}$ est :
+            $$z_{\vec{AB}} = z_B - z_A$$
+        </div>
+
+        <h3>Lien Affixe / Coordonnées</h3>
+        <table style="width: 100%; border-collapse: collapse; margin-top: 10px; text-align: center;">
+            <thead>
+                <tr style="background-color: #f1f5f9;">
+                    <th style="padding: 10px; border: 1px solid #cbd5e1;">Géométrie (Coordonnées)</th>
+                    <th style="padding: 10px; border: 1px solid #cbd5e1;">Algèbre (Complexes)</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;">Point $M(x ; y)$</td>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;">$z_M = x + iy$</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;">Vecteur $\vec{w} \begin{pmatrix} x \\ y \end{pmatrix}$</td>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;">$z_{\vec{w}} = x + iy$</td>
+                </tr>
+                <tr>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;">Milieu $I$ de $[AB]$<br>$z_A$ affixe de $A$ et $z_B$ affixe de $B$</td>
+                    <td style="padding: 10px; border: 1px solid #cbd5e1;">$z_I = \dfrac{z_A + z_B}{2}$</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+
+<button class="copyright-trigger" onclick="openModal()">⚖️ Droits d'auteur</button>
+
+<div id="copyrightModal" class="modal">
+    <div class="modal-content">
+        <span class="close-btn" onclick="closeModal()">&times;</span>
+        <h2>⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
+        <p>Auteur : Yann Merdy (yann.merdy@gmail.com) - Janvier 2026</p>
+        <p>Licence d'Utilisation Non Commerciale</p>
+        <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ("Cours et Exercices Dynamiques : Nombres Complexes") sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
+        <p><strong>Conditions :</strong></p>
+        <ul>
+            <li>Utilisation Privée et Éducative (Autorisée) : Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.</li>
+            <li>Utilisation Commerciale (Interdite) : Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.</li>
+            <li>Attribution : Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</li>
+        </ul>
+        <p>Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
+    </div>
+</div>
+
+<script>
+    const canvas = document.getElementById('complexPlane');
+    const ctx = canvas.getContext('2d');
+    const inputA = document.getElementById('inputA');
+    const inputB = document.getElementById('inputB');
+    const valA = document.getElementById('valA');
+    const valB = document.getElementById('valB');
+    const mathOutput = document.getElementById('math-output');
+    const showConjugate = document.getElementById('showConjugate');
+    const showOpposite = document.getElementById('showOpposite');
+
+    let isDragging = false;
+    const scale = 20;
+
+    // Fonctions Modal
+    function openModal() { document.getElementById('copyrightModal').style.display = 'block'; }
+    function closeModal() { document.getElementById('copyrightModal').style.display = 'none'; }
+    window.onclick = function(event) {
+        let modal = document.getElementById('copyrightModal');
+        if (event.target == modal) modal.style.display = "none";
+    }
+
+    // Fonctions Mathématiques et Canvas
+    function fmtSign(val, isFirst = false) {
+        if (val === 0) return isFirst ? "0" : ""; 
+        if (val > 0) return isFirst ? `${val}` : ` + ${val}`;
+        else return isFirst ? `${val}` : ` - ${Math.abs(val)}`;
+    }
+
+    function getComplexString(a, b) {
+        let partA = fmtSign(a, true);
+        let partB = fmtSign(b, false);
+        if (b === 1) partB = " + i";
+        else if (b === -1) partB = " - i";
+        else if (b !== 0) partB += "i";
+        if (a === 0 && b === 0) return "0";
+        if (a === 0 && b !== 0) return b > 0 ? (b === 1 ? "i" : `${b}i`) : (b === -1 ? "-i" : `${b}i`);
+        return partA + partB;
+    }
+
+    function drawArrow(fromx, fromy, tox, toy) {
+        const headlen = 10;
+        const angle = Math.atan2(toy - fromy, tox - fromx);
+        ctx.beginPath(); ctx.moveTo(fromx, fromy); ctx.lineTo(tox, toy); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(tox, toy);
+        ctx.lineTo(tox - headlen * Math.cos(angle - Math.PI / 6), toy - headlen * Math.sin(angle - Math.PI / 6));
+        ctx.lineTo(tox - headlen * Math.cos(angle + Math.PI / 6), toy - headlen * Math.sin(angle + Math.PI / 6));
+        ctx.closePath(); ctx.fill();
+    }
+
+    function drawPoint(a, b, color, label, isGhost = false) {
+        const centerX = canvas.width / 2;
+        const centerY = canvas.height / 2;
+        const zX = centerX + a * scale;
+        const zY = centerY - b * scale;
+        ctx.strokeStyle = color; ctx.fillStyle = color;
+        ctx.setLineDash(isGhost ? [5, 5] : []);
+        ctx.lineWidth = isGhost ? 1 : 3;
+        ctx.beginPath(); ctx.moveTo(centerX, centerY); ctx.lineTo(zX, zY); ctx.stroke();
+        ctx.beginPath(); ctx.arc(zX, zY, isGhost ? 4 : 6, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "italic 14px 'Times New Roman'";
+        ctx.fillText(label, zX + 8, zY - 8);
+        ctx.setLineDash([]);
+    }
+
+    function drawPlane() {
+        const w = canvas.width, h = canvas.height;
+        const centerX = w / 2, centerY = h / 2;
+        ctx.clearRect(0, 0, w, h);
+        ctx.strokeStyle = '#f1f5f9';
+        ctx.lineWidth = 1;
+        for(let i = 0; i <= w; i += scale) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke(); }
+        for(let j = 0; j <= h; j += scale) { ctx.beginPath(); ctx.moveTo(0, j); ctx.lineTo(w, j); ctx.stroke(); }
+        ctx.strokeStyle = '#64748b'; ctx.fillStyle = '#64748b';
+        ctx.lineWidth = 1.5;
+        drawArrow(10, centerY, w - 10, centerY); drawArrow(centerX, h - 10, centerX, 10);
+        ctx.font = "italic 16px 'Times New Roman'";
+        ctx.fillText("ℛe(z)", w - 40, centerY + 20); ctx.fillText("ℐm(z)", centerX + 10, 20);
+        const a = parseFloat(inputA.value), b = parseFloat(inputB.value);
+        if (showConjugate.checked) drawPoint(a, -b, '#db2777', `z̅ = ${getComplexString(a, -b)}`, true);
+        if (showOpposite.checked) drawPoint(-a, -b, '#64748b', `-z = ${getComplexString(-a, -b)}`, true);
+        drawPoint(a, b, '#2563eb', `z = ${getComplexString(a, b)}`);
+        ctx.setLineDash([3, 3]); ctx.strokeStyle = '#cbd5e1'; ctx.lineWidth = 1;
+        const zX = centerX + a * scale, zY = centerY - b * scale;
+        ctx.beginPath(); ctx.moveTo(zX, centerY); ctx.lineTo(zX, zY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(centerX, zY); ctx.lineTo(zX, zY); ctx.stroke();
+    }
+
+    function updateUI(a, b) {
+    // Arrondi des entrées à 0.1 pour la cohérence avec les curseurs
+    a = Math.round(a * 10) / 10; 
+    b = Math.round(b * 10) / 10;
+    
+    // Calcul du module brut
+    const modRaw = Math.sqrt(a * a + b * b);
+    
+    // Règle de précision : comparaison avec l'arrondi à 5 décimales
+    const modFixed5 = modRaw.toFixed(5);
+    const isExact = (modRaw === parseFloat(modFixed5));
+    const symbol = isExact ? "=" : "\\approx";
+    
+    // Valeur finale pour l'affichage (arrondie à 2 décimales pour la lisibilité)
+    const modDisplay = parseFloat(modRaw.toFixed(2));
+
+    // Gestion des parenthèses pour les parties réelles ou imaginaires négatives
+    const displayA = a < 0 ? `(${a.toFixed(1)})` : a.toFixed(1);
+    const displayB = b < 0 ? `(${b.toFixed(1)})` : b.toFixed(1);
+
+    // Mise à jour des valeurs textuelles et des curseurs
+    inputA.value = a; 
+    inputB.value = b;
+    valA.innerText = a.toFixed(1); 
+    valB.innerText = b.toFixed(1);
+    
+    // Mise à jour de l'affichage LaTeX
+    mathOutput.innerHTML = `\\( z = ${getComplexString(a, b)} \\) 
+        <span style="color:var(--success); margin-left:20px">
+        \\( |z| = \\sqrt{${displayA}^2 + ${displayB}^2} ${symbol} ${modDisplay} \\)
+        </span>`;
+    
+    // Déclenchement du rendu MathJax
+    MathJax.typesetPromise([mathOutput]);
+    
+    // Mise à jour du graphique
+    drawPlane();
+}
+
+    function handlePointer(e) {
+        const rect = canvas.getBoundingClientRect();
+        const clientX = e.clientX || (e.touches ? e.touches[0].clientX : 0);
+        const clientY = e.clientY || (e.touches ? e.touches[0].clientY : 0);
+        const mouseX = (clientX - rect.left) * (canvas.width / rect.width);
+        const mouseY = (clientY - rect.top) * (canvas.height / rect.height);
+        let a = (mouseX - canvas.width / 2) / scale;
+        let b = (canvas.height / 2 - mouseY) / scale;
+        a = Math.max(-12, Math.min(12, a));
+        b = Math.max(-10, Math.min(10, b));
+        updateUI(a, b);
+    }
+
+    canvas.addEventListener('mousedown', (e) => { isDragging = true; handlePointer(e); });
+    window.addEventListener('mousemove', (e) => { if (isDragging) handlePointer(e); });
+    window.addEventListener('mouseup', () => { isDragging = false; });
+    canvas.addEventListener('touchstart', (e) => { isDragging = true; handlePointer(e); e.preventDefault(); }, {passive: false});
+    window.addEventListener('touchmove', (e) => { if (isDragging) { handlePointer(e); e.preventDefault(); } }, {passive: false});
+    window.addEventListener('touchend', () => isDragging = false);
+    inputA.addEventListener('input', () => updateUI(inputA.value, inputB.value));
+    inputB.addEventListener('input', () => updateUI(inputA.value, inputB.value));
+    showConjugate.addEventListener('change', drawPlane);
+    showOpposite.addEventListener('change', drawPlane);
+    updateUI(4, 3);
+</script>
+
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h078","r18","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

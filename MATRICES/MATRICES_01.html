@@ -1,0 +1,826 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercices sur les matrices (MathJax)</title>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        /* ==========================================================
+                    STYLES GLOBAUX ET MISE EN PAGE
+                ========================================================== */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0 auto; /* Centrer le contenu */
+            max-width: 900px; /* Limiter la largeur sur grands écrans */
+            padding: 20px;
+            line-height: 1.6;
+            background-color: #f4f4f9;
+        }
+        h1, h2 {
+            color: #333;
+        }
+        .exercice {
+            margin-bottom: 30px;
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            background-color: #ffffff;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* ==========================================================
+                    STYLES DES BOUTONS
+                ========================================================== */
+        button {
+            background-color: #4CAF50; /* Vert pour l'action principale */
+            color: white;
+            padding: 10px 15px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 16px;
+            margin-top: 5px;
+            transition: background-color 0.3s;
+        }
+        button:hover {
+            background-color: #45a0a9;
+        }
+        .correction-btn {
+            background-color: #dc3545; /* Rouge pour les solutions */
+        }
+        .correction-btn:hover {
+            background-color: #c82333;
+        }
+
+        /* ==========================================================
+                    AFFICHAGE DES MATRICES (MathJax)
+                ========================================================== */
+        .matrice-latex {
+            font-size: 1.2em;
+            display: block;
+            width: 100%; 
+            overflow-x: auto; /* Permet le défilement horizontal si la matrice est trop large */
+            margin: 10px 0;
+            padding-bottom: 5px;
+        }
+
+        /* ==========================================================
+                    BOÎTES DE QUESTION ET SOLUTION
+                ========================================================== */
+        .question-box {
+            padding: 15px;
+            margin-top: 20px;
+            border: 2px solid #007bff;
+            border-radius: 8px;
+            background-color: #eaf4ff;
+        }
+        .solution {
+            margin-top: 15px;
+            padding: 15px;
+            border-top: 2px dashed #4CAF50;
+            background-color: #e6ffe6;
+            border-radius: 0 0 8px 8px;
+        }
+        .error {
+            color: #b30000;
+            font-weight: bold;
+        }
+
+        /* ==========================================================
+                    STYLE DU TABLEAU GAUSS-JORDAN
+                ========================================================== */
+        .table-responsive-wrapper {
+            overflow-x: auto;
+            -webkit-overflow-scrolling: touch;
+            margin-top: 20px;
+            margin-bottom: 20px;
+        }
+        .gauss-table {
+            min-width: 600px;
+            border-collapse: collapse;
+            width: 100%;
+        }
+        .gauss-table th, .gauss-table td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+            white-space: nowrap;
+        }
+        .gauss-table th {
+            background-color: #007bff;
+            color: white;
+            font-weight: bold;
+        }
+        .gauss-table td:nth-child(1) {
+            font-family: monospace;
+            font-size: 1.1em;
+            color: #333;
+        }
+    </style>
+</head>
+<body>
+    <h1>Exercices sur les matrices</h1>
+    
+                <div class="exercice">
+        <h2>Exercice 1 : Compatibilité pour la somme ou le produit</h2>
+        <p>Générez deux matrices \( A \) et \( B \) et vérifiez si elles sont compatibles pour la somme ou le produit.</p>
+        <p>Effectuer les calculs pour lesquels les matrices sont compatibles.</p>
+        <button onclick="genererMatricesE1()">Générer les matrices</button>
+        <div id="matricesE1"></div>
+        <button id="showSolutionBtnE1" class="correction-btn" onclick="showSolution('E1')" style="display: none;">Afficher la Correction</button>
+        <div id="resultatE1"></div>
+    </div>
+
+                <div class="exercice">
+        <h2>Inversion d'une matrice carrée (\(2\times2\) ou \(3\times3\))</h2>
+        <button onclick="runRandomInverse()">Générer une matrice aléatoire</button>
+        
+        <div id="matriceDisplay"></div> 
+        
+        <button id="showCorrectionBtn" class="correction-btn" onclick="showCorrection()" style="display: none;">Afficher la Correction (Étapes de Gauss-Jordan)</button>
+        <div id="resultatCorrection"></div>
+    </div>
+
+                <div class="exercice">
+        <h2>Exercice 3 : Résolution d'une équation matricielle \( A \cdot X = B \)</h2>
+        <p>Générez des matrices \( A \) et \( B \) compatibles pour résoudre l'équation \( A \cdot X = B \). La solution est \( X = A^{-1} \cdot B \).</p>
+        <button onclick="genererMatricesE3()">Générer les matrices</button>
+        <div id="matricesE3"></div>
+        <button id="showSolutionBtnE3" class="correction-btn" onclick="showSolution('E3')" style="display: none;">Afficher la solution \( X \)</button>
+        <div id="resultatE3"></div>
+    </div>
+
+    
+                <script>
+        // Variables globales
+        let E1_data = {};
+        let E3_data = {};
+        let lastCorrectionHTML = ''; // Stocke le HTML des étapes de Gauss-Jordan pour l'exercice 2
+
+        // ==========================================================
+        // --- LOGIQUE DE GESTION DES FRACTIONS (RATIONNELS) ---
+        // Les éléments de matrice sont des objets { num: nombre, den: nombre }
+        // ==========================================================
+        
+        function gcd(a, b) {
+          a = Math.abs(a); b = Math.abs(b);
+          while (b) [a, b] = [b, a % b];
+          return a;
+        }
+
+        function simplify({ num, den }) {
+          if (den === 0 || isNaN(num) || isNaN(den)) return { num: NaN, den: 1 };
+          if (num === 0) return { num: 0, den: 1 };
+          const g = gcd(num, den);
+          num /= g; den /= g;
+          if (den < 0) { num = -num; den = -den; }
+          return { num, den };
+        }
+
+        function toFraction(val) {
+          if (typeof val === 'object' && val !== null && val.num !== undefined) return simplify(val);
+          if (typeof val === 'number') return simplify({ num: val, den: 1 });
+          return { num: 0, den: 1 }; 
+        }
+
+        function add(a, b) {
+          a = toFraction(a); b = toFraction(b);
+          return simplify({ num: a.num * b.den + b.num * a.den, den: a.den * b.den });
+        }
+
+        function multiply(a, b) {
+          a = toFraction(a); b = toFraction(b);
+          return simplify({ num: a.num * b.num, den: a.den * b.den });
+        }
+
+        function divide(a, b) {
+          a = toFraction(a); b = toFraction(b);
+          if (b.num === 0) return { num: NaN, den: 0 }; // Division par zéro
+          return simplify({ num: a.num * b.den, den: a.den * b.num });
+        }
+        
+        function isZero(val) {
+             val = toFraction(val);
+             return val.num === 0;
+        }
+        
+        function formatValueToLaTeX(val) {
+            val = toFraction(val);
+            let { num, den } = val;
+
+            if (den === 0 || isNaN(num)) return '\\text{indéfini}'; 
+            if (num === 0) return '0';
+
+            if (den === 1) return num.toString();
+            // Gestion du signe pour la fraction
+            if (num < 0) {
+                return `-\\dfrac{${Math.abs(num)}}{${den}}`;
+            }
+            return `\\dfrac{${num}}{${den}}`;
+        }
+        
+        // ==========================================================
+        // --- FONCTIONS MATRICIELLES ---
+        // ==========================================================
+
+        function genererMatrice(n, p) {
+            let matrice = [];
+            for (let i = 0; i < n; i++) {
+                let ligne = [];
+                for (let j = 0; j < p; j++) {
+                    // Génère des entiers entre -5 et 5
+                    ligne.push(Math.floor(Math.random() * 11) - 5);
+                }
+                matrice.push(ligne);
+            }
+            return matrice.map(row => row.map(toFraction));
+        }
+        
+        function afficherMatrice(matrix) {
+            let latex = "\\begin{pmatrix}";
+            latex += matrix.map(row => row.map(formatValueToLaTeX).join(" & ")).join(" \\\\ ");
+            latex += "\\end{pmatrix}";
+            return latex;
+        }
+        
+        function cloneMatrix(M) {
+            return M.map(row => row.map(val => ({ ...val })));
+        }
+
+        function additionnerMatrices(A, B) {
+            const n = A.length;
+            const p = A[0].length;
+            let C = [];
+            for (let i = 0; i < n; i++) {
+                C[i] = [];
+                for (let j = 0; j < p; j++) {
+                    C[i][j] = add(A[i][j], B[i][j]);
+                }
+            }
+            return C;
+        }
+        
+        function multiplierMatrices(A, B) {
+            const nA = A.length;
+            const pA = A[0].length; // colonnes de A
+            const pB = B[0].length; // colonnes de B
+            
+            let C = [];
+            for (let i = 0; i < nA; i++) {
+                C[i] = [];
+                for (let j = 0; j < pB; j++) {
+                    let sum = toFraction(0); 
+                    for (let k = 0; k < pA; k++) {
+                        sum = add(sum, multiply(A[i][k], B[k][j]));
+                    }
+                    C[i][j] = sum;
+                }
+            }
+            return C;
+        }
+
+        function identityMatrix(n) {
+            return Array.from({ length: n }, (_, i) =>
+              Array.from({ length: n }, (_, j) => toFraction(i === j ? 1 : 0))
+            );
+        }
+
+        function augmentMatrix(A, I) {
+            return A.map((row, i) => [...row, ...I[i]]);
+        }
+        
+        // --- Logique d'Inversion (Gauss-Jordan avec fractions) ---
+        
+        function gaussJordanInverse(A) {
+          const n = A.length;
+          const I = identityMatrix(n);
+          let M = augmentMatrix(cloneMatrix(A), I);
+          const steps = [];
+
+          for (let j = 0; j < n; j++) {
+            // 1. Pivot non nul (y compris permutation)
+            if (isZero(M[j][j])) {
+              let swapped = false;
+              for (let i = j + 1; i < n; i++) {
+                if (!isZero(M[i][j])) {
+                  [M[j], M[i]] = [M[i], M[j]];
+                  steps.push({
+                    op: `Permutation \\( L_{${j + 1}} \\leftrightarrow L_{${i + 1}} \\)`,
+                    matrix: cloneMatrix(M).map(row => row.slice(0, n)),
+                    inverse: cloneMatrix(M).map(row => row.slice(n))
+                  });
+                  swapped = true;
+                  break;
+                }
+              }
+              if (!swapped && isZero(M[j][j])) return { success: false, inverse: null, steps }; // Matrice non inversible
+            }
+
+            // 2. Élimination (mettre des zéros au-dessus et en-dessous)
+            for (let i = 0; i < n; i++) {
+              if (i !== j && !isZero(M[i][j])) {
+                // Calcul du multiplicateur : c2 = M[i][j], c1 = M[j][j]
+                // Opération : L_i <- M[j][j] * L_i - M[i][j] * L_j
+                const M_jj = M[j][j];
+                const M_ij = M[i][j];
+                
+                // Utilisation d'un dénominateur commun pour simplifier l'opération
+                const denom = multiply(M_jj, M_ij);
+                const c1 = divide(M_jj, M_ij); // Simplifié pour l'affichage de l'opération
+                const c2 = toFraction(-1); // Pour L_i <- L_i - (M_ij/M_jj) * L_j (méthode standard)
+                
+                // Multiplicateur m = M[i][j] / M[j][j]
+                const m = divide(M_ij, M_jj);
+                const neg_m = multiply(m, -1);
+                
+
+                for (let k = 0; k < 2 * n; k++) {
+                  // L_i <- L_i + (-m) * L_j
+                  M[i][k] = add(M[i][k], multiply(neg_m, M[j][k]));
+                }
+
+                steps.push({
+                  op: `\\( L_{${i + 1}} \\leftarrow L_{${i + 1}} - ${formatValueToLaTeX(m)}L_{${j + 1}} \\)`,
+                  matrix: cloneMatrix(M).map(row => row.slice(0, n)),
+                  inverse: cloneMatrix(M).map(row => row.slice(n))
+                });
+              }
+            }
+          }
+
+          // 3. Normalisation finale (M[i][i] = 1)
+          for (let i = 0; i < n; i++) {
+            const pivot = M[i][i];
+            if (isZero(pivot)) return { success: false, inverse: null, steps };
+
+            if (pivot.num !== 1 || pivot.den !== 1) { // Normaliser seulement si ce n'est pas déjà 1
+              for (let j = 0; j < 2 * n; j++) {
+                M[i][j] = divide(M[i][j], pivot);
+              }
+              steps.push({
+                op: `\\( L_{${i + 1}} \\leftarrow \\dfrac{1}{${formatValueToLaTeX(pivot)}} L_{${i + 1}} \\)`,
+                matrix: cloneMatrix(M).map(row => row.slice(0, n)),
+                inverse: cloneMatrix(M).map(row => row.slice(n))
+              });
+            }
+          }
+
+          const inverse = M.map(row => row.slice(n));
+          return { success: true, inverse, steps };
+        }
+        
+        // Fonction d'inversion sans étapes (utilisée pour E3)
+        function inverserMatriceCalcul(A) {
+            const result = gaussJordanInverse(A);
+            return result.success ? result.inverse : null;
+        }
+
+
+        // ==========================================================
+        // --- GESTION DE L'AFFICHAGE DES SOLUTIONS (E1 & E3) ---
+        // ==========================================================
+        
+        function showSolution(exoId) {
+            let solutionDiv = document.getElementById(`resultat${exoId}`);
+            let solutionBtn = document.getElementById(`showSolutionBtn${exoId}`);
+            let data;
+            let content = '';
+            
+            const possibleFormatted = '<span style="color: green; font-weight: bold;">Possible</span>';
+            const impossibleFormatted = '<span style="color: red; font-weight: bold;">Impossible</span>';
+
+            if (exoId === 'E1') {
+                data = E1_data;
+                
+                let sumStatus = data.sumPossible 
+                    ? `${possibleFormatted} (Résultat: \\( ${data.sumDim} \\))` 
+                    : `${impossibleFormatted} (Dimensions de \\( A \\): \\( ${data.n} \\times ${data.p} \\) \\(\\neq\\) Dimensions de \\( B \\): \\( ${data.nPrime} \\times ${data.pPrime} \\))`;
+                
+                let prodABStatus = data.prodABPossible 
+                    ? `${possibleFormatted} (Résultat: \\( ${data.prodABDim} \\))` 
+                    : `${impossibleFormatted} (Colonnes de \\( A \\): \\( ${data.p} \\) \\(\\neq\\) Lignes de \\( B \\): \\( ${data.nPrime} \\))`;
+                
+                let prodBAStatus = data.prodBAPossible 
+                    ? `${possibleFormatted} (Résultat: \\( ${data.prodBADim} \\))` 
+                    : `${impossibleFormatted} (Colonnes de \\( B \\): \\( ${data.pPrime} \\) \\(\\neq\\) Lignes de \\( A \\): \\( ${data.n} \\))`;
+
+                content = `
+                    <h3>Correction des compatibilités et dimensions :</h3>
+                    <p>1. Somme \\( A + B \\) : ${sumStatus}</p>
+                    <p>2. Produit \\( A \\cdot B \\) : ${prodABStatus}</p>
+                    <p>3. Produit \\( B \\cdot A \\) : ${prodBAStatus}</p>
+                    
+                    <hr/>
+                    
+                    <h3>Résultats des opérations possibles :</h3>
+                `;
+                
+                if (data.sumPossible) {
+                    const resultSum = additionnerMatrices(data.A, data.B);
+                    content += `
+                        <h4>4. Calcul de la somme \\( A + B \\) :</h4>
+                        <p class="matrice-latex">
+                            \\( ${afficherMatrice(data.A)} + ${afficherMatrice(data.B)} = ${afficherMatrice(resultSum)} \\)
+                        </p>
+                    `;
+                } else {
+                    content += `<p>4. La somme \\( A + B \\) est impossible.</p>`;
+                }
+                
+                if (data.prodABPossible) {
+                    const resultProdAB = multiplierMatrices(data.A, data.B);
+                    content += `
+                        <h4>5. Calcul du produit \\( A \\cdot B \\) :</h4>
+                        <p class="matrice-latex">
+                            \\( ${afficherMatrice(data.A)} \\cdot ${afficherMatrice(data.B)} = ${afficherMatrice(resultProdAB)} \\)
+                        </p>
+                    `;
+                } else {
+                    content += `<p>5. Le produit \\( A \\cdot B \\) est impossible.</p>`;
+                }
+                
+                if (data.prodBAPossible) {
+                    const resultProdBA = multiplierMatrices(data.B, data.A);
+                    content += `
+                        <h4>6. Calcul du produit \\( B \\cdot A \\) :</h4>
+                        <p class="matrice-latex">
+                            \\( ${afficherMatrice(data.B)} \\cdot ${afficherMatrice(data.A)} = ${afficherMatrice(resultProdBA)} \\)
+                        </p>
+                    `;
+                } else {
+                    content += `<p>6. Le produit \\( B \\cdot A \\) est impossible.</p>`;
+                }
+
+
+            } else if (exoId === 'E3') { 
+                data = E3_data;
+
+                if (data.X) {
+                    content = `
+                        <h3>Solution de l'équation \\( A \\cdot X = B \\)</h3>
+                        <p>La solution est \\( X = A^{-1} \\cdot B \\). Le résultat est :</p>
+                        <p class="matrice-latex">\\( X = ${afficherMatrice(data.X)} \\)</p>
+                    `;
+                } else {
+                    content = `<p class="error">Impossible de trouver la solution (La matrice \\( A \\) n'est pas inversible).</p>`;
+                }
+            }
+            
+            solutionDiv.innerHTML = `<div class="solution" style="display: block;">${content}</div>`;
+            
+            if (solutionBtn) {
+                solutionBtn.style.display = 'none'; 
+            }
+            MathJax.typesetPromise([solutionDiv]);
+        }
+
+        // ==========================================================
+        // --- LOGIQUE EXERCICE 1 ---
+        // ==========================================================
+        
+        function genererMatricesE1() {
+            let n = Math.floor(Math.random() * 3) + 2; // Lignes de A (2 à 4)
+            let p = Math.floor(Math.random() * 3) + 2; // Colonnes de A (2 à 4)
+            let nPrime = Math.floor(Math.random() * 3) + 2; // Lignes de B
+            let pPrime = Math.floor(Math.random() * 3) + 2; // Colonnes de B
+
+            let A = genererMatrice(n, p);
+            let B = genererMatrice(nPrime, pPrime);
+            
+            E1_data = {
+                A, B, n, p, nPrime, pPrime,
+                sumPossible: (n === nPrime && p === pPrime),
+                prodABPossible: (p === nPrime),
+                prodBAPossible: (pPrime === n),
+                sumDim: n + ' \\times ' + p, 
+                prodABDim: n + ' \\times ' + pPrime, 
+                prodBADim: nPrime + ' \\times ' + p 
+            };
+
+            let matricesDiv = document.getElementById("matricesE1");
+            matricesDiv.innerHTML = `
+                <p>Matrice \\( A \\) de dimension \\( ${n} \\times ${p} \\) :</p>
+                <p class="matrice-latex">\\( ${afficherMatrice(A)} \\)</p>
+                <p>Matrice \\( B \\) de dimension \\( ${nPrime} \\times ${pPrime} \\) :</p>
+                <p class="matrice-latex">\\( ${afficherMatrice(B)} \\)</p>
+            `;
+            
+            document.getElementById("resultatE1").innerHTML = generateE1Questions();
+            document.getElementById("showSolutionBtnE1").style.display = 'block';
+            MathJax.typesetPromise([matricesDiv, document.getElementById("resultatE1")]);
+        }
+        
+        function generateE1Questions() {
+            return `
+                <div class="question-box">
+                    <h3>Questions à résoudre :</h3>
+                    
+                    <p>1. La somme \\( A + B \\) est-elle possible ? Si oui, quelle est la dimension ?</p>
+                    <p>2. Le produit \\( A \\cdot B \\) est-il possible ? Si oui, quelle est la dimension ?</p>
+                    <p>3. Le produit \\( B \\cdot A \\) est-il possible ? Si oui, quelle est la dimension ?</p>
+                    
+                    <p>4. Pour les opérations qui sont possibles, réalisez le calcul.</p>
+                </div>
+            `;
+        }
+
+        // ==========================================================
+        // --- LOGIQUE EXERCICE 2 (Inversion) ---
+        // ==========================================================
+
+        function getRandomInt(min, max) {
+            min = Math.ceil(min);
+            max = Math.floor(max);
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        function buildCorrectionHTML(A, result) {
+          const n = A.length;
+          let html = `<div class="solution">`;
+          const I_initiale = identityMatrix(n);
+
+          if (!result.success) {
+            html += `<p class="error">La matrice n'est pas inversible. (Déterminant nul)</p>`;
+          } else {
+            html += `<h3>Étapes de Gauss-Jordan :</h3>`;
+            
+            html += `<div class="table-responsive-wrapper">`;
+            html += `
+              <table class="gauss-table">
+                <thead>
+                  <tr>
+                    <th>Opération de ligne</th>
+                    <th>Matrice A (Gauche)</th>
+                    <th>Matrice I (Droite)</th>
+                  </tr>
+                </thead>
+                <tbody>
+            `;
+            
+            // Ligne de départ
+            html += `
+                <tr>
+                  <td> Matrice initiale </td>
+                  <td><p class="matrice-latex">\\( ${afficherMatrice(A)} \\)</p></td>
+                  <td><p class="matrice-latex">\\( ${afficherMatrice(I_initiale)} \\)</p></td>
+                </tr>
+            `;
+
+            result.steps.forEach(step => {
+                const matrixA = step.matrix;
+                const matrixI = step.inverse;
+
+                html += `
+                  <tr>
+                    <td> ${step.op}</td>
+                    <td><p class="matrice-latex">\\( ${afficherMatrice(matrixA)} \\)</p></td>
+                    <td><p class="matrice-latex">\\( ${afficherMatrice(matrixI)} \\)</p></td>
+                  </tr>
+                `;
+            });
+            
+            html += `
+                </tbody>
+              </table>
+              </div>`;
+
+
+            html += `<hr/><h3>Inverse finale :</h3>
+                 <p class="matrice-latex">\\( A^{-1} = ${afficherMatrice(result.inverse)} \\)</p>`;
+          }
+
+          html += `</div>`;
+          return html;
+        }
+
+        function runRandomInverse() {
+            const n = getRandomInt(2, 3);
+            let A;
+            let attempt = 0;
+            let resultCheck;
+
+            do {
+                A = genererMatrice(n, n);
+                resultCheck = gaussJordanInverse(A);
+                attempt++;
+            } while (!resultCheck.success && attempt < 10);
+
+            const displayDiv = document.getElementById("matriceDisplay");
+            const correctionBtn = document.getElementById("showCorrectionBtn");
+            const resultDiv = document.getElementById("resultatCorrection");
+
+            if (resultCheck.success) {
+                displayDiv.innerHTML = `<h2>Matrice à inverser (${n}x${n}) :</h2><div class="matrice-latex">\\( A = ${afficherMatrice(A)} \\)</div>`;
+                lastCorrectionHTML = buildCorrectionHTML(A, resultCheck);
+                resultDiv.innerHTML = '';
+                correctionBtn.style.display = 'block';
+                MathJax.typesetPromise([displayDiv]);
+            } else {
+                displayDiv.innerHTML = `<p class="error">Impossible de générer une matrice inversible après plusieurs tentatives. Veuillez réessayer.</p>`;
+                correctionBtn.style.display = 'none';
+                resultDiv.innerHTML = '';
+            }
+        }
+
+
+        function showCorrection() {
+            const resultDiv = document.getElementById("resultatCorrection");
+            
+            if (lastCorrectionHTML) {
+                resultDiv.innerHTML = lastCorrectionHTML;
+                document.getElementById("showCorrectionBtn").style.display = 'none';
+                MathJax.typesetPromise([resultDiv]);
+            }
+        }
+
+
+        // ==========================================================
+        // --- LOGIQUE EXERCICE 3 ---
+        // ==========================================================
+
+        function resoudreEquation(A, B) {
+            let inverseA = inverserMatriceCalcul(A); 
+            if (!inverseA) return null;
+
+            // X = A⁻¹ * B
+            let X = multiplierMatrices(inverseA, B); 
+            return X;
+        }
+
+        function genererMatricesE3() {
+            let n = getRandomInt(2, 3); // Limité à 2x2 ou 3x3
+            let A;
+            let B;
+            let X = null;
+            let attempt = 0;
+
+            do {
+                A = genererMatrice(n, n); 
+                B = genererMatrice(n, 1); // Colonne de résultat
+                attempt++;
+                const resultCheck = gaussJordanInverse(A);
+                if(resultCheck.success) {
+                    X = resoudreEquation(A, B);
+                    break;
+                }
+            } while (attempt < 10); 
+            
+            E3_data = { A, B, X };
+
+            let matricesDiv = document.getElementById("matricesE3");
+            
+            if (attempt >= 10 && !X) {
+                matricesDiv.innerHTML = '<p class="error">Impossible de générer une matrice A inversible compatible. Réessayez.</p>';
+                document.getElementById("showSolutionBtnE3").style.display = 'none';
+                document.getElementById("resultatE3").innerHTML = '';
+                return;
+            }
+
+            matricesDiv.innerHTML = `
+                <p>Résoudre l'équation matricielle \\( A \\cdot X = B \\) :</p>
+                <p class="matrice-latex">
+                    \\( A = ${afficherMatrice(A)} \\)
+                </p>
+                <p class="matrice-latex">
+                    \\( B = ${afficherMatrice(B)} \\)
+                </p>
+                <p>Déterminez la matrice \\( X \\).</p>
+            `;
+
+            document.getElementById("resultatE3").innerHTML = '';
+            document.getElementById("showSolutionBtnE3").style.display = 'block';
+            MathJax.typesetPromise([matricesDiv]);
+        }
+        
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h076","r16","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

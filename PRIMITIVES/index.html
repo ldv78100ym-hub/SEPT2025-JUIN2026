@@ -1,0 +1,1713 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Carte interactive des ressources sur les primitives - Version accessible avec nœuds déplaçables">
+    <title>Carte des Ressources : Primitives (Nœuds Déplaçables)</title>
+    
+    <!-- MathJax 3 -->
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            /* Mode Standard */
+            --bg-color: #f8f9fa;
+            --text-color: #2c3e50;
+            --accent-color: #3498db;
+            --popup-bg: #ffffff;
+            --shadow: 0 8px 32px rgba(0,0,0,0.15);
+            --cours-color: #1a5490;
+            --act1-color: #c0392b;
+            --act2-color: #a04000;
+            --act3-color: #1e8449;
+            --act4-color: #6c3483;
+            --var-color: #b7791f;
+            --line-height: 1.6;
+            --letter-spacing: 0;
+            --word-spacing: 0;
+            --font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            --font-size-base: 16px;
+            --focus-outline: 3px solid #3498db;
+            --focus-offset: 2px;
+        }
+
+        /* Mode Dyslexie */
+        body.mode-dyslexique {
+            --font-family: 'Comic Sans MS', 'OpenDyslexic', 'Lexie Readable', sans-serif;
+            --line-height: 2.0;
+            --letter-spacing: 0.05em;
+            --word-spacing: 0.15em;
+            --font-size-base: 18px;
+            --bg-color: #fffbf0;
+            --text-color: #2c3e50;
+        }
+
+        /* Mode Haut Contraste (Malvoyants) */
+        body.mode-contraste {
+            --bg-color: #000000;
+            --text-color: #ffffff;
+            --accent-color: #ffff00;
+            --popup-bg: #000000;
+            --shadow: 0 0 0 2px #ffffff;
+            --cours-color: #00ffff;
+            --act1-color: #ff00ff;
+            --act2-color: #00ff00;
+            --act3-color: #ffff00;
+            --act4-color: #ff6600;
+            --var-color: #00ccff;
+            --focus-outline: 4px solid #ffff00;
+            --focus-offset: 0;
+        }
+
+        /* Mode Haut Contraste Négatif */
+        body.mode-contraste-negatif {
+            --bg-color: #ffffff;
+            --text-color: #000000;
+            --accent-color: #0000ff;
+            --popup-bg: #ffffff;
+            --shadow: 0 0 0 3px #000000;
+            --cours-color: #000080;
+            --act1-color: #8b0000;
+            --act2-color: #8b4513;
+            --act3-color: #006400;
+            --act4-color: #4b0082;
+            --var-color: #8b6508;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: var(--font-family);
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: var(--line-height);
+            letter-spacing: var(--letter-spacing);
+            word-spacing: var(--word-spacing);
+            font-size: var(--font-size-base);
+            transition: background-color 0.3s, color 0.3s;
+            user-select: none;
+        }
+
+        /* Skip Link */
+        .skip-link {
+            position: absolute;
+            top: -40px;
+            left: 0;
+            background: var(--accent-color);
+            color: #000;
+            padding: 8px;
+            text-decoration: none;
+            z-index: 10000;
+            font-weight: bold;
+        }
+
+        .skip-link:focus {
+            top: 0;
+        }
+
+        /* Panneau d'accessibilité */
+        .accessibility-panel {
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            background: var(--popup-bg);
+            border-bottom: 3px solid var(--accent-color);
+            padding: 15px;
+            z-index: 1000;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .accessibility-panel h2 {
+            margin: 0 15px 0 0;
+            font-size: 1.1em;
+            color: var(--text-color);
+        }
+
+        .accessibility-btn {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 2px solid var(--accent-color);
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-size: 0.95em;
+            font-weight: bold;
+            transition: all 0.2s;
+            outline: none;
+        }
+
+        .accessibility-btn:hover,
+        .accessibility-btn:focus {
+            background: var(--accent-color);
+            color: #000;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+
+        .accessibility-btn:focus-visible {
+            outline: var(--focus-outline);
+            outline-offset: var(--focus-offset);
+        }
+
+        .accessibility-btn.active {
+            background: var(--accent-color);
+            color: #000;
+        }
+
+        /* Bouton copyright spécifique */
+        .copyright-btn {
+            background: #8e44ad;
+            color: white;
+            border-color: #8e44ad;
+            margin-left: 15px;
+            padding-left: 20px;
+            padding-right: 20px;
+        }
+
+        .copyright-btn:hover,
+        .copyright-btn:focus {
+            background: #9b59b6;
+            color: white;
+        }
+
+        body.mode-contraste .copyright-btn,
+        body.mode-contraste-negatif .copyright-btn {
+            background: var(--bg-color);
+            color: var(--text-color);
+            border: 2px solid var(--text-color);
+        }
+
+        .font-size-controls {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            margin-left: 15px;
+            padding-left: 15px;
+            border-left: 2px solid var(--text-color);
+        }
+
+        /* Modal Copyright */
+        .copyright-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.7);
+            backdrop-filter: blur(5px);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .copyright-modal.active {
+            display: flex;
+            opacity: 1;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+
+        .copyright-content {
+            background: var(--popup-bg);
+            color: var(--text-color);
+            border: 3px solid var(--accent-color);
+            border-radius: 12px;
+            padding: 30px;
+            max-width: 700px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.3);
+            transform: scale(0.9);
+            transition: transform 0.3s ease;
+        }
+
+        .copyright-modal.active .copyright-content {
+            transform: scale(1);
+        }
+
+        .copyright-close {
+            position: absolute;
+            top: 15px;
+            right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--text-color);
+            cursor: pointer;
+            background: none;
+            border: none;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .copyright-close:hover,
+        .copyright-close:focus {
+            background: var(--accent-color);
+            color: #000;
+            outline: var(--focus-outline);
+        }
+
+        .copyright-content h2 {
+            margin-top: 0;
+            color: var(--text-color);
+            border-bottom: 3px solid var(--accent-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .copyright-content h3 {
+            color: var(--text-color);
+            margin-top: 25px;
+            margin-bottom: 10px;
+            font-size: 1.1em;
+        }
+
+        .copyright-content p {
+            margin: 10px 0;
+            line-height: 1.6;
+        }
+
+        .copyright-content ul {
+            margin: 15px 0;
+            padding-left: 25px;
+        }
+
+        .copyright-content li {
+            margin: 10px 0;
+            line-height: 1.5;
+        }
+
+        .copyright-content strong {
+            color: var(--accent-color);
+        }
+
+        body.mode-contraste .copyright-content strong,
+        body.mode-contraste-negatif .copyright-content strong {
+            color: var(--accent-color);
+            font-weight: bold;
+        }
+
+        .copyright-footer {
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 2px solid var(--text-color);
+            font-style: italic;
+            font-size: 0.9em;
+            opacity: 0.8;
+        }
+
+        /* Main content */
+        .main-content {
+            margin-top: 100px;
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .header {
+            text-align: center;
+            margin-bottom: 30px;
+            padding: 0 20px;
+        }
+
+        h1 {
+            color: var(--text-color);
+            font-size: 2em;
+            margin-bottom: 10px;
+            line-height: 1.3;
+        }
+
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.9;
+        }
+
+        .drag-hint {
+            background: var(--accent-color);
+            color: #000;
+            padding: 8px 16px;
+            border-radius: 20px;
+            display: inline-block;
+            margin-top: 10px;
+            font-weight: bold;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+
+        .graph-container {
+            position: relative;
+            max-width: 1000px;
+            margin: 0 auto;
+            background: var(--popup-bg);
+            border-radius: 12px;
+            padding: 20px;
+            box-shadow: var(--shadow);
+            border: 2px solid transparent;
+        }
+
+        body.mode-contraste .graph-container,
+        body.mode-contraste-negatif .graph-container {
+            border-color: var(--text-color);
+        }
+
+        #graphCanvas {
+            display: block;
+            width: 100%;
+            max-width: 900px;
+            height: auto;
+            margin: 0 auto;
+            cursor: grab;
+            touch-action: none;
+            border: 1px solid transparent;
+        }
+
+        #graphCanvas:active {
+            cursor: grabbing;
+        }
+
+        #graphCanvas.dragging {
+            cursor: grabbing;
+        }
+
+        body.mode-contraste #graphCanvas,
+        body.mode-contraste-negatif #graphCanvas {
+            border: 2px solid var(--text-color);
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            padding: 0;
+            margin: -1px;
+            overflow: hidden;
+            clip: rect(0, 0, 0, 0);
+            white-space: nowrap;
+            border-width: 0;
+        }
+
+        .text-alternative {
+            margin-top: 30px;
+            padding: 20px;
+            background: var(--bg-color);
+            border-radius: 8px;
+            border: 2px solid var(--accent-color);
+        }
+
+        .text-alternative h3 {
+            color: var(--text-color);
+            margin-top: 0;
+        }
+
+        .resource-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+        }
+
+        .resource-item {
+            margin: 15px 0;
+            padding: 15px;
+            background: var(--popup-bg);
+            border-left: 5px solid var(--cours-color);
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+        }
+
+        .resource-item:focus-within {
+            outline: var(--focus-outline);
+            outline-offset: var(--focus-offset);
+        }
+
+        .resource-link {
+            color: var(--accent-color);
+            text-decoration: underline;
+            font-weight: bold;
+            font-size: 1.1em;
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .resource-link:focus {
+            outline: var(--focus-outline);
+            outline-offset: var(--focus-offset);
+        }
+
+        /* Popup tooltip */
+        #popup {
+            position: absolute;
+            background: var(--popup-bg);
+            color: var(--text-color);
+            border: 3px solid var(--accent-color);
+            border-radius: 8px;
+            padding: 20px;
+            max-width: 400px;
+            box-shadow: var(--shadow);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.2s;
+            z-index: 100;
+            pointer-events: none;
+        }
+
+        #popup.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        #popup h3 {
+            margin: 0 0 10px 0;
+            color: var(--text-color);
+            font-size: 1.3em;
+        }
+
+        .popup-badge {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.8em;
+            font-weight: bold;
+            text-transform: uppercase;
+            margin-bottom: 10px;
+            background: var(--accent-color);
+            color: #000;
+            border: 2px solid currentColor;
+        }
+
+        .popup-features {
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 2px solid currentColor;
+        }
+
+        .feature-tag {
+            display: inline-block;
+            border: 2px solid currentColor;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin: 3px;
+            font-size: 0.85em;
+            font-weight: bold;
+        }
+
+        .drag-indicator {
+            position: absolute;
+            bottom: 10px;
+            right: 10px;
+            background: var(--accent-color);
+            color: #000;
+            padding: 5px 10px;
+            border-radius: 4px;
+            font-size: 0.8em;
+            font-weight: bold;
+            opacity: 0;
+            transition: opacity 0.3s;
+        }
+
+        .drag-indicator.visible {
+            opacity: 1;
+        }
+
+        /* Legend */
+        .legend {
+            margin-top: 30px;
+            padding: 20px;
+            background: var(--bg-color);
+            border-radius: 8px;
+        }
+
+        .legend h3 {
+            margin-top: 0;
+            color: var(--text-color);
+        }
+
+        .legend-list {
+            list-style: none;
+            padding: 0;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 8px 12px;
+            background: var(--popup-bg);
+            border-radius: 20px;
+            border: 2px solid transparent;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .legend-item:hover,
+        .legend-item:focus-within {
+            border-color: var(--accent-color);
+            transform: scale(1.05);
+            outline: none;
+        }
+
+        .legend-color {
+            width: 20px;
+            height: 20px;
+            border-radius: 50%;
+            border: 3px solid currentColor;
+        }
+
+        .reset-positions-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--bg-color);
+            border: 2px solid var(--accent-color);
+            padding: 8px 12px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-family: inherit;
+            font-weight: bold;
+            font-size: 0.9em;
+            z-index: 10;
+        }
+
+        .reset-positions-btn:hover,
+        .reset-positions-btn:focus {
+            background: var(--accent-color);
+        }
+
+        .instructions {
+            margin-top: 30px;
+            padding: 20px;
+            background: var(--bg-color);
+            border-radius: 8px;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .instructions ul {
+            margin: 10px 0;
+            padding-left: 20px;
+        }
+
+        .instructions li {
+            margin: 8px 0;
+        }
+
+        *:focus-visible {
+            outline: var(--focus-outline);
+            outline-offset: var(--focus-offset);
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            * {
+                animation-duration: 0.01ms !important;
+                animation-iteration-count: 1 !important;
+                transition-duration: 0.01ms !important;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .accessibility-panel {
+                position: relative;
+                flex-direction: column;
+            }
+            
+            .main-content {
+                margin-top: 20px;
+            }
+            
+            .font-size-controls {
+                margin-left: 0;
+                padding-left: 0;
+                border-left: none;
+                border-top: 2px solid var(--text-color);
+                margin-top: 10px;
+                padding-top: 10px;
+            }
+
+            .copyright-btn {
+                margin-left: 0;
+                margin-top: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <a href="#main-content" class="skip-link">Aller au contenu principal</a>
+    <a href="#text-alternative" class="skip-link" style="left: 200px;">Aller à la version texte</a>
+
+    <div class="accessibility-panel" role="region" aria-label="Panneau d'accessibilité et informations légales">
+        <h2>🔧 Accessibilité</h2>
+        
+        <button class="accessibility-btn" onclick="toggleMode('dyslexique')" aria-pressed="false" id="btn-dys">
+            Mode Dyslexie
+        </button>
+        
+        <button class="accessibility-btn" onclick="toggleMode('contraste')" aria-pressed="false" id="btn-contrast">
+            Haut Contraste (Clair)
+        </button>
+        
+        <button class="accessibility-btn" onclick="toggleMode('contraste-negatif')" aria-pressed="false" id="btn-contrast-neg">
+            Haut Contraste (Sombre)
+        </button>
+        
+        <button class="accessibility-btn" onclick="resetAccessibility()" aria-label="Réinitialiser les paramètres d'accessibilité">
+            Réinitialiser
+        </button>
+
+        <div class="font-size-controls" role="group" aria-label="Contrôle de la taille du texte">
+            <span>Taille :</span>
+            <button class="accessibility-btn" onclick="changeFontSize(-2)" aria-label="Réduire la taille du texte">A-</button>
+            <button class="accessibility-btn" onclick="changeFontSize(2)" aria-label="Augmenter la taille du texte">A+</button>
+        </div>
+
+        <button class="accessibility-btn copyright-btn" onclick="openCopyrightModal()" aria-label="Afficher les informations de droits d'auteur et la licence d'utilisation">
+            ⚖️ Droits d'Auteur
+        </button>
+    </div>
+
+    <!-- Modal Copyright -->
+    <div id="copyrightModal" class="copyright-modal" role="dialog" aria-modal="true" aria-labelledby="copyrightTitle" aria-hidden="true">
+        <div class="copyright-content" role="document">
+            <button class="copyright-close" onclick="closeCopyrightModal()" aria-label="Fermer la fenêtre des droits d'auteur">
+                &times;
+            </button>
+            
+            <h2 id="copyrightTitle">
+                <span aria-hidden="true">⚖️</span>
+                Droits d'Auteur et Licence d'Utilisation
+            </h2>
+            
+            <p>
+                <strong>Auteur :</strong> Yann Merdy (<a href="mailto:yann.merdy@gmail.com" style="color: var(--accent-color);">yann.merdy@gmail.com</a>) - Mars 2026
+            </p>
+
+            <h3>Licence d'Utilisation Non Commerciale</h3>
+            
+            <p>
+                Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ("Cartographie des Ressources Mathématiques") sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.
+            </p>
+
+            <h3>Conditions :</h3>
+            
+            <ul>
+                <li>
+                    <strong>Utilisation Privée et Éducative (Autorisée) :</strong> 
+                    Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu <strong>uniquement</strong> à des fins <strong>personnelles, éducatives et non lucratives</strong>.
+                </li>
+                
+                <li>
+                    <strong>Utilisation Commerciale (Interdite) :</strong> 
+                    Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins <strong>commerciales, lucratives ou professionnelles</strong> est <strong>strictement interdite</strong> sans un accord écrit préalable et explicite de l'auteur.
+                </li>
+                
+                <li>
+                    <strong>Attribution :</strong> 
+                    Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.
+                </li>
+            </ul>
+
+            <div class="copyright-footer">
+                <p>
+                    Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <main id="main-content" class="main-content">
+        <div class="header">
+            <h1>Cartographie des Ressources Mathématiques</h1>
+            <p class="subtitle">Primitives & Méthode d'Euler — 1ère et Terminale STI2D / STL (programme 2019, spécialité physique-chimie et mathématiques)</p>
+            <div class="drag-hint">🖱️ Cliquez et déplacez les nœuds pour réorganiser le graphe</div>
+            <p><small>Tab pour naviguer, Entrée pour ouvrir, Flèches pour déplacer un nœud sélectionné</small></p>
+        </div>
+
+        <div class="graph-container" role="application" aria-label="Carte interactive des ressources pédagogiques avec nœuds déplaçables">
+            <button class="reset-positions-btn" onclick="resetPositions()" aria-label="Réinitialiser les positions des nœuds">
+                🔄 Réinitialiser positions
+            </button>
+            
+            <div class="drag-indicator" id="dragIndicator" role="status" aria-live="polite">
+                Nœud en déplacement
+            </div>
+
+            <canvas id="graphCanvas" width="900" height="700" role="img" 
+                    aria-label="Graphe interactif avec 6 nœuds déplaçables. Cours au centre, Activités 1-4 et Variations autour.">
+                Votre navigateur ne supporte pas le canvas. Utilisez la liste textuelle ci-dessous.
+            </canvas>
+
+            <div id="popup" role="tooltip" aria-live="polite" aria-atomic="true">
+                <div class="popup-badge" id="popupBadge">Type</div>
+                <h3 id="popupTitle">Titre</h3>
+                <p id="popupContent">Description...</p>
+                <div class="popup-features" id="popupFeatures"></div>
+                <p style="margin-top:10px;font-weight:bold;">
+                    <span id="popupHint">↵ Entrée pour ouvrir, Échap pour fermer, cliquez et maintenez pour déplacer</span>
+                </p>
+            </div>
+        </div>
+
+        <div id="text-alternative" class="text-alternative" role="region" aria-label="Liste textuelle des ressources">
+            <h3>📚 Liste des ressources disponibles</h3>
+            <p>Alternative accessible au graphe interactif :</p>
+            
+            <ul class="resource-list" role="list">
+                <li class="resource-item" style="border-color: var(--cours-color);" tabindex="0" 
+                    onfocus="showPopupFromList(0)" onkeydown="handleListKey(event, 0)">
+                    <a href="COURS.html" class="resource-link">COURS.html - Cours Complet</a>
+                    <p><strong>Contenu :</strong> Définitions, théorèmes d'existence et unicité, opérations sur les primitives (linéarité), formules usuelles pour la Première, puis sections 5 à 11 de Terminale STI2D : f(ax+b), formes u'·f(u), linéarisation de cos²/sin², lien primitive-intégrale, cinématique.</p>
+                    <p><strong>Fonctionnalités :</strong> Accessibilité (dyslexie/contraste), laboratoire interactif, générateur de polynômes aléatoires, visualisation aire/primitive.</p>
+                </li>
+
+                <li class="resource-item" style="border-color: var(--act1-color);" tabindex="0"
+                    onfocus="showPopupFromList(1)" onkeydown="handleListKey(event, 1)">
+                    <a href="ACTIVITE_01.html" class="resource-link">ACTIVITE_01.html - Introduction</a>
+                    <p><strong>Contenu :</strong> Première approche des primitives usuelles (polynômes, fonctions sinusoïdales) et introduction à la méthode d'Euler avec comparaison solution exacte vs approximation.</p>
+                    <p><strong>Fonctionnalités :</strong> Canvas interactif, méthode d'Euler visuelle, comparaison Arctan/Euler, pas de temps réglable.</p>
+                </li>
+
+                <li class="resource-item" style="border-color: var(--act2-color);" tabindex="0"
+                    onfocus="showPopupFromList(2)" onkeydown="handleListKey(event, 2)">
+                    <a href="ACTIVITE_02.html" class="resource-link">ACTIVITE_02.html - Méthode d'Euler pas à pas</a>
+                    <p><strong>Contenu :</strong> Activité de groupe (3-4 élèves). Générateur de problèmes aléatoires avec fonctions composées et animation détaillée des calculs.</p>
+                    <p><strong>Fonctionnalités :</strong> Générateur aléatoire, animation step-by-step, tableau à compléter, détail des calculs en temps réel.</p>
+                </li>
+
+                <li class="resource-item" style="border-color: var(--act3-color);" tabindex="0"
+                    onfocus="showPopupFromList(3)" onkeydown="handleListKey(event, 3)">
+                    <a href="ACTIVITE_03.html" class="resource-link">ACTIVITE_03.html - Entraînement</a>
+                    <p><strong>Contenu :</strong> 39 familles d'exercices pour déterminer des primitives : constantes, polynômes, trigonométrie, conditions initiales (problèmes de Cauchy) en Première, plus les formes du programme de Terminale STI2D : f(ax+b), u'u^n, u'/u, u'e^u, u'cos u, u'sin u, linéarisation de cos²/sin².</p>
+                    <p><strong>Fonctionnalités :</strong> Filtre de niveau (1ère / Terminale STI2D), corrections détaillées LaTeX, graphes comparatifs f/F, générateur aléatoire infini.</p>
+                </li>
+
+                <li class="resource-item" style="border-color: var(--act4-color);" tabindex="0"
+                    onfocus="showPopupFromList(4)" onkeydown="handleListKey(event, 4)">
+                    <a href="ACTIVITE_04.html" class="resource-link">ACTIVITE_04.html - Famille de primitives</a>
+                    <p><strong>Contenu :</strong> Visualisation simultanée de plusieurs primitives d'une même fonction. Démonstration interactive que les primitives diffèrent d'une constante. Boutons d'exemples Terminale STI2D : 2x·cos(x²), 2x·e^(x²), 2x·(x²+1)².</p>
+                    <p><strong>Fonctionnalités :</strong> Multi-courbes simultanées, saisie fonction personnalisée, exemples prêts à l'emploi (formes u'·f(u)), tableau de valeurs, constantes modifiables.</p>
+                </li>
+
+                <li class="resource-item" style="border-color: var(--var-color);" tabindex="0"
+                    onfocus="showPopupFromList(5)" onkeydown="handleListKey(event, 5)">
+                    <a href="PRIMITIVES_VARIATIONS.html" class="resource-link">PRIMITIVES_VARIATIONS.html - Variations d'une primitive</a>
+                    <p><strong>Contenu :</strong> Exercice dynamique : à partir du signe de f (trinôme), dresser le tableau de variations de la primitive F, puis déterminer analytiquement l'unique primitive vérifiant une condition initiale (calculs exacts en fractions).</p>
+                    <p><strong>Fonctionnalités :</strong> Générateur aléatoire, tableau de variations type tkz-tab, courbes f/F, suivi de réponses élève (fichier JSON), mode accessibilité (dyslexie/malvoyants).</p>
+                </li>
+            </ul>
+        </div>
+
+        <div class="legend" role="region" aria-label="Légende des couleurs">
+            <h3>Légende du graphe (cliquez pour centrer)</h3>
+            <ul class="legend-list" role="list">
+                <li class="legend-item" tabindex="0" onclick="focusNode('cours')" onkeydown="if(event.key==='Enter')focusNode('cours')">
+                    <div class="legend-color" style="background: var(--cours-color);" aria-hidden="true"></div>
+                    <span>Cours théorique complet</span>
+                </li>
+                <li class="legend-item" tabindex="0" onclick="focusNode('act1')" onkeydown="if(event.key==='Enter')focusNode('act1')">
+                    <div class="legend-color" style="background: var(--act1-color);" aria-hidden="true"></div>
+                    <span>Activité 1 : Introduction</span>
+                </li>
+                <li class="legend-item" tabindex="0" onclick="focusNode('act2')" onkeydown="if(event.key==='Enter')focusNode('act2')">
+                    <div class="legend-color" style="background: var(--act2-color);" aria-hidden="true"></div>
+                    <span>Activité 2 : Euler pas à pas</span>
+                </li>
+                <li class="legend-item" tabindex="0" onclick="focusNode('act3')" onkeydown="if(event.key==='Enter')focusNode('act3')">
+                    <div class="legend-color" style="background: var(--act3-color);" aria-hidden="true"></div>
+                    <span>Activité 3 : Entraînement</span>
+                </li>
+                <li class="legend-item" tabindex="0" onclick="focusNode('act4')" onkeydown="if(event.key==='Enter')focusNode('act4')">
+                    <div class="legend-color" style="background: var(--act4-color);" aria-hidden="true"></div>
+                    <span>Activité 4 : Famille de primitives</span>
+                </li>
+                <li class="legend-item" tabindex="0" onclick="focusNode('var')" onkeydown="if(event.key==='Enter')focusNode('var')">
+                    <div class="legend-color" style="background: var(--var-color);" aria-hidden="true"></div>
+                    <span>Variations d'une primitive</span>
+                </li>
+            </ul>
+        </div>
+
+        <div class="instructions" role="note" aria-label="Instructions d'utilisation">
+            <strong>Instructions d'utilisation :</strong>
+            <ul>
+                <li><strong>Souris :</strong> Cliquez et maintenez pour déplacer un nœud. Cliquez sans bouger pour ouvrir.</li>
+                <li><strong>Clavier :</strong> Tab pour entrer dans le graphe, flèches pour naviguer, Shift+flèches pour déplacer.</li>
+                <li><strong>Touch :</strong> Touchez et faites glisser pour déplacer. Double-tap pour ouvrir.</li>
+                <li><strong>Réinitialiser :</strong> Bouton en haut à droite du graphe ou touche R.</li>
+                <li><strong>Accessibilité :</strong> Utilisez les boutons en haut pour adapter l'affichage.</li>
+            </ul>
+        </div>
+    </main>
+
+    <script>
+        // Données des nœuds avec positions initiales sauvegardées
+        const initialPositions = {
+            cours: { x: 450, y: 350 },
+            act1: { x: 450, y: 150 },
+            act2: { x: 650, y: 250 },
+            act3: { x: 250, y: 250 },
+            act4: { x: 450, y: 550 },
+            var: { x: 250, y: 550 }
+        };
+
+        const nodes = [
+            {
+                id: 'cours',
+                label: 'COURS',
+                file: 'COURS.html',
+                x: 450,
+                y: 350,
+                radius: 55,
+                color: 'var(--cours-color)',
+                type: 'Cours complet',
+                summary: 'Ressource principale couvrant les définitions, théorèmes d\'existence et unicité, opérations sur les primitives (linéarité) et formules usuelles, puis le programme de Terminale STI2D (spécialité PCM) : primitives de f(ax+b), formes u\'f(u) (u\'u^n, u\'/u, u\'e^u, u\'cos u, u\'sin u), linéarisation de cos²/sin², théorème fondamental du calcul intégral, valeur moyenne et lien cinématique (v=x\', a=v\').',
+                features: ['Accessibilité (dyslexie/contraste)', 'Laboratoire interactif', 'Générateur de polynômes aléatoires', 'Visualisation aire/primitive'],
+                mathLevel: '1ère & Terminale STI2D',
+                isDragging: false
+            },
+            {
+                id: 'act1',
+                label: 'Activité 1',
+                file: 'ACTIVITE_01.html',
+                x: 450,
+                y: 150,
+                radius: 45,
+                color: 'var(--act1-color)',
+                type: 'Introduction',
+                summary: 'Première approche de la notion de primitives. Présentation des primitives usuelles (polynômes, fonctions sinusoïdales) et introduction à la méthode d\'Euler pour le calcul approché avec comparaison solution exacte vs approximation.',
+                features: ['Canvas interactif', 'Méthode d\'Euler visuelle', 'Comparaison Arctan/Euler', 'Pas de temps réglable'],
+                mathLevel: '1ère STI2D',
+                isDragging: false
+            },
+            {
+                id: 'act2',
+                label: 'Activité 2',
+                file: 'ACTIVITE_02.html',
+                x: 650,
+                y: 250,
+                radius: 45,
+                color: 'var(--act2-color)',
+                type: 'Méthode d\'Euler',
+                summary: 'Activité de groupe (3-4 élèves) pour construire une primitive pas à pas. Générateur de problèmes aléatoires avec fonctions composées (cosinus de polynômes, racines carrées, etc.) et animation détaillée des calculs.',
+                features: ['Générateur aléatoire', 'Animation step-by-step', 'Tableau à compléter', 'Détail des calculs en temps réel'],
+                mathLevel: '1ère STI2D',
+                isDragging: false
+            },
+            {
+                id: 'act3',
+                label: 'Activité 3',
+                file: 'ACTIVITE_03.html',
+                x: 250,
+                y: 250,
+                radius: 45,
+                color: 'var(--act3-color)',
+                type: 'Entraînement',
+                summary: 'Générateur de 39 familles d\'exercices pour s\'entraîner à déterminer des primitives : constantes, polynômes, fonctions trigonométriques, conditions initiales (problèmes de Cauchy), et en Terminale STI2D : f(ax+b), u\'u^n, u\'/u, u\'e^u, u\'cos u, u\'sin u, linéarisation de cos²(ωt)/sin²(ωt). Filtre par niveau : 1ère STI2D ou Terminale STI2D.',
+                features: ['39 familles d\'exercices', 'Filtre de niveau (1ère / Terminale)', 'Corrections détaillées LaTeX', 'Graphes comparatifs f/F', 'Générateur aléatoire infini'],
+                mathLevel: '1ère & Terminale STI2D',
+                isDragging: false
+            },
+            {
+                id: 'act4',
+                label: 'Activité 4',
+                file: 'ACTIVITE_04.html',
+                x: 450,
+                y: 550,
+                radius: 45,
+                color: 'var(--act4-color)',
+                type: 'Famille de primitives',
+                summary: 'Visualisation simultanée de plusieurs primitives d\'une même fonction (différentes constantes d\'intégration). Démonstration interactive que les primitives diffèrent d\'une constante avec saisie de fonction personnalisée possible.',
+                features: ['Multi-courbes simultanées', 'Saisie fonction personnalisée', 'Exemples Terminale STI2D (formes u\'f(u))', 'Tableau de valeurs', 'Constantes modifiables'],
+                mathLevel: '1ère & Terminale STI2D',
+                isDragging: false
+            },
+            {
+                id: 'var',
+                label: 'Variations',
+                file: 'PRIMITIVES_VARIATIONS.html',
+                x: 250,
+                y: 550,
+                radius: 45,
+                color: 'var(--var-color)',
+                type: 'Exercice dynamique',
+                summary: 'Exercice dynamique : à partir du signe de f (trinôme), dresser le tableau de variations de la primitive F, puis déterminer analytiquement l\'unique primitive vérifiant une condition initiale, avec calculs exacts en fractions. Application directe du lien entre le signe de f et les variations de F.',
+                features: ['Générateur aléatoire', 'Tableau de variations', 'Fractions exactes', 'Suivi JSON élève', 'Mode accessible'],
+                mathLevel: '1ère & Terminale STI2D',
+                isDragging: false
+            }
+        ];
+
+        const edges = [
+            { from: 'cours', to: 'act1', label: 'Illustre' },
+            { from: 'cours', to: 'act2', label: 'Approfondit' },
+            { from: 'cours', to: 'act3', label: 'Exercices' },
+            { from: 'cours', to: 'act4', label: 'Généralise' },
+            { from: 'act1', to: 'act2', label: 'Suite' },
+            { from: 'act2', to: 'act4', label: 'Prolonge' },
+            { from: 'cours', to: 'var', label: 'Applique' },
+            { from: 'act3', to: 'var', label: 'Prolonge' }
+        ];
+
+        // Variables d'état
+        let draggedNode = null;
+        let hoveredNode = null;
+        let focusedNodeIndex = -1;
+        let isMouseDown = false;
+        let mouseDownTime = 0;
+        let mouseDownPos = { x: 0, y: 0 };
+        let hasDragged = false;
+        let currentFontSize = 16;
+        let activeMode = null;
+
+        // Canvas setup
+        const canvas = document.getElementById('graphCanvas');
+        const ctx = canvas.getContext('2d');
+        const popup = document.getElementById('popup');
+        const dragIndicator = document.getElementById('dragIndicator');
+        const copyrightModal = document.getElementById('copyrightModal');
+
+        // ============================================================================
+        // FONCTIONS DU MODAL COPYRIGHT
+        // ============================================================================
+
+        function openCopyrightModal() {
+            copyrightModal.classList.add('active');
+            copyrightModal.setAttribute('aria-hidden', 'false');
+            // Focus trap
+            const closeBtn = copyrightModal.querySelector('.copyright-close');
+            closeBtn.focus();
+            
+            // Empêcher le scroll du body
+            document.body.style.overflow = 'hidden';
+        }
+
+        function closeCopyrightModal() {
+            copyrightModal.classList.remove('active');
+            copyrightModal.setAttribute('aria-hidden', 'true');
+            document.body.style.overflow = '';
+            
+            // Retourner le focus au bouton d'ouverture
+            document.querySelector('.copyright-btn').focus();
+        }
+
+        // Fermer avec Échap ou clic sur l'overlay
+        copyrightModal.addEventListener('click', (e) => {
+            if (e.target === copyrightModal) {
+                closeCopyrightModal();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && copyrightModal.classList.contains('active')) {
+                closeCopyrightModal();
+            }
+        });
+
+        // ============================================================================
+        // FONCTIONS D'ACCESSIBILITÉ
+        // ============================================================================
+
+        function toggleMode(mode) {
+            document.body.classList.remove('mode-dyslexique', 'mode-contraste', 'mode-contraste-negatif');
+            
+            document.querySelectorAll('.accessibility-btn').forEach(btn => {
+                if (!btn.classList.contains('copyright-btn')) {
+                    btn.setAttribute('aria-pressed', 'false');
+                    btn.classList.remove('active');
+                }
+            });
+
+            if (activeMode === mode) {
+                activeMode = null;
+            } else {
+                activeMode = mode;
+                document.body.classList.add(`mode-${mode}`);
+                const btnId = mode === 'contraste-negatif' ? 'btn-contrast-neg' : `btn-${mode}`;
+                const btn = document.getElementById(btnId);
+                if (btn) {
+                    btn.setAttribute('aria-pressed', 'true');
+                    btn.classList.add('active');
+                }
+            }
+            draw();
+        }
+
+        function changeFontSize(delta) {
+            currentFontSize += delta;
+            currentFontSize = Math.max(12, Math.min(32, currentFontSize));
+            document.documentElement.style.setProperty('--font-size-base', currentFontSize + 'px');
+        }
+
+        function resetAccessibility() {
+            document.body.classList.remove('mode-dyslexique', 'mode-contraste', 'mode-contraste-negatif');
+            document.querySelectorAll('.accessibility-btn').forEach(btn => {
+                if (!btn.classList.contains('copyright-btn')) {
+                    btn.setAttribute('aria-pressed', 'false');
+                    btn.classList.remove('active');
+                }
+            });
+            currentFontSize = 16;
+            document.documentElement.style.setProperty('--font-size-base', '16px');
+            activeMode = null;
+            draw();
+        }
+
+        function resetPositions() {
+            nodes.forEach(node => {
+                const init = initialPositions[node.id];
+                node.x = init.x;
+                node.y = init.y;
+            });
+            draw();
+            dragIndicator.textContent = 'Positions réinitialisées';
+            dragIndicator.classList.add('visible');
+            setTimeout(() => dragIndicator.classList.remove('visible'), 2000);
+        }
+
+        // ============================================================================
+        // FONCTIONS DE CONVERSION COORDONNÉES
+        // ============================================================================
+
+        function getMousePos(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            return {
+                x: (evt.clientX - rect.left) * scaleX,
+                y: (evt.clientY - rect.top) * scaleY
+            };
+        }
+
+        function getTouchPos(evt) {
+            const rect = canvas.getBoundingClientRect();
+            const scaleX = canvas.width / rect.width;
+            const scaleY = canvas.height / rect.height;
+            const touch = evt.touches[0] || evt.changedTouches[0];
+            return {
+                x: (touch.clientX - rect.left) * scaleX,
+                y: (touch.clientY - rect.top) * scaleY
+            };
+        }
+
+        // ============================================================================
+        // FONCTIONS DE DÉTECTION DE NŒUDS
+        // ============================================================================
+
+        function getNodeAtPosition(pos) {
+            const sortedNodes = [...nodes].sort((a, b) => a.radius - b.radius);
+            
+            for (let node of sortedNodes) {
+                const dist = Math.sqrt(Math.pow(pos.x - node.x, 2) + Math.pow(pos.y - node.y, 2));
+                if (dist < node.radius) {
+                    return node;
+                }
+            }
+            return null;
+        }
+
+        // ============================================================================
+        // FONCTIONS DE POPUP
+        // ============================================================================
+
+        function showPopup(node, x, y) {
+            document.getElementById('popupTitle').textContent = node.label;
+            document.getElementById('popupContent').textContent = node.summary;
+            document.getElementById('popupBadge').textContent = node.type;
+            
+            const color = getComputedStyle(document.documentElement)
+                .getPropertyValue(node.color.replace('var(', '').replace(')', '')).trim();
+            document.getElementById('popupBadge').style.backgroundColor = color || '#3498db';
+
+            const featuresHtml = node.features.map(f => 
+                `<span class="feature-tag">${f}</span>`
+            ).join('') + `<div style="margin-top:8px;"><strong>Niveau:</strong> ${node.mathLevel}</div>`;
+            
+            document.getElementById('popupFeatures').innerHTML = featuresHtml;
+
+            const hintText = node.isDragging ? 
+                'Déplacez le nœud, relâchez pour positionner' : 
+                '↵ Entrée pour ouvrir, Échap pour fermer, cliquez et maintenez pour déplacer';
+            document.getElementById('popupHint').textContent = hintText;
+
+            const rect = canvas.getBoundingClientRect();
+            let left = rect.left + (x / canvas.width) * rect.width + 20;
+            let top = rect.top + (y / canvas.height) * rect.height - 20;
+
+            if (left + 400 > window.innerWidth) left = rect.left + (x / canvas.width) * rect.width - 420;
+            if (top + 300 > window.innerHeight) top = rect.top + (y / canvas.height) * rect.height - 300;
+            if (top < 100) top = 100;
+
+            popup.style.left = left + 'px';
+            popup.style.top = top + 'px';
+            popup.classList.add('active');
+        }
+
+        function hidePopup() {
+            popup.classList.remove('active');
+        }
+
+        function updatePopupPosition() {
+            if (hoveredNode && popup.classList.contains('active')) {
+                showPopup(hoveredNode, hoveredNode.x, hoveredNode.y);
+            }
+        }
+
+        // ============================================================================
+        // FONCTIONS DE DESSIN
+        // ============================================================================
+
+        function drawArrow(from, to) {
+            const headLength = 12;
+            const angle = Math.atan2(to.y - from.y, to.x - from.x);
+            const startX = from.x + Math.cos(angle) * from.radius;
+            const startY = from.y + Math.sin(angle) * from.radius;
+            const endX = to.x - Math.cos(angle) * to.radius - headLength;
+            const endY = to.y - Math.sin(angle) * to.radius;
+
+            ctx.beginPath();
+            ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--text-color');
+            ctx.globalAlpha = 0.3;
+            ctx.lineWidth = 2;
+            ctx.moveTo(startX, startY);
+            ctx.lineTo(endX, endY);
+            ctx.stroke();
+
+            ctx.beginPath();
+            ctx.fillStyle = getComputedStyle(document.body).getPropertyValue('--text-color');
+            ctx.globalAlpha = 0.6;
+            ctx.moveTo(endX + headLength * Math.cos(angle), endY + headLength * Math.sin(angle));
+            ctx.lineTo(endX + headLength * Math.cos(angle - Math.PI / 6), endY + headLength * Math.sin(angle - Math.PI / 6));
+            ctx.lineTo(endX + headLength * Math.cos(angle + Math.PI / 6), endY + headLength * Math.sin(angle + Math.PI / 6));
+            ctx.fill();
+            ctx.globalAlpha = 1;
+        }
+
+        function drawNode(node) {
+            const isHovered = hoveredNode === node;
+            const isDragged = draggedNode === node;
+            const radius = node.radius + (isHovered ? 5 : 0);
+
+            ctx.shadowColor = isDragged ? 'rgba(0,0,0,0.5)' : (isHovered ? 'rgba(0,0,0,0.4)' : 'rgba(0,0,0,0.2)');
+            ctx.shadowBlur = isDragged ? 30 : (isHovered ? 20 : 10);
+            ctx.shadowOffsetX = isDragged ? 10 : 0;
+            ctx.shadowOffsetY = isDragged ? 10 : 4;
+
+            ctx.beginPath();
+            ctx.arc(node.x, node.y, radius, 0, Math.PI * 2);
+            const color = getComputedStyle(document.documentElement)
+                .getPropertyValue(node.color.replace('var(', '').replace(')', '')).trim();
+            ctx.fillStyle = color || '#3498db';
+            ctx.fill();
+
+            if (isHovered || isDragged) {
+                ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--accent-color');
+                ctx.lineWidth = isDragged ? 5 : 3;
+                ctx.stroke();
+            }
+
+            if (isDragged) {
+                ctx.setLineDash([8, 4]);
+                ctx.strokeStyle = '#ffff00';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, radius + 10, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            ctx.shadowColor = 'transparent';
+            ctx.shadowBlur = 0;
+
+            ctx.fillStyle = '#ffffff';
+            const fontSize = isHovered ? 14 : 12;
+            const fontFamily = getComputedStyle(document.body).getPropertyValue('--font-family');
+            ctx.font = `bold ${fontSize}px ${fontFamily}`;
+            ctx.textAlign = 'center';
+            ctx.textBaseline = 'middle';
+            
+            const words = node.label.split(' ');
+            if (words.length > 1) {
+                ctx.fillText(words[0], node.x, node.y - 8);
+                ctx.fillText(words.slice(1).join(' '), node.x, node.y + 8);
+            } else {
+                ctx.fillText(node.label, node.x, node.y);
+            }
+
+            if (isHovered && document.activeElement === canvas) {
+                ctx.setLineDash([5, 5]);
+                ctx.strokeStyle = '#ffff00';
+                ctx.lineWidth = 3;
+                ctx.beginPath();
+                ctx.arc(node.x, node.y, radius + 8, 0, Math.PI * 2);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+        }
+
+        function draw() {
+            const style = getComputedStyle(document.body);
+            ctx.fillStyle = style.getPropertyValue('--bg-color').trim();
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            edges.forEach(edge => {
+                const from = nodes.find(n => n.id === edge.from);
+                const to = nodes.find(n => n.id === edge.to);
+                if (from && to) drawArrow(from, to);
+            });
+
+            const sortedNodes = [...nodes].sort((a, b) => {
+                if (a === draggedNode) return 1;
+                if (b === draggedNode) return -1;
+                return 0;
+            });
+
+            sortedNodes.forEach(node => drawNode(node));
+        }
+
+        // ============================================================================
+        // ÉVÉNEMENTS SOURIS
+        // ============================================================================
+
+        canvas.addEventListener('mousedown', (e) => {
+            const pos = getMousePos(e);
+            const node = getNodeAtPosition(pos);
+            
+            isMouseDown = true;
+            mouseDownTime = Date.now();
+            mouseDownPos = pos;
+            hasDragged = false;
+
+            if (node) {
+                draggedNode = node;
+                node.isDragging = true;
+                canvas.classList.add('dragging');
+                dragIndicator.classList.add('visible');
+                hidePopup();
+            }
+            
+            draw();
+        });
+
+        canvas.addEventListener('mousemove', (e) => {
+            const pos = getMousePos(e);
+            
+            if (isMouseDown && draggedNode) {
+                const dist = Math.sqrt(Math.pow(pos.x - mouseDownPos.x, 2) + Math.pow(pos.y - mouseDownPos.y, 2));
+                
+                if (dist > 5) {
+                    hasDragged = true;
+                    draggedNode.x = pos.x;
+                    draggedNode.y = pos.y;
+                    
+                    draggedNode.x = Math.max(draggedNode.radius, Math.min(canvas.width - draggedNode.radius, draggedNode.x));
+                    draggedNode.y = Math.max(draggedNode.radius, Math.min(canvas.height - draggedNode.radius, draggedNode.y));
+                    
+                    draw();
+                }
+            } else {
+                const node = getNodeAtPosition(pos);
+                
+                if (node !== hoveredNode) {
+                    hoveredNode = node;
+                    canvas.style.cursor = node ? 'pointer' : 'default';
+                    
+                    if (node) {
+                        showPopup(node, node.x, node.y);
+                    } else {
+                        hidePopup();
+                    }
+                    draw();
+                } else if (node) {
+                    updatePopupPosition();
+                }
+            }
+        });
+
+        canvas.addEventListener('mouseup', (e) => {
+            const clickDuration = Date.now() - mouseDownTime;
+            
+            if (draggedNode) {
+                draggedNode.isDragging = false;
+                
+                if (!hasDragged && clickDuration < 300) {
+                    window.open(draggedNode.file, '_blank');
+                }
+                
+                draggedNode = null;
+                canvas.classList.remove('dragging');
+                dragIndicator.classList.remove('visible');
+                draw();
+            }
+            
+            isMouseDown = false;
+            hasDragged = false;
+        });
+
+        canvas.addEventListener('mouseleave', () => {
+            if (draggedNode) {
+                draggedNode.isDragging = false;
+                draggedNode = null;
+                canvas.classList.remove('dragging');
+                dragIndicator.classList.remove('visible');
+            }
+            hoveredNode = null;
+            hidePopup();
+            isMouseDown = false;
+            draw();
+        });
+
+        // ============================================================================
+        // ÉVÉNEMENTS TOUCH (Mobile)
+        // ============================================================================
+
+        let touchStartTime = 0;
+        let touchNode = null;
+
+        canvas.addEventListener('touchstart', (e) => {
+            e.preventDefault();
+            const pos = getTouchPos(e);
+            touchNode = getNodeAtPosition(pos);
+            touchStartTime = Date.now();
+            
+            if (touchNode) {
+                draggedNode = touchNode;
+                touchNode.isDragging = true;
+                dragIndicator.classList.add('visible');
+                hidePopup();
+                draw();
+            }
+        }, { passive: false });
+
+        canvas.addEventListener('touchmove', (e) => {
+            e.preventDefault();
+            if (draggedNode) {
+                const pos = getTouchPos(e);
+                draggedNode.x = pos.x;
+                draggedNode.y = pos.y;
+                
+                draggedNode.x = Math.max(draggedNode.radius, Math.min(canvas.width - draggedNode.radius, draggedNode.x));
+                draggedNode.y = Math.max(draggedNode.radius, Math.min(canvas.height - draggedNode.radius, draggedNode.y));
+                
+                draw();
+            }
+        }, { passive: false });
+
+        canvas.addEventListener('touchend', (e) => {
+            e.preventDefault();
+            const touchDuration = Date.now() - touchStartTime;
+            
+            if (draggedNode) {
+                draggedNode.isDragging = false;
+                
+                if (touchDuration < 300) {
+                    window.open(draggedNode.file, '_blank');
+                }
+                
+                draggedNode = null;
+                dragIndicator.classList.remove('visible');
+                draw();
+            }
+        });
+
+        // ============================================================================
+        // NAVIGATION CLAVIER
+        // ============================================================================
+
+        canvas.setAttribute('tabindex', '0');
+        canvas.setAttribute('role', 'application');
+        canvas.setAttribute('aria-label', 'Graphe interactif avec nœuds déplaçables. Utilisez les flèches pour naviguer, Shift+flèches pour déplacer, Entrée pour ouvrir.');
+
+        canvas.addEventListener('keydown', (e) => {
+            const key = e.key;
+            
+            if (['ArrowRight', 'ArrowLeft', 'ArrowUp', 'ArrowDown'].includes(key)) {
+                e.preventDefault();
+                
+                if (e.shiftKey && hoveredNode) {
+                    const step = 10;
+                    switch(key) {
+                        case 'ArrowRight': hoveredNode.x += step; break;
+                        case 'ArrowLeft': hoveredNode.x -= step; break;
+                        case 'ArrowUp': hoveredNode.y -= step; break;
+                        case 'ArrowDown': hoveredNode.y += step; break;
+                    }
+                    
+                    hoveredNode.x = Math.max(hoveredNode.radius, Math.min(canvas.width - hoveredNode.radius, hoveredNode.x));
+                    hoveredNode.y = Math.max(hoveredNode.radius, Math.min(canvas.height - hoveredNode.radius, hoveredNode.y));
+                    
+                    showPopup(hoveredNode, hoveredNode.x, hoveredNode.y);
+                    draw();
+                    
+                    dragIndicator.textContent = `${hoveredNode.label} déplacé en ${Math.round(hoveredNode.x)}, ${Math.round(hoveredNode.y)}`;
+                    dragIndicator.classList.add('visible');
+                    clearTimeout(window.dragTimeout);
+                    window.dragTimeout = setTimeout(() => dragIndicator.classList.remove('visible'), 1000);
+                } else {
+                    navigateNodes(key);
+                }
+            } else if (key === 'Enter' || key === ' ') {
+                e.preventDefault();
+                if (hoveredNode) {
+                    window.open(hoveredNode.file, '_blank');
+                }
+            } else if (key === 'Escape') {
+                hidePopup();
+                canvas.blur();
+            } else if (key === 'r' || key === 'R') {
+                resetPositions();
+            }
+        });
+
+        function navigateNodes(direction) {
+            // Navigation directionnelle générique : depuis le nœud survolé,
+            // on cherche le nœud le plus proche dans la direction de la flèche.
+            let origin = hoveredNode;
+            if (!origin) {
+                origin = nodes.find(n => n.id === 'cours') || nodes[0];
+            }
+
+            const vectors = {
+                'ArrowUp': { dx: 0, dy: -1 },
+                'ArrowDown': { dx: 0, dy: 1 },
+                'ArrowLeft': { dx: -1, dy: 0 },
+                'ArrowRight': { dx: 1, dy: 0 }
+            };
+            const v = vectors[direction];
+            if (!v) return;
+
+            let best = null;
+            let bestScore = -Infinity;
+
+            nodes.forEach(node => {
+                if (node === origin) return;
+                const vx = node.x - origin.x;
+                const vy = node.y - origin.y;
+                // Produit scalaire : composante dans la direction demandée
+                const forward = vx * v.dx + vy * v.dy;
+                // Produit vectoriel (2D) : distance latérale
+                const lateral = Math.abs(vx * v.dy - vy * v.dx);
+                if (forward <= 10) return; // ignorer les nœuds derrière ou trop proches
+                // On privilégie ce qui est devant, en pénalisant l'écart latéral
+                const score = forward - 2.5 * lateral;
+                if (score > bestScore) {
+                    bestScore = score;
+                    best = node;
+                }
+            });
+
+            if (best) {
+                hoveredNode = best;
+                showPopup(hoveredNode, hoveredNode.x, hoveredNode.y);
+                draw();
+            }
+        }
+
+        canvas.addEventListener('focus', () => {
+            if (!hoveredNode) {
+                hoveredNode = nodes.find(n => n.id === 'cours') || nodes[0];
+                showPopup(hoveredNode, hoveredNode.x, hoveredNode.y);
+                draw();
+            }
+        });
+
+        // ============================================================================
+        // FONCTIONS UTILITAIRES
+        // ============================================================================
+
+        function showPopupFromList(index) {
+            hoveredNode = nodes[index];
+            showPopup(hoveredNode, hoveredNode.x, hoveredNode.y);
+        }
+
+        function handleListKey(event, index) {
+            if (event.key === 'Enter') {
+                window.open(nodes[index].file, '_blank');
+            }
+        }
+
+        window.focusNode = function(nodeId) {
+            const node = nodes.find(n => n.id === nodeId);
+            if (node) {
+                hoveredNode = node;
+                showPopup(node, node.x, node.y);
+                canvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                canvas.focus();
+            }
+        };
+
+        // ============================================================================
+        // INITIALISATION
+        // ============================================================================
+
+        draw();
+
+        window.addEventListener('resize', () => {
+            hidePopup();
+        });
+
+        if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) {
+            // Pas d'animation continue
+        }
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h139","r21","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->

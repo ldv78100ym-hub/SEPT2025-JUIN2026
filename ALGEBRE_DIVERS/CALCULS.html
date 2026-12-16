@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Générateur de Calculs Aléatoires</title>
+    
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        .container {
+            background-color: #ffffff;
+            padding: 30px 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            width: 90%;
+            max-width: 700px;
+            text-align: center;
+        }
+        h1 {
+            color: #007bff;
+            border-bottom: 2px solid #007bff;
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .level-selector {
+            margin-bottom: 20px;
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        .level-selector label {
+            background-color: #e9ecef;
+            padding: 8px 15px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+            font-weight: 500;
+        }
+        .level-selector input[type="radio"]:checked + label {
+            background-color: #007bff;
+            color: white;
+            box-shadow: 0 2px 5px rgba(0, 123, 255, 0.3);
+        }
+        .level-selector input[type="radio"] {
+            display: none;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        button {
+            background-color: #28a745;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background-color 0.3s, transform 0.2s;
+        }
+        button:hover {
+            background-color: #218838;
+            transform: translateY(-1px);
+        }
+        #solve-btn {
+            background-color: #ffc107;
+            color: #333;
+        }
+        #solve-btn:hover {
+            background-color: #e0a800;
+        }
+        /* Nouveau style pour le bouton Droits d'Auteur */
+        #copyright-btn {
+            background-color: #6c757d; 
+            color: white;
+        }
+        #copyright-btn:hover {
+            background-color: #5a6268;
+        }
+        #problem-display {
+            font-size: 2em;
+            margin: 30px 0;
+            padding: 15px;
+            border: 1px dashed #ccc;
+            border-radius: 8px;
+            min-height: 50px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        #answer-display {
+            margin-top: 20px;
+            text-align: left;
+        }
+        .answer-solution {
+            padding: 20px;
+            background-color: #e9f7ef;
+            border: 1px solid #c3e6cb;
+            border-radius: 8px;
+            font-size: 1.1em;
+            margin-top: 15px;
+        }
+        .answer-solution h3 {
+            color: #155724;
+            margin-top: 0;
+            border-bottom: 1px solid #c3e6cb;
+            padding-bottom: 5px;
+        }
+        /* Style pour le contenu des droits d'auteur, utilisant la classe .answer-solution */
+        #copyright-content {
+            margin-top: 20px;
+            display: none; /* Caché par défaut */
+        }
+        #copyright-content h3 {
+            color: #6c757d;
+            border-bottom: 1px solid #ddd;
+        }
+        #copyright-content ul {
+            text-align: left;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>Générateur de Calculs Algébriques</h1>
+
+        <div class="level-selector">
+            <input type="radio" id="level1" name="level" value="1" checked>
+            <label for="level1">Niveau 1</label>
+            <input type="radio" id="level2" name="level" value="2">
+            <label for="level2">Niveau 2</label>
+            <input type="radio" id="level3" name="level" value="3">
+            <label for="level3">Niveau 3</label>
+        </div>
+
+        <div class="controls">
+            <button id="generate-btn">Nouveau Calcul</button>
+            <button id="solve-btn">Afficher/Masquer Solution</button>
+            <button id="copyright-btn">⚖️ Droits d'auteur</button>
+        </div>
+
+        <div id="problem-display">Cliquez sur "Nouveau Calcul"</div>
+
+        <div id="answer-display">
+            </div>
+        
+        <div id="copyright-content" class="answer-solution">
+            <h3>⚖️ Droits d'Auteur et Licence d'Utilisation</h3>
+            <p><strong>Auteur :</strong> Yann Merdy (yann.merdy@gmail.com) - Novembre 2025</p>
+            <p><strong>Licence d'Utilisation Non Commerciale</strong></p>
+            <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ("Cours et Exercices Dynamiques : Le Produit Scalaire") sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
+            
+            <h4>Conditions :</h4>
+            <ul>
+                <li><strong>Utilisation Privée et Éducative (Autorisée) :</strong> Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu **uniquement** à des fins **personnelles, éducatives et non lucratives.**</li>
+                <li><strong>Utilisation Commerciale (Interdite) :</strong> Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins **commerciales, lucratives ou professionnelles** est **strictement interdite** sans un accord écrit préalable et explicite de l'auteur.</li>
+                <li><strong>Attribution :** Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</li>
+            </ul>
+            <p>Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
+        </div>
+    </div>
+
+    <script>
+        // --- LOGIQUE DE CALCUL ---
+
+        // Fonction pour générer un entier aléatoire
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        // Fonction principale pour générer un problème et sa solution
+        function generateProblem(level) {
+            let terms = [];
+            let result = "";
+            let solutionSteps = [];
+            let numTerms;
+            let maxCoef;
+            let maxPower;
+
+            switch (level) {
+                case 1:
+                    numTerms = 2;
+                    maxCoef = 5;
+                    maxPower = 1;
+                    break;
+                case 2:
+                    numTerms = 3;
+                    maxCoef = 8;
+                    maxPower = 2;
+                    break;
+                case 3:
+                    numTerms = 4;
+                    maxCoef = 12;
+                    maxPower = 3;
+                    break;
+                default:
+                    numTerms = 2;
+                    maxCoef = 5;
+                    maxPower = 1;
+            }
+
+            // Générer les termes
+            for (let i = 0; i < numTerms; i++) {
+                let coef = getRandomInt(-maxCoef, maxCoef);
+                // On s'assure d'avoir au moins un terme non nul
+                if (i === 0 && coef === 0 && numTerms > 1) {
+                    coef = getRandomInt(1, maxCoef); 
+                }
+                const power = getRandomInt(0, maxPower);
+                
+                // Ignorer les termes de la forme 0x^n
+                if (coef !== 0) {
+                    terms.push({ coef, power });
+                }
+            }
+
+            // Regrouper les termes (calcul algébrique)
+            let groupedTerms = {};
+            terms.forEach(term => {
+                if (groupedTerms[term.power]) {
+                    groupedTerms[term.power] += term.coef;
+                } else {
+                    groupedTerms[term.power] = term.coef;
+                }
+            });
+
+            // Construction de la chaîne LaTeX du problème
+            let problemLatex = "";
+            terms.sort((a, b) => b.power - a.power); // Tri par puissance pour l'affichage
+            
+            terms.forEach((term, index) => {
+                const { coef, power } = term;
+                if (coef === 0) return;
+                
+                let sign = (coef > 0 && index !== 0) ? '+' : '';
+                let absCoef = Math.abs(coef);
+                let coefStr = (absCoef === 1 && power !== 0) ? '' : absCoef;
+                
+                if (coef < 0) sign = '-';
+                
+                let powerStr;
+                if (power === 0) {
+                    powerStr = `${absCoef}`;
+                    coefStr = ''; 
+                } else if (power === 1) {
+                    powerStr = 'x';
+                } else {
+                    powerStr = `x^{${power}}`;
+                }
+                
+                problemLatex += `${sign}${coefStr}${powerStr}`;
+            });
+            
+            // Nettoyage de la chaîne: supprimer le '+' initial
+            if (problemLatex.startsWith('+')) {
+                problemLatex = problemLatex.substring(1);
+            }
+            
+            // Construction de la chaîne LaTeX de la solution
+            let solutionLatex = "";
+            let finalTerms = [];
+            
+            Object.keys(groupedTerms).sort((a, b) => b - a).forEach(powerStr => {
+                const power = parseInt(powerStr);
+                const coef = groupedTerms[power];
+                
+                if (coef !== 0) {
+                    finalTerms.push({ coef, power });
+                }
+            });
+
+            finalTerms.forEach((term, index) => {
+                const { coef, power } = term;
+                
+                let sign = (coef > 0 && index !== 0) ? '+' : '';
+                let absCoef = Math.abs(coef);
+                let coefStr = (absCoef === 1 && power !== 0) ? '' : absCoef;
+                
+                if (coef < 0) sign = '-';
+                
+                let powerStr;
+                if (power === 0) {
+                    powerStr = `${absCoef}`;
+                    coefStr = ''; 
+                } else if (power === 1) {
+                    powerStr = 'x';
+                } else {
+                    powerStr = `x^{${power}}`;
+                }
+                
+                solutionLatex += `${sign}${coefStr}${powerStr}`;
+            });
+
+            if (solutionLatex === "") {
+                solutionLatex = "0";
+            }
+            // Nettoyage de la chaîne: supprimer le '+' initial
+            if (solutionLatex.startsWith('+')) {
+                solutionLatex = solutionLatex.substring(1);
+            }
+            
+            // Construction des étapes de la solution
+            // Étape 1: Regrouper les termes similaires
+            solutionSteps.push("On regroupe les termes selon leurs puissances de \\( x \\) :");
+            
+            Object.keys(groupedTerms).sort((a, b) => b - a).forEach(powerStr => {
+                const power = parseInt(powerStr);
+                
+                let step = `\\( x^{${power}} \\) : `;
+                let sum = 0;
+                let contributingTerms = [];
+                
+                terms.forEach(term => {
+                    if (term.power === power) {
+                        contributingTerms.push((term.coef > 0 && contributingTerms.length > 0 ? "+" : "") + term.coef);
+                        sum += term.coef;
+                    }
+                });
+                
+                if (contributingTerms.length > 0) {
+                     // Utiliser power=0 pour le terme constant
+                    const powerDisplay = power === 0 ? "(terme constant)" : `\\( x^{${power}} \\)`;
+                    const termText = contributingTerms.join('');
+                    
+                    // Assurer que le premier terme n'a pas de '+' si positif
+                    let finalSumText = (sum > 0 && sum !== 0 && termText.startsWith('+')) ? termText.substring(1) : termText;
+                    
+                    solutionSteps.push(`\\( ${powerDisplay} \\): \\( ${finalSumText} = ${sum} \\)`);
+                }
+            });
+            
+            // Étape 2: Résultat final
+            solutionSteps.push("On assemble les termes simplifiés pour obtenir le résultat final :");
+            solutionSteps.push(`$$ ${problemLatex} = ${solutionLatex} $$`);
+            
+
+            return { problem: `$$ ${problemLatex} $$`, solution: solutionLatex, steps: solutionSteps };
+        }
+        
+        // --- LOGIQUE D'AFFICHAGE ---
+
+        let currentProblem = null;
+
+        function updateDisplay() {
+            // 1. Déterminer le niveau
+            const level = parseInt(document.querySelector('input[name="level"]:checked').value);
+            
+            // 2. Générer le nouveau problème
+            currentProblem = generateProblem(level);
+            
+            // 3. Afficher le problème
+            const problemDisplay = document.getElementById('problem-display');
+            problemDisplay.innerHTML = currentProblem.problem;
+            
+            // 4. Préparer et afficher la solution (initialement masquée)
+            const answerContainer = document.getElementById('answer-display');
+            answerContainer.innerHTML = ''; 
+            
+            const solutionHtml = `
+                <h3>Solution détaillée :</h3>
+                ${currentProblem.steps.map(step => `<p>${step}</p>`).join('')}
+            `;
+            
+            const newSolutionDiv = document.createElement('div');
+            newSolutionDiv.className = 'answer-solution';
+            newSolutionDiv.innerHTML = solutionHtml;
+            answerContainer.appendChild(newSolutionDiv);
+            
+            // 5. Masquer la solution et les droits d'auteur
+            answerContainer.style.display = 'none';
+            document.getElementById('copyright-content').style.display = 'none';
+
+            // 6. Forcer le rendu MathJax sur les deux éléments (Problème et Solution)
+            if (window.MathJax) {
+                // On rend le problème immédiatement, la solution sera rendue si elle est affichée
+                MathJax.typesetPromise([problemDisplay]).then(() => {
+                    // S'assurer que le contenu de la solution est prêt à être affiché
+                    MathJax.typesetPromise([newSolutionDiv]);
+                });
+            }
+        }
+
+        // Fonction pour afficher/masquer le contenu des droits d'auteur
+        function toggleCopyright() {
+            const copyrightDiv = document.getElementById('copyright-content');
+            const isHidden = copyrightDiv.style.display === 'none' || copyrightDiv.style.display === '';
+            
+            // Basculer l'affichage de la section Droits d'Auteur
+            copyrightDiv.style.display = isHidden ? 'block' : 'none';
+            
+            // S'assurer que la solution est masquée quand on affiche les droits
+            document.getElementById('answer-display').style.display = 'none';
+            
+            // Forcer le rendu MathJax des droits d'auteur si on vient de les afficher (bien que peu probable)
+            if (isHidden && window.MathJax) {
+                 MathJax.typesetPromise([copyrightDiv]);
+            }
+        }
+
+
+        // --- INITIALISATION ET ÉVÉNEMENTS ---
+
+        document.getElementById('generate-btn').addEventListener('click', updateDisplay);
+        document.getElementById('copyright-btn').addEventListener('click', toggleCopyright);
+
+
+        // Déclencher un nouveau calcul si le niveau change
+        document.querySelectorAll('input[name="level"]').forEach(radio => {
+            radio.addEventListener('change', updateDisplay);
+        });
+
+        document.getElementById('solve-btn').addEventListener('click', function() {
+            const answerDisplay = document.getElementById('answer-display');
+            const isHidden = answerDisplay.style.display === 'none' || answerDisplay.style.display === '';
+            
+            // Basculer l'affichage de la solution
+            answerDisplay.style.display = isHidden ? 'block' : 'none';
+            
+            // S'assurer que les droits d'auteur sont masqués
+            document.getElementById('copyright-content').style.display = 'none';
+            
+             // Le rendu MathJax de la solution est géré dans updateDisplay
+        });
+
+        // Initialisation: S'assurer que MathJax est prêt et générer le premier problème.
+        window.onload = function() {
+            if (window.MathJax) {
+                // MathJax est déjà chargé via le script async. On attend juste que le DOM soit prêt.
+                updateDisplay();
+            } else {
+                updateDisplay();
+            }
+        };
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h001","r01","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>
+

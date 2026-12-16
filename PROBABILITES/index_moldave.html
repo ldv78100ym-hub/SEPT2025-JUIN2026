@@ -1,0 +1,3159 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Curs: Probabilități, de la Gimnaziu la Clasa a XI-a (Versiunea Completă)</title>
+    
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']]
+            },
+            svg: {
+                fontCache: 'global'
+            },
+            startup: {
+                pageReady: () => {
+                    return MathJax.startup.defaultPageReady();
+                }
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-svg.js"></script>
+
+    <style>
+        /* --- STILURI PRINCIPALE (BASE TEMP2.HTML) --- */
+        :root {
+            --primary: #2563eb;
+            --secondary: #1e40af;
+            --accent: #f59e0b; /* Galben/Portocaliu */
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --highlight: #dbeafe; /* Albastru deschis pentru necunoscută */
+            --unknown-border: #d97706; /* Portocaliu închis pentru cadrul necunoscutei */
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: var(--text);
+            background-color: var(--bg);
+            margin: 0;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1);
+        }
+
+        h1 { color: var(--secondary); border-bottom: 2px solid var(--accent); padding-bottom: 10px; }
+        h2 { color: var(--primary); margin-top: 40px; }
+        h3 { color: #475569; font-weight: 600; }
+
+        .definition {
+            background-color: #e0f2fe;
+            border-left: 5px solid var(--primary);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 0 8px 8px 0;
+        }
+
+        .interactive-box {
+            border: 2px dashed #cbd5e1;
+            padding: 20px;
+            background-color: #fffbeb;
+            border-radius: 12px;
+            margin: 20px 0;
+        }
+
+        table.data-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 20px 0;
+            font-size: 1.1em;
+        }
+        
+        table.data-table th, table.data-table td {
+            border: 1px solid #94a3b8;
+            padding: 12px;
+            text-align: center;
+        }
+
+        table.data-table th { background-color: #f1f5f9; }
+        
+        .btn {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            margin-right: 10px;
+            margin-bottom: 10px;
+            transition: 0.2s;
+        }
+
+        .btn:hover { background-color: var(--secondary); }
+        .btn-action { background-color: var(--accent); color: #000; font-weight: bold;}
+        .btn-action:hover { background-color: #d97706; }
+
+        .btn-reveal {
+            background-color: var(--accent);
+            color: var(--text);
+            font-weight: bold;
+            border: none;
+            padding: 8px 15px;
+            margin: 0 5px;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-reveal:hover {
+            background-color: #d97706;
+            color: white;
+        }
+
+        .result-display {
+            font-size: 1.2em;
+            font-weight: bold;
+            color: var(--secondary);
+            margin-top: 15px;
+            min-height: 60px;
+            padding: 10px;
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+
+        .solution-details {
+            display: none; 
+            margin-top: 15px;
+            padding: 15px;
+            border: 1px solid #ccc;
+            border-radius: 8px;
+            background-color: #e0f2fe;
+            color: var(--text);
+        }
+        
+        .solution-step {
+            margin-bottom: 15px;
+            padding: 10px;
+            border-left: 3px solid var(--primary);
+            background-color: #f1f5f9;
+            border-radius: 0 4px 4px 0;
+        }
+        .solution-step strong {
+            color: var(--secondary);
+        }
+        .solution-step .step-calc {
+            font-family: monospace;
+            font-size: 1.1em;
+            background-color: white;
+            padding: 3px 8px;
+            border-radius: 4px;
+            display: inline-block;
+            margin-top: 5px;
+        }
+        
+        /* Stiluri pentru exercițiul Uniunii (Secțiunea 2) */
+        .union-equation-display {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap; 
+            gap: 15px;
+            margin: 20px 0;
+            padding: 10px;
+        }
+
+        .prob-card {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 15px;
+            min-width: 120px;
+            border-radius: 8px;
+            background-color: #ffffff; /* FOND ALB PENTRU TOATE CARTONAȘELE */
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            transition: border 0.3s;
+            font-size: 1.1em;
+            border: 2px solid var(--primary); 
+        }
+        
+        .prob-card[style*="3px solid var(--accent)"], .prob-card.unknown-highlight {
+            /* Întărirea cadrului galben/portocaliu pentru necunoscută */
+            border: 3px solid var(--unknown-border) !important;
+        }
+        
+        .card-union {
+            /* Eliminarea background-color: var(--highlight) din CSS. Este gestionat de JS acum. */
+            order: -1; 
+        }
+
+        .math-operator {
+            font-size: 2.5em;
+            font-weight: 300;
+            color: var(--secondary);
+            margin: 0 5px;
+            user-select: none;
+        }
+        
+        #union-minus-mj {
+            font-size: 2.5em; 
+            margin: 0 5px;
+        }
+
+        /* Stiluri pentru exercițiul condiționat (Secțiunea 3.1) */
+        .cond-values-display {
+            display: flex;
+            justify-content: space-evenly;
+            flex-wrap: wrap; 
+            gap: 10px;
+            max-width: 90%; 
+            margin: 0 auto;
+        }
+        
+        .cond-values-display .prob-card {
+            flex-basis: calc(33.33% - 15px); 
+            min-width: 120px;
+        }
+        
+        /* Stiluri pentru exercițiul 3.4 (Aplicație Tabel) */
+        #proba-buttons-container {
+             display: flex; 
+             flex-wrap: wrap; 
+             gap: 10px;
+             margin-bottom: 10px;
+        }
+
+        /* Stiluri specifice pentru arbore (nemodificate) */
+        #tree-container {
+        position: relative;
+        width: 100%;
+        max-width: 800px;
+        height: 400px;
+        margin: 20px auto;
+        background-color: #f8fafc;
+        border: 1px solid #cbd5e1;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .branch {
+        position: absolute;
+        height: 2px; /* Linie subțire și clară */
+        background-color: #334155;
+        transform-origin: 0 50%;
+        z-index: 1;
+    }
+	.node-point {
+        position: absolute;
+        width: 8px;
+        height: 8px;
+        background-color: #334155;
+        border-radius: 50%;
+        transform: translate(-50%, -50%);
+        z-index: 2;
+    }
+
+    /* Textul evenimentelor (M, P, etc.) */
+    .node-text {
+        position: absolute;
+        font-size: 1.2em;
+        font-weight: bold;
+        color: #0f172a;
+        background-color: #f8fafc; /* Aceeași culoare ca fundalul pentru a ascunde linia din spate */
+        padding: 2px 5px;
+        border-radius: 4px;
+        transform: translate(-50%, -50%); /* Centrare perfectă pe coordonată */
+        z-index: 10; /* Deasupra ramurilor */
+    }
+
+    /* Câmpurile de introducere PE ramuri */
+    .branch-input {
+        position: absolute;
+        width: 60px;
+        text-align: center;
+        font-size: 0.9em;
+        padding: 2px;
+        border: 1px solid #94a3b8;
+        border-radius: 4px;
+        background-color: white;
+        transform: translate(-50%, -50%);
+        z-index: 20;
+        box-shadow: 0 1px 2px rgba(0,0,0,0.1);
+    }
+    
+    /* Câmpurile de introducere LA SFÂRȘIT (Rezultate) */
+    .end-input {
+        position: absolute;
+        width: 80px;
+        padding: 4px;
+        border: 1px solid #cbd5e1;
+        border-radius: 4px;
+        background-color: white;
+        font-size: 0.9em;
+        text-align: center;
+        transform: translate(0, -50%);
+        z-index: 20;
+    }
+    
+    /* Mic efect la focus pentru estetică */
+    .branch-input:focus, .end-input:focus {
+        outline: none;
+        border-color: #2563eb;
+        box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.2);
+    }
+        /* ... (alte stiluri de arbore) ... */
+	/* Stiluri pentru evidențiere în tabel (Ex 3.4) */
+        .highlight-cell {
+            background-color: #fff9c4; /* Galben deschis */
+            color: #b45309; /* Text portocaliu închis */
+            font-weight: bold;
+            border: 2px solid #f59e0b !important;
+        }
+        .dimmed {
+            opacity: 0.3; /* Face rândurile nevizate mai transparente */
+        }
+	.end-input {
+            position: absolute; /* Indispensabil pentru plasarea JS */
+            width: 80px;
+            padding: 4px;
+            border: 1px solid #94a3b8;
+            border-radius: 4px;
+            background-color: white;
+            font-size: 0.9em;
+            text-align: center;
+            transform: translate(0, -50%); /* Centrează vertical pe punct */
+        }
+	/* --- STILURI FOOTER ȘI MODALĂ --- */
+        .btn-footer {
+            background-color: #e2e8f0;
+            color: #475569;
+            border: 1px solid #cbd5e1;
+            padding: 8px 16px;
+            border-radius: 20px;
+            cursor: pointer;
+            margin: 0 5px;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .btn-footer:hover {
+            background-color: #cbd5e1;
+            color: #1e293b;
+            transform: translateY(-1px);
+        }
+
+        /* Fundalul întunecat al modalei */
+        .modal-overlay {
+            display: none; /* Ascuns implicit */
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(0, 0, 0, 0.5); /* Fundal semi-transparent */
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+            animation: fadeIn 0.3s;
+        }
+
+        /* Caseta albă a modalei */
+        .modal-content {
+            background-color: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 600px;
+            width: 90%;
+            position: relative;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+            text-align: left;
+        }
+
+        /* Butonul de închidere (cruce) */
+        .close-modal {
+            position: absolute;
+            top: 10px; right: 20px;
+            font-size: 28px;
+            font-weight: bold;
+            color: #94a3b8;
+            cursor: pointer;
+            transition: color 0.2s;
+        }
+        .close-modal:hover { color: #ef4444; }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        /* Pentru tipărire */
+        @media print {
+            .btn, .btn-action, .btn-reveal, .top-controls, footer button { display: none !important; }
+            body { background-color: white; padding: 0; }
+            .container { box-shadow: none; margin: 0; max-width: 100%; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Matematică: Programa de Probabilități (Gimnaziu, Clasa a X-a, Clasa a XI-a)</h1>
+        <p>Acest modul prezintă progresia programei, de la noțiunile de bază (Gimnaziu) la probabilitățile condiționate (Clasa a XI-a).</p>
+    </header>
+
+    <section id="partie0">
+        <h2>1. Noțiuni Fundamentale (Gimnaziu)</h2>
+        <div class="definition">
+            <h3>Vocabular Cheie</h3>
+            <ul>
+                <li><strong>Experiență aleatoare:</strong> Experiență al cărei rezultat nu poate fi prezis, dar al cărei set de rezultate posibile este cunoscut.</li>
+                <li><strong>Rezultat sau Eveniment elementar:</strong> Un singur rezultat posibil al experienței (ex: obținerea 'Cap' sau obținerea '5' la aruncarea unui zar).</li>
+                <li><strong>Universul (\(\Omega\)):</strong> Mulțimea tuturor rezultatelor posibile ale experienței (ex: pentru un zar, \(\Omega = \{1, 2, 3, 4, 5, 6\}\)).</li>
+                <li><strong>Eveniment:</strong> O submulțime a Universului, adesea definită printr-o frază (ex: "Obținerea unui număr par").</li>
+                <li><strong>Eveniment cert:</strong> Evenimentul care se produce întotdeauna (Probabilitate = 1).</li>
+                <li><strong>Eveniment imposibil:</strong> Evenimentul care nu se produce niciodată (Probabilitate = 0).</li>
+            </ul>
+            
+            <h3>Proprietăți Fundamentale</h3>
+            <p>Probabilitatea \(P(A)\) a unui eveniment \(A\) este întotdeauna cuprinsă între 0 și 1:</p>
+            \[0 \le P(A) \le 1\]
+            <strong>Eveniment contrar:</strong> Evenimentul \(\overline{A}\) care se realizează dacă și numai dacă \(A\) nu se realizează.
+            \[P(\overline{A}) = 1 - P(A)\]
+        </div>
+    </section>
+    
+    <section id="partie1">
+        <h2>2. Operații cu Evenimente (Clasa a X-a) - Formula Uniunii</h2>
+        <div class="definition">
+            <strong>Formula Uniunii:</strong> Probabilitatea ca \(A\) să se realizeze SAU ca \(B\) să se realizeze este:
+            \[P(A \cup B) = P(A) + P(B) - P(A \cap B)\]
+            <p>Dacă \(A\) și \(B\) sunt <strong>incompatibile</strong> (sau disjuncte), atunci \(P(A \cap B) = 0\), iar formula se simplifică la:</p>
+            \[P(A \cup B) = P(A) + P(B)\]
+        </div>
+
+        <h3>Exercițiu: Găsiți valoarea lipsă (Uniunea)</h3>
+        <div class="interactive-box">
+            <div style="text-align: right; margin-bottom: 10px;">
+                <button class="btn btn-action" onclick="initSecondeUnion(true)">🎲 Scenariu Nou</button>
+            </div>
+
+            <div class="union-equation-display">
+                <div class="prob-card card-union" id="cardPAouB">
+                    <strong>P(A <span style="font-size: 0.8em; margin: 0 5px;">&#8746;</span> B) = </strong>
+                    <span id="displayPAouB">??</span>
+                </div>
+                
+                <span class="math-operator plus-sign" style="font-size: 2em; visibility: visible;">=</span> 
+                
+                <div class="prob-card card-plus" id="cardPA">
+                    <strong>P(A)</strong>
+                    <span id="displayPA">--</span>
+                </div>
+                
+                <span class="math-operator plus-sign">+</span>
+                
+                <div class="prob-card card-plus" id="cardPB">
+                    <strong>P(B)</strong>
+                    <span id="displayPB">--</span>
+                </div>
+                
+                <span class="math-operator minus-sign" id="union-minus-mj">\( - \)</span>
+                
+                <div class="prob-card card-minus" id="cardPAetB">
+                    <strong>P(A <span style="font-size: 0.8em; margin: 0 5px;">&#8745;</span> B)</strong>
+                    <span id="displayPAetB">--</span>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn-reveal" id="revealUnionBtn" style="display:inline-block;" onclick="revealUnionSolution()">Afișați soluția detaliată</button>
+            </div>
+
+            <div id="seconde-result" class="result-display">
+                <div id="solution-container" class="solution-details">
+                    </div>
+            </div>
+        </div>
+    </section>
+
+    <section id="partie3_fusion">
+        <h2>3. Probabilități Condiționate (Clasa a XI-a)</h2>
+        
+        <div class="definition">
+            <strong>Formula Produsului:</strong>
+            \[P(A \cap B) = P(A) \times P_A(B) \quad \text{sau} \quad P_A(B) = \frac{P(A \cap B)}{P(A)}\]
+        </div>
+
+        <h3>Exercițiu 3.1: Relații fundamentale (P(A), P\(_B\)(A), P(A \(\cap\) B), ...)</h3>
+        <div class="interactive-box">
+            <div style="text-align: right; margin-bottom: 10px;">
+                <button class="btn btn-action" onclick="initConditionalExercise()">🎲 Scenariu Condițional Nou</button>
+            </div>
+
+            <div class="cond-values-display">
+                <div class="prob-card" id="cardCondPA">
+                    <strong>P(A)</strong>
+                    <span id="displayCondPA">--</span>
+                </div>
+                <div class="prob-card" id="cardCondPB">
+                    <strong>P(B)</strong>
+                    <span id="displayCondPB">--</span>
+                </div>
+                <div class="prob-card" id="cardCondPAetB">
+                    <strong>P(A \(\cap\) B)</strong>
+                    <span id="displayCondPAetB">--</span>
+                </div>
+                <div class="prob-card" id="cardCondPBcondA">
+                    <strong>P\(_A\)(B)</strong>
+                    <span id="displayCondPBcondA">--</span>
+                </div>
+                <div class="prob-card" id="cardCondPAcondB">
+                    <strong>P\(_B\)(A)</strong>
+                    <span id="displayCondPAcondB">--</span>
+                </div>
+            </div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn-reveal" id="revealCondBtn" style="display:inline-block;" onclick="revealConditionalSolution()">Afișați soluția detaliată</button>
+            </div>
+
+            <div id="cond-result-display" class="result-display">
+                <div id="cond-solution-container" class="solution-details">
+                    </div>
+            </div>
+        </div>
+        
+        <hr>
+
+        <h3>Exercițiu 3.2: Tabel de efective de completat (Didactic)</h3>
+        <p>Completați celulele lipsă (indicate printr-un câmp de introducere) din tabelul de efective (dimensiune aleatorie 2x2, 2x3, 3x2 sau 3x3).</p>
+
+        <div class="interactive-box">
+            <div style="text-align: right; margin-bottom: 10px;">
+                <button class="btn btn-action" onclick="initEffectifsCompletion()">🔄 Tabel de Efective Nou</button>
+            </div>
+            
+            <div id="effectifs-table-container" style="overflow-x: auto;">
+                </div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn-action" id="effectifs-check-btn" onclick="checkEffectifsCompletion()">Verificați Răspunsurile</button>
+                <button class="btn" onclick="showEffectifsSolution()">Afișați Soluția DETALIATĂ</button>
+            </div>
+            
+            <div id="effectifs-result-message" class="result-display" style="min-height: 20px;"></div>
+
+            <div id="effectifs-solution-container" class="solution-details">
+                </div>
+        </div>
+        
+        <hr>
+
+        <h3>Exercițiu 3.3: Tabel de probabilități de completat (Didactic)</h3>
+        <p>Completați probabilitățile lipsă. Suma totală este întotdeauna 1 (Toleranță de 1% la rezultat).</p>
+
+        <div class="interactive-box">
+            <div style="text-align: right; margin-bottom: 10px;">
+                <button class="btn btn-action" onclick="initProbasCompletion()">🔄 Tabel de Probabilități Nou</button>
+            </div>
+            
+            <div id="probas-table-container" style="overflow-x: auto;">
+                </div>
+
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn-action" id="probas-check-btn" onclick="checkProbasCompletion()">Verificați Răspunsurile</button>
+                <button class="btn" onclick="showProbasSolution()">Afișați Soluția DETALIATĂ</button>
+            </div>
+            
+            <div id="probas-result-message" class="result-display" style="min-height: 20px;"></div>
+
+            <div id="probas-solution-container" class="solution-details">
+                </div>
+        </div>
+        
+        <hr>
+
+        <h3>Exercițiu 3.4: Aplicație pe tabel (Compania)</h3>
+        <p>Generați un scenariu pentru a obține noi date aleatoare despre angajați. Calculele se efectuează pe baza tabelului 2x2.</p>
+
+        <div class="interactive-box">
+            <div style="text-align: right; margin-bottom: 10px;">
+                <button class="btn-action" onclick="generateRandomData()">🎲 Scenariu Nou (Date aleatoare)</button>
+            </div>
+            
+            <table class="data-table" id="probaTable">
+                <thead>
+                    <tr>
+                        <th></th>
+                        <th>Mulțumit (\(S\))</th>
+                        <th>Nemulțumit (\(\overline{S}\))</th>
+                        <th>Total</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr id="row-cadre">
+                        <th>Cadre (\(C\))</th>
+                        <td id="cell-CS">--</td>
+                        <td id="cell-CnotS">--</td>
+                        <td id="total-C" style="font-weight:bold;">--</td>
+                    </tr>
+                    <tr id="row-employe">
+                        <th>Angajați (\(E\))</th>
+                        <td id="cell-ES">--</td>
+                        <td id="cell-EnotS">--</td>
+                        <td id="total-E" style="font-weight:bold;">--</td>
+                    </tr>
+                    <tr id="row-total" style="font-weight:bold;">
+                        <th>TOTAL</th>
+                        <td id="total-S">--</td>
+                        <td id="total-notS">--</td>
+                        <td id="grand-total">--</td>
+                    </tr>
+                </tbody>
+            </table>
+
+            <div style="margin-bottom: 15px;">
+                <strong>Exerciții:</strong> Faceți clic pe un buton pentru a vedea diferența de calcul.
+            </div>
+
+            <div id="proba-controls">
+                <div id="proba-buttons-container">
+                    </div>
+                <button class="btn" onclick="resetInteractiveSection3()">Resetați Stilul</button>
+            </div>
+
+
+            <div id="calc-result" class="result-display">
+                </div>
+        </div>
+    </section>
+
+    <section id="partie6_diapositives">
+        <h2>6. Exerciții de Aplicație (Diapozitive integrate)</h2>
+
+        <section id="ex-6-1">
+            <h3>6.1. Probabilități Simple și Conjointe (Controlul Calității)</h3>
+            
+            <div class="interactive-box">
+                <div class="top-controls">
+                    <button class="btn-action" onclick="generateRandomDataEx1()">🔄 Date Aleatoare Noi</button>
+                    <button class="btn-reveal" onclick="toggleSolution('corrigé-ex1')">Afișați/Ascundeți Corectura Detaliată</button>
+                </div>
+                
+                <p class="exercise-text">
+                    Fie un studiu pe \(T\) piese fabricate. Evenimentul \(D\) este "piesa este defectă". Evenimentul \(C\) este "controlul calității respinge piesa" (Control KO).
+                    Completați sau generați tabelul, apoi analizați corecția.
+                </p>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <td colspan="2"></td>
+                            <th>\(D\) Defect</th>
+                            <th>\(\overline{D}\) Non Defect</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>\(\overline{C}\)</td>
+                            <td>Control OK (Acceptat)</td>
+                            <td><input type="number" id="n1" class="table-input" value="3" min="0" oninput="calculateProbabilitiesEx1()"></td>
+                            <td><input type="number" id="n2" class="table-input" value="441" min="0" oninput="calculateProbabilitiesEx1()"></td>
+                            <td id="TPosbar" class="table-output">--</td>
+                        </tr>
+                        <tr>
+                            <td>\(C\)</td>
+                            <td>Control KO (Respins)</td>
+                            <td><input type="number" id="n3" class="table-input" value="354" min="0" oninput="calculateProbabilitiesEx1()"></td>
+                            <td><input type="number" id="n4" class="table-input" value="2" min="0" oninput="calculateProbabilitiesEx1()"></td>
+                            <td id="TPos" class="table-output">--</td>
+                        </tr>
+                        <tr>
+                            <td colspan="2">Total</td>
+                            <td id="TI" class="table-output">--</td>
+                            <td id="TIbar" class="table-output">--</td>
+                            <td id="T" class="table-output">--</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+                <div class="result-section" id="corrigé-ex1" style="display:none;">
+                    <h3 style="color: #007bff; margin-top:0;">Corectura Detaliată (Probabilități Simple și Conjointe):</h3>
+                    <div id="ex1-solution-content"></div>
+                </div>
+
+                <hr>
+                
+                <h4>Aplicație: Probabilități Condiționate</h4>
+                <p class="exercise-text">
+                    Folosind datele din tabelul de mai sus, determinați:
+                    <ul class="question-list" style="list-style-type: lower-alpha;">
+                        <li>Determinați \(P_D(\overline{C})\) (Probabilitatea ca controlul să fie OK, <strong>știind că</strong> piesa este defectă).</li>
+                        <li>Determinați \(P_{\overline{C}}(D)\) (Probabilitatea ca piesa să fie defectă, <strong>știind că</strong> a fost acceptată de control).</li>
+                    </ul>
+                </p>
+
+                <div style="text-align: right; margin-bottom: 10px;">
+                    <button class="btn-reveal" onclick="toggleSolution('corrigé-ex2')">Afișați/Ascundeți Corectura Condițională</button>
+                </div>
+
+                <div class="result-section" id="corrigé-ex2" style="display:none;">
+                    <h3 style="color: #007bff; margin-top:0;">Corectura Detaliată (Condiționate):</h3>
+                    <div id="ex2-solution-content"></div>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <section id="ex-6-2">
+            <h3>6.2. Completați Tabelul de efective (Gestiunea Resurselor Umane)</h3>
+            
+            <div class="interactive-box">
+                <div class="top-controls">
+                    <button class="btn-action" onclick="generateRandomDataEx3()">🔄 Date Aleatoare Noi</button>
+                    <button class="btn-reveal" onclick="toggleSolution('corrigé-ex3')">Afișați/Ascundeți Corectura</button>
+                </div>
+                
+                <p class="exercise-text">
+                    O companie angajează <span id="ex3_prob_T" class="bold">1000</span> de salariați. Evenimentul \(J\) este « salariatul are sub 30 de ani » și \(\overline{J}\) este « salariatul are 30 de ani sau mai mult ».
+                    <span id="ex3_prob_PA" class="bold">70</span>% dintre salariați au sub 30 de ani (\(J\)). Restul este \(\overline{J}\).
+                    Evenimentul \(\overline{F}\) este « angajatul nu a urmat formarea completă ». Se știe că:
+                    <ul class="question-list">
+                        <li> Dintre tineri (\(J\)), <span id="ex3_prob_P_A_D" class="bold">5</span>% nu au urmat formarea completă (\(\overline{F}\)).</li>
+                        <li> Dintre cei mai în vârstă (\(\overline{J}\)), <span id="ex3_prob_P_B_D">10</span>% nu au urmat formarea completă (\(\overline{F}\)).</li>
+                    </ul>
+                    <strong>Întrebarea 1: Completați tabelul de efective (în numere întregi):</strong>
+                </p>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>\(\overline{F}\) (Fără Formare)</th>
+                            <th>\(F\) (Formare Completă)</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>\(J\) (Tânăr)</td>
+                            <td><input type="number" id="ex3_n1" class="table-input" min="0" oninput="calculateProbabilitiesEx3()"></td>
+                            <td><input type="number" id="ex3_n2" class="table-input" min="0" oninput="calculateProbabilitiesEx3()"></td>
+                            <td id="ex3_TA" class="table-output"></td>
+                        </tr>
+                        <tr>
+                            <td>\(\overline{J}\) (Mai în Vârstă)</td>
+                            <td><input type="number" id="ex3_n3" class="table-input" min="0" oninput="calculateProbabilitiesEx3()"></td>
+                            <td><input type="number" id="ex3_n4" class="table-input" min="0" oninput="calculateProbabilitiesEx3()"></td>
+                            <td id="ex3_TB" class="table-output"></td>
+                        </tr>
+                        <tr>
+                            <td>Total</td>
+                            <td id="ex3_TD" class="table-output"></td>
+                            <td id="ex3_TDbar" class="table-output"></td>
+                            <td id="ex3_T" class="table-output"></td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <p class="bold" style="margin-top: 20px;">Întrebarea 2: Folosiți tabelul pentru a determina:</p>
+                <ol class="question-list" style="list-style-type: lower-alpha;">
+                    <li>Probabilitatea ca salariatul să nu fi urmat formarea completă: \(P(\overline{F})\).</li>
+                    <li>Probabilitatea ca salariatul să fie tânăr (\(J\)) știind că nu a urmat formarea completă: \(P_{\overline{F}}(J)\).</li>
+                    <li>Probabilitatea ca salariatul mai în vârstă (\(\overline{J}\)) să fi urmat formarea completă: \(P_{F}(\overline{J})\).</li>
+                </ol>
+
+                <div class="result-section" id="corrigé-ex3">
+                    <h3 style="color: #007bff; margin-top:0;">Corectura:</h3>
+                    <p class="bold">Valori de găsit pentru tabel:</p>
+                    <p class="result-item">\(J \cap \overline{F}\) (n1) : <span id="ex3_corr_n1" class="result-value"></span></p>
+                    <p class="result-item">\(J \cap F\) (n2) : <span id="ex3_corr_n2" class="result-value"></span></p>
+                    <p class="result-item">\(\overline{J} \cap \overline{F}\) (n3) : <span id="ex3_corr_n3" class="result-value"></span></p>
+                    <p class="result-item">\(\overline{J} \cap F\) (n4) : <span id="ex3_corr_n4" class="result-value"></span></p>
+                    
+                    <p class="bold" style="margin-top: 15px;">Răspunsuri la întrebări:</p>
+                    <p class="result-item">a) \(P(\overline{F})\) : <span id="ex3_PSbar" class="result-value"></span></p>
+                    <p class="result-item">b) \(P_{\overline{F}}(J)\) : <span id="ex3_PSbar_P" class="result-value"></span></p>
+                    <p class="result-item">c) \(P_{F}(\overline{J})\) : <span id="ex3_PPbar_S" class="result-value"></span></p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <section id="ex-6-3">
+            <h3>6.3. Tabel de Probabilități și Arbore (Acceptarea Împrumutului)</h3>
+            
+            <div class="interactive-box">
+                <div class="top-controls">
+                    <button class="btn-action" onclick="generateRandomDataEx4()">🔄 Date Aleatoare Noi</button>
+                    <button class="btn-reveal" onclick="toggleSolution('corrigé-ex4')">Afișați/Ascundeți Corectura</button>
+                </div>
+                
+                <p class="exercise-text">
+                    O bancă studiază cererile de credit. Evenimentul \(E\) este « împrumutul este acceptat », \(\overline{E}\) este « împrumutul este respins ». \(Solv\) este evenimentul « clientul este solvabil ».
+                    Procentele sunt:
+                    <ul class="question-list">
+                        <li> <span id="ex4_prob_PA" class="bold">70</span>% dintre clienți sunt considerați solvabili (\(Solv\)).</li>
+                        <li> Rata de acceptare a împrumutului pentru clienții solvabili este de <span id="ex4_prob_P_A_R" class="bold">95</span>%.</li>
+                        <li> Rata de acceptare a împrumutului pentru clienții non-solvabili (\(\overline{Solv}\)) este de <span id="ex4_prob_P_Abar_R">85</span>%.</li>
+                    </ul>
+                    <strong>Întrebarea 1: Completați tabelul probabilităților conjointe \(P(\cdot \cap \cdot)\) (valori la sutime):</strong>
+                </p>
+
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>\(E\) (Împrumut Acceptat)</th>
+                            <th>\(\overline{E}\) (Împrumut Respins)</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>\(Solv\) (Solvabil)</td>
+                            <td><input type="number" id="ex4_n1_input" class="table-input" step="0.01" oninput="calculateProbabilitiesEx4()"></td>
+                            <td><input type="number" id="ex4_n2_input" class="table-input" step="0.01" oninput="calculateProbabilitiesEx4()"></td>
+                            <td id="ex4_TC" class="table-output"></td>
+                        </tr>
+                        <tr>
+                            <td>\(\overline{Solv}\) (Non Solvabil)</td>
+                            <td><input type="number" id="ex4_n3_input" class="table-input" step="0.01" oninput="calculateProbabilitiesEx4()"></td>
+                            <td><input type="number" id="ex4_n4_input" class="table-input" step="0.01" oninput="calculateProbabilitiesEx4()"></td>
+                            <td id="ex4_T_Cbar" class="table-output"></td>
+                        </tr>
+                        <tr>
+                            <td>Total</td>
+                            <td id="ex4_TA" class="table-output"></td>
+                            <td id="ex4_TAbar" class="table-output"></td>
+                            <td id="ex4_T" class="table-output">1.00</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <p class="bold" style="margin-top: 20px;">Întrebarea 2: Reprezentarea printr-un arbore ponderat.</p>
+                <p class="exercise-text">
+                    Dați valorile probabilităților pentru fiecare ramură a arborelui (începând cu alegerea solvabilității \(Solv\) sau \(\overline{Solv}\)).
+                </p>
+
+                <div class="result-section" id="corrigé-ex4">
+                    <h3 style="color: #007bff; margin-top:0;">Corectura:</h3>
+                    <p class="bold">Valori de găsit pentru tabel:</p>
+                    <p class="result-item">\(P(Solv \cap E)\) : <span id="ex4_corr_n1" class="result-value"></span></p>
+                    <p class="result-item">\(P(Solv \cap \overline{E})\) : <span id="ex4_corr_n2" class="result-value"></span></p>
+                    <p class="result-item">\(P(\overline{Solv} \cap E)\) : <span id="ex4_corr_n3" class="result-value"></span></p>
+                    <p class="result-item">\(P(\overline{Solv} \cap \overline{E})\) : <span id="ex4_corr_n4" class="result-value"></span></p>
+
+                    <p class="bold" style="margin-top: 15px;">Arbore de Probabilitate (Ponderări):</p>
+                    <p class="exercise-text">
+                        Probabilitățile sunt date de datele inițiale sau de complementarele lor.
+                        <ul class="question-list">
+                            <li>Ramura \(Solv\) : \(P(Solv) = <span id="ex4_corr_PC_tree" class="result-value"></span>\)</li>
+                            <li>Ramura \(\overline{Solv}\) : \(P(\overline{Solv}) = <span id="ex4_corr_PCbar_tree" class="result-value"></span>\)</li>
+                            <li>Ramura \(Solv \to E\) : \(P_{Solv}(E) = <span id="ex4_corr_P_C_A_tree" class="result-value"></span>\)</li>
+                            <li>Ramura \(Solv \to \overline{E}\) : \(P_{Solv}(\overline{E}) = <span id="ex4_corr_P_C_Abar_tree" class="result-value"></span>\)</li>
+                            <li>Ramura \(\overline{Solv} \to E\) : \(P_{\overline{Solv}}(E) = <span id="ex4_corr_P_Cbar_A_tree" class="result-value"></span>\)</li>
+                            <li>Ramura \(\overline{Solv} \to \overline{E}\) : \(P_{\overline{Solv}}(\overline{E}) = <span id="ex4_corr_P_Cbar_Abar_tree" class="result-value"></span>\)</li>
+                        </ul>
+                    </p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <section id="ex-6-4">
+            <h3>6.4. Arbore ponderat către Tabel (Transport Urban)</h3>
+            
+            <div class="interactive-box">
+                <div class="top-controls">
+                    <button class="btn-action" onclick="generateRandomDataEx5()">🔄 Date Aleatoare Noi</button>
+                    <button class="btn-reveal" onclick="toggleSolution('corrigé-ex5')">Afișați/Ascundeți Corectura</button>
+                </div>
+                
+                <p class="exercise-text">
+                    Un utilizator alege între două mijloace de transport: \(M\) (Metrou) și \(\overline{M}\) (Tramvai). Evenimentul \(P\) este « survine o problemă tehnică pe linie ».
+                    Probabilitățile de alegere și de problemă sunt date mai jos.
+                    
+                    <ul class="question-list">
+                        <li> \(P(M) =\) <span id="ex5_prob_PA" class="bold">0,80</span>.</li>
+                        <li> \(P_M(P) =\) <span id="ex5_prob_P_A_D" class="bold">0,01</span> (probabilitatea ca o problemă să survină știind că ia Metroul).</li>
+                        <li> \(P_{\overline{M}}(P) =\) <span id="ex5_prob_P_B_D" class="bold">0,04</span> (probabilitatea ca o problemă să survină știind că ia Tramvaiul).</li>
+                    </ul>
+
+                    <strong>Întrebarea 1: Completați arborele ponderat de mai jos cu probabilitățile (numere zecimale):</strong>
+                </p>
+                
+                <div class="probability-tree" id="tree-container">
+                    <div class="node-point" id="node-start"></div>
+                    <div class="node-point" id="node-L"></div>
+                    <div class="node-point" id="node-Lbar"></div>
+                    <div class="node-point" id="node-end1"></div>
+                    <div class="node-point" id="node-end2"></div>
+                    <div class="node-point" id="node-end3"></div>
+                    <div class="node-point" id="node-end4"></div>
+                    
+                    <div class="node-text" id="text-L">\(M\)</div>
+                    <div class="node-text" id="text-Lbar">\(\overline{M}\)</div>
+                    
+                    <div class="node-text" id="text-end1">\(P\)</div>
+                    <div class="node-text" id="text-end2">\(\overline{P}\)</div>
+                    <div class="node-text" id="text-end3">\(P\)</div>
+                    <div class="node-text" id="text-end4">\(\overline{P}\)</div>
+
+                    <div class="branch" id="branch-A"></div>
+                    <div class="branch" id="branch-B"></div>
+                    <div class="branch" id="branch-A-D"></div>
+                    <div class="branch" id="branch-A-Dbar"></div>
+                    <div class="branch" id="branch-B-D"></div>
+                    <div class="branch" id="branch-B-Dbar"></div>
+
+                    <input type="text" class="branch-input" id="input-label-A-prob">
+                    <input type="text" class="branch-input" id="input-label-B-prob">
+                    <input type="text" class="branch-input" id="input-label-A-D-prob">
+                    <input type="text" class="branch-input" id="input-label-A-Dbar-prob">
+                    <input type="text" class="branch-input" id="input-label-B-D-prob">
+                    <input type="text" class="branch-input" id="input-label-B-Dbar-prob">
+
+                    <input type="text" class="end-input" id="input-path-A-D" placeholder="P(.. ∩ ..)">
+                    <input type="text" class="end-input" id="input-path-A-Dbar" placeholder="P(.. ∩ ..)">
+                    <input type="text" class="end-input" id="input-path-B-D" placeholder="P(.. ∩ ..)">
+                    <input type="text" class="end-input" id="input-path-B-Dbar" placeholder="P(.. ∩ ..)">
+                </div>
+
+                <p class="bold" style="margin-top: 20px;">Întrebarea 2: Completați tabelul probabilităților conjointe (valori la mie):</p>
+                <table class="data-table">
+                    <thead>
+                        <tr>
+                            <th></th>
+                            <th>\(P\) (Problemă Tehnică)</th>
+                            <th>\(\overline{P}\) (Fără Problemă)</th>
+                            <th>Total</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <tr>
+                            <td>\(M\) (Metrou)</td>
+                            <td><input type="number" id="ex5_n1_input" class="table-input" step="0.0001" oninput="calculateProbabilitiesEx5()"></td>
+                            <td><input type="number" id="ex5_n2_input" class="table-input" step="0.0001" oninput="calculateProbabilitiesEx5()"></td>
+                            <td id="ex5_TL" class="table-output"></td>
+                        </tr>
+                        <tr>
+                            <td>\(\overline{M}\) (Tramvai)</td>
+                            <td><input type="number" id="ex5_n3_input" class="table-input" step="0.0001" oninput="calculateProbabilitiesEx5()"></td>
+                            <td><input type="number" id="ex5_n4_input" class="table-input" step="0.0001" oninput="calculateProbabilitiesEx5()"></td>
+                            <td id="ex5_TLbar" class="table-output"></td>
+                        </tr>
+                        <tr>
+                            <td>Total</td>
+                            <td id="ex5_TRet" class="table-output"></td>
+                            <td id="ex5_TRetbar" class="table-output"></td>
+                            <td id="ex5_T" class="table-output">1.0000</td>
+                        </tr>
+                    </tbody>
+                </table>
+                
+                <p class="bold" style="margin-top: 20px;">Întrebarea 3: Folosiți tabelul pentru a determina:</p>
+                <ol class="question-list" style="list-style-type: lower-alpha;">
+                    <li>Probabilitatea ca o problemă tehnică să survină: \(P(P)\).</li>
+                    <li>Probabilitatea ca utilizatorul să fi luat Metroul (\(M\)) știind că a survenit o problemă tehnică: \(P_{P}(M)\).</li>
+                </ol>
+
+                <div class="result-section" id="corrigé-ex5">
+                    <h3 style="color: #007bff; margin-top:0;">Corectura:</h3>
+                    <p class="bold">Probabilități conjointe (căi ale arborelui și celule ale tabelului):</p>
+                    <p class="result-item">\(P(M \cap P)\) : <span id="ex5_corr_n1" class="result-value"></span></p>
+                    <p class="result-item">\(P(M \cap \overline{P})\) : <span id="ex5_corr_n2" class="result-value"></span></p>
+                    <p class="result-item">\(P(\overline{M} \cap P)\) : <span id="ex5_corr_n3" class="result-value"></span></p>
+                    <p class="result-item">\(P(\overline{M} \cap \overline{P})\) : <span id="ex5_corr_n4" class="result-value"></span></p>
+                    
+                    <p class="bold" style="margin-top: 15px;">Răspunsuri la întrebări:</p>
+                    <p class="result-item">a) \(P(P)\) : <span id="ex5_PRet" class="result-value"></span></p>
+                    <p class="result-item">b) \(P_{P}(M)\) : <span id="ex5_PRet_L" class="result-value"></span></p>
+                </div>
+            </div>
+        </section>
+
+        <hr>
+
+        <section id="ex-6-5">
+            <h3>6.5. Cardinal și Probabilități condiționate (Fișier Client)</h3>
+            
+            <div class="interactive-box">
+                <div class="top-controls">
+                    <button class="btn-action" onclick="generateRandomDataEx6()">🔄 Date Aleatoare Noi</button>
+                    <button class="btn-reveal" onclick="toggleSolution('corrigé-ex6')">Afișați/Ascundeți Corectura</button>
+                </div>
+
+                <div>
+                    <p class="exercise-text">
+                        Tabelul dă repartizarea clienților dintr-o bază de date. Valorile sunt aleatoare. Modificați-le sau generați unele noi.
+                    </p>
+                    <ul class="question-list">
+                        <li> <strong>S</strong> : « Clientul este sportiv »</li>
+                        <li> <strong>DP</strong> : « Clientul realizează cheltuieli speciale »</li>
+                    </ul>
+                    <p class="bold">
+                        Probabilitatea căutată : \(P_{\mathbf{S}}(\mathbf{DP})\)
+                    </p>
+                </div>
+
+                <div style="overflow-x: auto; margin: 20px 0;">
+                    <table class="data-table" style="margin: 0 auto; max-width: 700px;">
+                        <thead>
+                            <tr>
+                                <th></th>
+                                <th>Fără Cheltuieli Spec. (\(\overline{DP}\))</th>
+                                <th>Cheltuieli Spec. (\(DP\))</th>
+                                <th>Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>Sportiv (S)</td>
+                                <td><input type="number" id="nC1Vbar" class="table-input" value="6" min="0" oninput="calculateProbabilitiesEx6()"></td>
+                                <td><input type="number" id="nC1V" class="table-input" value="7" min="0" oninput="calculateProbabilitiesEx6()"></td>
+                                <td id="T_C1" class="table-output">--</td>
+                            </tr>
+                            <tr>
+                                <td>Non Sportiv (\(\overline{S}\))</td>
+                                <td><input type="number" id="nCTermVbar" class="table-input" value="15" min="0" oninput="calculateProbabilitiesEx6()"></td>
+                                <td><input type="number" id="nCTermV" class="table-input" value="7" min="0" oninput="calculateProbabilitiesEx6()"></td>
+                                <td id="T_CTerm" class="table-output">--</td>
+                            </tr>
+                            <tr>
+                                <td>Total</td>
+                                <td id="T_Vbar" class="table-output">--</td>
+                                <td id="T_V" class="table-output">--</td>
+                                <td id="T_Ex7" class="table-output">--</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <div class="result-section" id="corrigé-ex6">
+                    <h3 style="color: #007bff; margin-top:0;">Corectura pentru \(P_{S}(DP)\) :</h3>
+                    \[\frac{\text{Card}(S \cap DP)}{\text{Card}(S)} = \frac{\text{Clienți Sportivi cu Cheltuieli Speciale}}{\text{Total Clienți Sportivi}}\]
+                    <p class="result-item">Rezultat: <span id="PC1_V_Ex7" class="result-value"></span></p>
+                </div>
+            </div>
+        </section>
+
+    </section>
+    
+    <section id="partie4">
+        <h2>4. Vocabularul Testelor (Medical)</h2>
+        <p>În domeniul medical, se folosesc termeni specifici pentru probabilitățile condiționate.</p>
+        
+        <table class="data-table">
+            <tr>
+                <th>Termen</th>
+                <th>Notație</th>
+                <th>Explicație simplă</th>
+            </tr>
+            <tr>
+                <td><strong>Sensibilitate</strong></td>
+                <td>\(P_{\text{Bolnav}}(\text{Test Pozitiv})\)</td>
+                <td>Capacitatea testului de a detecta un bolnav.</td>
+            </tr>
+            <tr>
+                <td><strong>Specificitate</strong></td>
+                <td>\(P_{\text{Sănătos}}(\text{Test Negativ})\)</td>
+                <td>Capacitatea testului de a liniști un non-bolnav.</td>
+            </tr>
+        </table>
+    </section>
+
+    <section id="partie5">
+        <h2>5. Independența și Incompatibilitatea evenimentelor</h2>
+        <div class="definition">
+            <h3>Reamintiri despre Relațiile între Evenimente</h3>
+            <p>Două evenimente \(A\) și \(B\) sunt:</p>
+            <ul>
+                <li><strong>Incompatibile</strong> (sau disjuncte) dacă și numai dacă \(P(A \cap B) = 0\).</li>
+                <li><strong>Independente</strong> dacă și numai dacă \(P(A \cap B) = P(A) \times P(B)\).</li>
+            </ul>
+            <p style="font-style: italic;">Atenție: Incompatibil nu este același lucru cu Independent (cu excepția cazului în care \(P(A)=0\) sau \(P(B)=0\)).</p>
+        </div>
+
+        <h3>Exercițiu 5.1: Diagnostic de Incompatibilitate</h3>
+        <p>Verificați dacă evenimentele \(A\) și \(B\) următoare sunt incompatibile.</p>
+        
+        <div class="interactive-box">
+            <div style="text-align: right; margin-bottom: 10px;">
+                <button class="btn btn-action" onclick="initIncompatibilityDiagnosis()">🎲 Scenariu Nou Incompatibilitate</button>
+            </div>
+            
+            <div class="union-values" style="justify-content: space-around;">
+                <div class="prob-card" id="incompCardPA" style="width: 25%;">
+                    <strong>P(A)</strong>
+                    <span id="incompPA">--</span>
+                </div>
+                <div class="prob-card" id="incompCardPB" style="width: 25%;">
+                    <strong>P(B)</strong>
+                    <span id="incompPB">--</span>
+                </div>
+                <div class="prob-card" id="incompCardPAetB" style="width: 25%;">
+                    <strong>P(A \(\cap\) B)</strong>
+                    <span id="incompPAetB">--</span>
+                </div>
+            </div>
+            
+            <div class="diagnosis-box incompatibility-diagnosis-box">
+                <div style="text-align: center; margin-top: 10px;">
+                    <button class="btn-reveal" id="hintIncompBtn" onclick="showIncompatibilityHint()">Ajutor / Indicație</button>
+                    <button class="btn btn-reveal" id="revealIncompBtn" style="display:none;" onclick="revealIncompatibilitySolution()">Afișați Soluția</button>
+                </div>
+                <div id="incomp-hint-container" class="solution-details">
+                    </div>
+                <div id="incomp-solution-container" class="solution-details">
+                    </div>
+            </div>
+        </div>
+        
+        <hr>
+
+        <h3>Exercițiu 5.2: Diagnostic de Independență</h3>
+        <p>Verificați dacă evenimentele \(A\) și \(B\) următoare sunt independente.</p>
+        
+        <div class="interactive-box">
+            <div style="text-align: right; margin-bottom: 10px;">
+                <button class="btn btn-action" onclick="initIndependenceDiagnosis()">🎲 Scenariu Nou Independență</button>
+            </div>
+            
+            <div class="union-values" style="justify-content: space-around;">
+                <div class="prob-card" id="indepCardPA" style="width: 25%;">
+                    <strong>P(A)</strong>
+                    <span id="indepPA">--</span>
+                </div>
+                <div class="prob-card" id="indepCardPB" style="width: 25%;">
+                    <strong>P(B)</strong>
+                    <span id="indepPB">--</span>
+                </div>
+                <div class="prob-card" id="indepCardPAetB" style="width: 25%;">
+                    <strong>P(A \(\cap\) B)</strong>
+                    <span id="indepPAetB">--</span>
+                </div>
+            </div>
+            
+            <div class="diagnosis-box independence-diagnosis-box">
+                <div style="text-align: center; margin-top: 10px;">
+                    <button class="btn-reveal" id="hintIndepBtn" onclick="showIndependenceHint()">Ajutor / Indicație</button>
+                    <button class="btn btn-reveal" id="revealIndepBtn" style="display:none;" onclick="revealIndependenceSolution()">Afișați Soluția</button>
+                </div>
+                <div id="indep-hint-container" class="solution-details">
+                    </div>
+                <div id="indep-solution-container" class="solution-details">
+                    </div>
+            </div>
+        </div>
+    </section>
+
+</div>
+<footer style="text-align: center; margin-top: 50px; padding: 20px; border-top: 1px solid #cbd5e1; color: #64748b;">
+        <button class="btn-footer" onclick="openCopyrightModal()">⚖️ Drepturi de Autor</button>
+        <button class="btn-footer" onclick="window.print()">🖨️ Imprimați / PDF</button>
+        <div style="margin-top: 10px; font-size: 0.9em;">
+            &copy; 2025 - Yann Merdy
+        </div>
+    </footer>
+
+    <div id="copyright-modal" class="modal-overlay" onclick="closeCopyrightModal(event)">
+        <div class="modal-content">
+            <span class="close-modal" onclick="closeCopyrightModal()">&times;</span>
+            <h2 style="color: var(--primary); margin-top: 0;">⚖️ Drepturi de Autor și Licență</h2>
+            
+            <div style="background-color: #f1f5f9; padding: 15px; border-radius: 8px; border-left: 4px solid var(--accent); margin-bottom: 20px;">
+                <strong>Autor:</strong> Yann Merdy (yann.merdy@gmail.com)<br>
+                <strong>Dată:</strong> Noiembrie 2025
+            </div>
+
+            <h3 style="color: #475569;">Licență de Utilizare Non-Comercială</h3>
+            <p>Acest cod HTML/CSS/JavaScript, precum și conținutul generat, sunt proprietatea intelectuală exclusivă a autorului.</p>
+            
+            <ul style="text-align: left; line-height: 1.6;">
+                <li><strong>✅ Utilizare Privată și Educațională:</strong> Sunteți autorizat.ă să utilizați, copiați, modificați și distribuiți acest cod în scopuri personale, educaționale și non-profit.</li>
+                <li style="margin-top: 10px;"><strong>🚫 Utilizare Comercială:</strong> Orice utilizare comercială sau profesională este strict interzisă fără acord scris.</li>
+                <li style="margin-top: 10px;"><strong>✍️ Atribuire:</strong> Orice reproducere trebuie să păstreze mențiunea autorului original.</li>
+            </ul>
+
+            <div style="text-align: center; margin-top: 25px;">
+                <button class="btn" onclick="closeCopyrightModal()">Am Înțeles</button>
+            </div>
+        </div>
+    </div>
+<script>
+    // --- VARIABILE GLOBALE ȘI CONFIGURARE ---
+    let currentData = { total: 0, cadres: 0, employes: 0, cadresS: 0, cadresNotS: 0, employesS: 0, employesNotS: 0, totalS: 0, totalNotS: 0 };
+    
+    // Variabile pentru exercițiile de completare a tabelelor
+    let currentEffectifsTable = {}; 
+    let currentProbasTable = {};    
+
+    // Variabile pentru noile exerciții (Diapozitive)
+    let ex3_correct_n1, ex3_correct_n2, ex3_correct_n3, ex3_correct_n4; 
+    let ex4_correct_PC, ex4_correct_P_C_A, ex4_correct_PC_Abar, ex4_correct_P_Cbar_A;
+    let ex5_corr_n1, ex5_corr_n2, ex5_corr_n3, ex5_corr_n4;
+
+    // Variabile pentru Diagnoze (Secțiunea 5)
+    let indepScenario = {};
+    let incompScenario = {};
+
+    // Maparea ID-urilor pentru exercițiul 2 (Uniunea)
+    const unionDisplays = {
+        pA: document.getElementById('displayPA'),
+        pB: document.getElementById('displayPB'),
+        pAetB: document.getElementById('displayPAetB'),
+        pAouB: document.getElementById('displayPAouB')
+    };
+
+    const cardIDs = {
+        pA: document.getElementById('cardPA'),
+        pB: document.getElementById('cardPB'),
+        pAetB: document.getElementById('cardPAetB'),
+        pAouB: document.getElementById('cardPAouB')
+    };
+    
+    const unknownLabelLatex = {
+        'pAouB': 'P(A \\cup B)',
+        'pAetB': 'P(A \\cap B)',
+        'pA': 'P(A)',
+        'pB': 'P(B)'
+    };
+    let unknownUnionVariable = null;
+
+
+    // Maparea ID-urilor pentru exercițiul 3.1 (Condițional)
+    const condDisplays = {
+        pA: document.getElementById('displayCondPA'),
+        pB: document.getElementById('displayCondPB'),
+        pAetB: document.getElementById('displayCondPAetB'),
+        pAcondB: document.getElementById('displayCondPAcondB'), // P_B(A)
+        pBcondA: document.getElementById('displayCondPBcondA')  // P_A(B)
+    };
+
+    const condCardIDs = {
+        pA: document.getElementById('cardCondPA'),
+        pB: document.getElementById('cardCondPB'),
+        pAetB: document.getElementById('cardCondPAetB'),
+        pAcondB: document.getElementById('cardCondPAcondB'),
+        pBcondA: document.getElementById('cardCondPBcondA')
+    };
+
+    const condLabelLatex = {
+        'pA': 'P(A)',
+        'pB': 'P(B)',
+        'pAetB': 'P(A \\cap B)',
+        'pAcondB': 'P_B(A)',
+        'pBcondA': 'P_A(B)'
+    };
+    let unknownCondVariable = null;
+
+
+    // --- FUNCȚII UTILITARE ---
+
+    function getRandomInt(min, max) {
+        min = Math.ceil(min);
+        max = Math.floor(max);
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+    
+    function generateRandomProbability() {
+        return Math.round((Math.random() * 0.8 + 0.1) * 100) / 100;
+    }
+
+    // Formatare pentru efective (fracții și zecimale)
+    const formatProb = (value, denominator) => {
+        if (denominator === 0) return "Nedefinit (Numitor zero)";
+        const prob = value / denominator;
+        // Utilizarea virgulei ca separator zecimal
+        return `${value}/${denominator} \\approx ${prob.toFixed(4).replace('.', ',')}`;
+    };
+    
+    // Formatare pentru probabilități (zecimale)
+    const formatProbDecimal = (value, precision = 4) => {
+        // Utilizarea virgulei ca separator zecimal
+        return value.toFixed(precision).replace('.', ',');
+    };
+    
+    // Funcție pentru afișarea/ascunderea corecturii (Noua versiune folosind style.display)
+    function toggleSolution(id) {
+        const solution = document.getElementById(id);
+        // Folosește getComputedStyle pentru a verifica valoarea reală a display, în cazul în care este definită de CSS
+        const isHidden = window.getComputedStyle(solution).display === 'none'; 
+        if (isHidden) {
+            solution.style.display = 'block';
+            if (window.MathJax) {
+                MathJax.typesetPromise([solution]).catch(() => {});
+            }
+        } else {
+            solution.style.display = 'none';
+        }
+    }
+    
+    // Funcție de afișare generică pentru MathJax
+    function updateMathContent(htmlContent, targetId) {
+        const resultDiv = document.getElementById(targetId);
+        resultDiv.innerHTML = htmlContent;
+        if(window.MathJax) {
+            MathJax.typesetPromise([resultDiv]).catch(() => {});
+        }
+    }
+
+
+    // ------------------------------------------------------------------
+    // --- LOGICA PARTEA 2 (CLASA A X-A) : GENERATOR DE EXERCIȚII UNIUNE ---
+    // ------------------------------------------------------------------
+
+    function initSecondeUnion(recalculate = false) {
+        let pA, pB, pAetB, pAouB;
+
+        do {
+            pA = generateRandomProbability();
+            pB = generateRandomProbability();
+            
+            if (Math.random() < 0.5) {
+                pAetB = 0;
+            } else {
+                const pMaxIntersect = Math.min(pA, pB);
+                const pMinIntersect = Math.max(0, pA + pB - 1);
+
+                const range = pMaxIntersect - pMinIntersect;
+                pAetB = pMinIntersect + (Math.random() * range);
+                pAetB = Math.round(pAetB * 100) / 100;
+            }
+
+            pAouB = pA + pB - pAetB;
+
+        } while (pAouB < 0.3 || pAouB > 0.95 || pA < 0.2 || pB < 0.2); 
+
+        const variables = ['pAouB', 'pAetB', 'pA', 'pB'];
+        unknownUnionVariable = variables[Math.floor(Math.random() * variables.length)];
+
+        const allValues = {
+            pA: pA.toFixed(2),
+            pB: pB.toFixed(2),
+            pAetB: pAetB.toFixed(2),
+            pAouB: pAouB.toFixed(2)
+        };
+
+        Object.keys(unionDisplays).forEach(key => {
+            const displaySpan = unionDisplays[key];
+            const cardDiv = cardIDs[key];
+
+            // 1. Resetare la starea CUNOSCUTĂ (Fundal alb, chenar primar)
+            displaySpan.textContent = allValues[key];
+            displaySpan.classList.remove('unknown-value');
+            cardDiv.classList.remove('unknown-highlight');
+            cardDiv.style.border = "2px solid var(--primary)";
+            cardDiv.style.backgroundColor = "#ffffff"; // TOATE cardurile albe
+
+            if (key === unknownUnionVariable) {
+                // 2. Aplicare starea NECUNOSCUTĂ (Chenar accent, fundal albastru deschis)
+                displaySpan.textContent = "??";
+                displaySpan.classList.add('unknown-value');
+                cardDiv.classList.add('unknown-highlight');
+                cardDiv.style.border = "3px solid var(--unknown-border)";
+                cardDiv.style.backgroundColor = "var(--highlight)"; // DOAR necunoscuta în albastru deschis
+            }
+        });
+
+        solveUnion(pA, pB, pAetB, pAouB, unknownUnionVariable);
+    }
+
+
+    function solveUnion(pA, pB, pAetB, pAouB, unknown) {
+        let finalValue, formulaArranged, valuesUsed;
+        const pA_str = pA.toFixed(2), pB_str = pB.toFixed(2), pAetB_str = pAetB.toFixed(2), pAouB_str = pAouB.toFixed(2);
+        
+        switch (unknown) {
+            case 'pAouB':
+                finalValue = pA + pB - pAetB;
+                formulaArranged = `P(A \\cup B) = P(A) + P(B) - P(A \\cap B)`;
+                valuesUsed = `${pA_str} + ${pB_str} - ${pAetB_str}`;
+                break;
+            case 'pAetB':
+                finalValue = pA + pB - pAouB;
+                formulaArranged = `P(A \\cap B) = P(A) + P(B) - P(A \\cup B)`;
+                valuesUsed = `${pA_str} + ${pB_str} - ${pAouB_str}`;
+                break;
+            case 'pA':
+                finalValue = pAouB - pB + pAetB;
+                formulaArranged = `P(A) = P(A \\cup B) - P(B) + P(A \\cap B)`;
+                valuesUsed = `${pAouB_str} - ${pB_str} + ${pAetB_str}`;
+                break;
+            case 'pB':
+                finalValue = pAouB - pA + pAetB;
+                formulaArranged = `P(B) = P(A \\cup B) - P(A) + P(A \\cap B)`;
+                valuesUsed = `${pAouB_str} - ${pA_str} + ${pAetB_str}`;
+                break;
+        }
+
+        finalValue = Math.round(finalValue * 100) / 100;
+        
+        const finalResultLatex = unknownLabelLatex[unknown];
+        
+        let html = `
+            <h4>Calculul necunoscutei: \\(${finalResultLatex}\\)</h4>
+            <p>1. Se folosește formula Uniunii:</p>
+            \\[P(A \\cup B) = P(A) + P(B) - P(A \\cap B)\\]
+            <p>2. Se rearanjează formula pentru a izola necunoscuta:</p>
+            \\[${formulaArranged}\\]
+            <p>3. Aplicarea valorilor:</p>
+            \\[${finalResultLatex} = ${valuesUsed}\\]
+            <p style="font-size: 1.4em; color: var(--secondary);"><strong>\\(${finalResultLatex} = ${finalValue.toFixed(2)}\\)</strong></p>
+        `;
+
+        const solutionContainer = document.getElementById('solution-container');
+        solutionContainer.innerHTML = html;
+        solutionContainer.style.display = 'none'; 
+        document.getElementById('revealUnionBtn').style.display = 'inline-block';
+        
+        if (window.MathJax) MathJax.typesetPromise([solutionContainer]).catch(() => {});
+    }
+
+    function revealUnionSolution() {
+        const solutionContainer = document.getElementById('solution-container');
+        solutionContainer.style.display = 'block';
+        document.getElementById('revealUnionBtn').style.display = 'none';
+        if (window.MathJax) MathJax.typesetPromise([solutionContainer]).catch(() => {});
+    }
+
+
+    // ------------------------------------------------------------------
+    // --- LOGICA PARTEA 3.1 (CONDIȚIONAL) : GENERATOR DE EXERCIȚII ---
+    // ------------------------------------------------------------------
+    function initConditionalExercise() {
+        const values = generateRandomConditionalSet();
+        const variables = Object.keys(condLabelLatex);
+        
+        unknownCondVariable = variables[Math.floor(Math.random() * variables.length)];
+
+        Object.keys(condDisplays).forEach(key => {
+            const displaySpan = condDisplays[key];
+            const cardDiv = condCardIDs[key];
+            
+            let value = values[key];
+            
+            const decimalPrecision = (key === 'pAcondB' || key === 'pBcondA') ? 3 : 2;
+            value = value.toFixed(decimalPrecision);
+            
+            // 1. Resetare la starea CUNOSCUTĂ (Fundal alb, chenar primar)
+            displaySpan.textContent = value;
+            displaySpan.classList.remove('unknown-value');
+            cardDiv.style.border = "2px solid var(--primary)";
+            cardDiv.style.backgroundColor = "#ffffff"; // TOATE cardurile albe
+
+            if (key === unknownCondVariable) {
+                // 2. Aplicare starea NECUNOSCUTĂ (Chenar accent, fundal albastru deschis)
+                displaySpan.textContent = "??";
+                displaySpan.classList.add('unknown-value');
+                cardDiv.style.border = "3px solid var(--accent)";
+                cardDiv.style.backgroundColor = "var(--highlight)"; // DOAR necunoscuta în albastru deschis
+            }
+        });
+
+        solveConditionalExercise(values, unknownCondVariable);
+    }
+    
+    function generateRandomConditionalSet() {
+        let pA, pB, pAetB;
+
+        do {
+            pA = generateRandomProbability();
+            pB = generateRandomProbability();
+        } while (pA < 0.3 || pB < 0.3); 
+
+        const pMaxIntersect = Math.min(pA, pB);
+        const pMinIntersect = 0.05; 
+        
+        pAetB = pMinIntersect + (Math.random() * (pMaxIntersect - pMinIntersect));
+        pAetB = Math.round(pAetB * 100) / 100;
+        
+        const pAcondB = pAetB / pB; 
+        const pBcondA = pAetB / pA; 
+        
+        return { pA: pA, pB: pB, pAetB: pAetB, pAcondB: pAcondB, pBcondA: pBcondA };
+    }
+
+    function solveConditionalExercise(values, unknown) {
+        let finalValue, formulaArranged, valuesUsed;
+        
+        const v = {
+            pA: values.pA.toFixed(3),
+            pB: values.pB.toFixed(3),
+            pAetB: values.pAetB.toFixed(3),
+            pAcondB: values.pAcondB.toFixed(3),
+            pBcondA: values.pBcondA.toFixed(3)
+        };
+
+        const L = condLabelLatex; 
+        const precision = (unknown === 'pAcondB' || unknown === 'pBcondA') ? 3 : 2;
+
+        switch (unknown) {
+            case 'pA':
+                finalValue = values.pAetB / values.pBcondA;
+                formulaArranged = `${L.pA} = \\frac{P(A \\cap B)}{P_A(B)} \\quad \\text{(sau } \\frac{P(A \\cap B)}{P(A \\mid B)} \\text{)}$`;
+                valuesUsed = `\\frac{${v.pAetB}}{${v.pBcondA}}`;
+                break;
+                
+            case 'pB':
+                finalValue = values.pAetB / values.pAcondB;
+                formulaArranged = `${L.pB} = \\frac{P(A \\cap B)}{P_B(A)} \\quad \\text{(sau } \\frac{P(A \\cap B)}{P(B \\mid A)} \\text{)}$`;
+                valuesUsed = `\\frac{${v.pAetB}}{${v.pAcondB}}`;
+                break;
+
+            case 'pAetB':
+                finalValue = values.pA * values.pBcondA;
+                formulaArranged = `${L.pAetB} = ${L.pA} \\times ${L.pBcondA}`;
+                valuesUsed = `${v.pA} \\times ${v.pBcondA}`;
+                break;
+
+            case 'pAcondB': 
+                finalValue = values.pAetB / values.pB;
+                formulaArranged = `${L.pAcondB} = \\frac{P(A \\cap B)}{P(B)}`;
+                valuesUsed = `\\frac{${v.pAetB}}{${v.pB}}`;
+                break;
+
+            case 'pBcondA': 
+                finalValue = values.pAetB / values.pA;
+                formulaArranged = `${L.pBcondA} = \\frac{P(A \\cap B)}{P(A)}`;
+                valuesUsed = `\\frac{${v.pAetB}}{${v.pA}}`;
+                break;
+        }
+
+        finalValue = Math.round(finalValue * 1000) / 1000;
+        
+        const finalResultLatex = condLabelLatex[unknown];
+        
+        let html = `
+            <h4>Calculul necunoscutei: \\(${finalResultLatex}\\)</h4>
+            <p>1. Se folosește formula probabilității condiționate (sau a produsului):</p>
+            \\[P(X \\cap Y) = P(X) \\times P_X(Y) \\quad \\text{adică} \\quad P_X(Y) = \\frac{P(X \\cap Y)}{P(X)}\\]
+            <p>2. Se rearanjează formula pentru a izola necunoscuta:</p>
+            \\[${formulaArranged}\\]
+            <p>3. Aplicarea valorilor (rotunjite la 3 zecimale pentru calculul intermediar):</p>
+            \\[${finalResultLatex} = ${valuesUsed}\\]
+            <p style="font-size: 1.4em; color: var(--secondary);"><strong>\\(${finalResultLatex} = ${finalValue.toFixed(precision)}\\)</strong></p>
+        `;
+
+        const solutionContainer = document.getElementById('cond-solution-container');
+        solutionContainer.innerHTML = html;
+        solutionContainer.style.display = 'none'; 
+        document.getElementById('revealCondBtn').style.display = 'inline-block';
+        
+        if (window.MathJax) MathJax.typesetPromise([solutionContainer]).catch(() => {});
+    }
+
+    function revealConditionalSolution() {
+        const solutionContainer = document.getElementById('cond-solution-container');
+        solutionContainer.style.display = 'block';
+        document.getElementById('revealCondBtn').style.display = 'none';
+        if (window.MathJax) MathJax.typesetPromise([solutionContainer]).catch(() => {});
+    }
+
+
+    // ------------------------------------------------------------------
+    // --- LOGICA PENTRU EXERCIȚIILE 3.2 ȘI 3.3 (COMPLETARE DIDACTICĂ) ---
+    // ------------------------------------------------------------------
+
+    function generateRandomDimensions() {
+        const rowOptions = [2, 3];
+        const colOptions = [2, 3];
+        const rows = rowOptions[Math.floor(Math.random() * rowOptions.length)];
+        const cols = colOptions[Math.floor(Math.random() * colOptions.length)];
+        return { rows, cols };
+    }
+
+    function generateRandomCounts(rows, cols, totalMin = 100, totalMax = 400) {
+        const total = Math.floor(Math.random() * (totalMax - totalMin)) + totalMin;
+        const data = Array.from({ length: rows }, () => Array(cols).fill(0));
+        
+        let remainingTotal = total;
+        let internalCells = rows * cols;
+        
+        for(let r = 0; r < rows; r++) {
+            for(let c = 0; c < cols; c++) {
+                let maxVal = remainingTotal - (internalCells - 1);
+                if (maxVal < 0) maxVal = 0;
+                let minVal = 1; 
+                
+                let count = Math.floor(Math.random() * (maxVal - minVal + 1)) + minVal;
+                if (internalCells === 1) count = remainingTotal; 
+                if (count < 0) count = 0;
+
+                data[r][c] = count;
+                remainingTotal -= count;
+                internalCells--;
+            }
+        }
+        
+        const rowTotals = Array(rows).fill(0);
+        const colTotals = Array(cols).fill(0);
+        
+        for(let r = 0; r < rows; r++) {
+            rowTotals[r] = data[r].reduce((sum, val) => sum + val, 0);
+        }
+        for(let c = 0; c < cols; c++) {
+            colTotals[c] = data.map(row => row[c]).reduce((sum, val) => sum + val, 0);
+        }
+
+        return { data, rowTotals, colTotals, total };
+    }
+
+    function generateRandomProbabilities(rows, cols) {
+        const counts = generateRandomCounts(rows, cols, 5000, 10000); 
+        const total = counts.total;
+        const data = Array.from({ length: rows }, () => Array(cols).fill(0));
+        const rowTotals = Array(rows).fill(0);
+        const colTotals = Array(cols).fill(0);
+        
+        for(let r = 0; r < rows; r++) {
+            for(let c = 0; c < cols; c++) {
+                const prob = Math.round((counts.data[r][c] / total) * 1000) / 1000;
+                data[r][c] = prob;
+            }
+        }
+        
+        let finalGrandTotal = 0;
+        for(let r = 0; r < rows; r++) {
+            rowTotals[r] = Math.round(data[r].reduce((sum, val) => sum + val, 0) * 1000) / 1000;
+            finalGrandTotal += rowTotals[r];
+        }
+        for(let c = 0; c < cols; c++) {
+            colTotals[c] = Math.round(data.map(row => row[c]).reduce((sum, val) => sum + val, 0) * 1000) / 1000;
+        }
+        finalGrandTotal = Math.round(finalGrandTotal * 1000) / 1000;
+
+        return { data, rowTotals, colTotals, total: finalGrandTotal };
+    }
+
+    function generateTableHtml(rows, cols, data, idPrefix, isCounts) {
+        const precision = isCounts ? 0 : 3;
+        const eventLabels = {
+            rows: Array.from({ length: rows }, (_, i) => `A${i + 1}`),
+            cols: Array.from({ length: cols }, (_, i) => `B${i + 1}`)
+        };
+        
+        let html = `<table class="data-table" style="width: auto; margin: 20px auto;"><thead><tr><th></th>`;
+        
+        for (let c = 0; c < cols; c++) {
+            html += `<th>\\(B_{${c + 1}}\\)<br>(${eventLabels.cols[c]})</th>`; 
+        }
+        html += `<th>TOTAL</th></tr></thead><tbody>`;
+
+        for (let r = 0; r < rows; r++) {
+            html += `<tr id="${idPrefix}-row-${r}"><th>\\(A_{${r + 1}}\\)<br>(${eventLabels.rows[r]})</th>`;
+            for (let c = 0; c < cols; c++) {
+                const value = data.data[r][c].toFixed(precision);
+                html += `<td id="${idPrefix}-i-${r}-${c}" data-value="${value}" style="font-weight: normal;">${value}</td>`;
+            }
+            const rowTotalValue = data.rowTotals[r].toFixed(precision);
+            html += `<td id="${idPrefix}-r-${r}" data-value="${rowTotalValue}" style="font-weight: bold;">${rowTotalValue}</td></tr>`;
+        }
+
+        html += `<tr id="${idPrefix}-row-total" style="font-weight:bold;"><th>TOTAL</th>`;
+        for (let c = 0; c < cols; c++) {
+            const colTotalValue = data.colTotals[c].toFixed(precision);
+            html += `<td id="${idPrefix}-c-${c}" data-value="${colTotalValue}">${colTotalValue}</td>`;
+        }
+        const grandTotalValue = data.total.toFixed(precision);
+        html += `<td id="${idPrefix}-gt-0" data-value="${grandTotalValue}">${grandTotalValue}</td></tr>`;
+        
+        html += `</tbody></table>`;
+        return html;
+    }
+
+
+    // --- EXERCIȚIU 3.2 : EFFECTIVE (Implementare) ---
+
+    function initEffectifsCompletion() {
+        const { rows, cols } = generateRandomDimensions();
+        const tableData = generateRandomCounts(rows, cols);
+        currentEffectifsTable = {
+            rows,
+            cols,
+            missing: {},
+            data: tableData.data,
+            rowTotals: tableData.rowTotals,
+            colTotals: tableData.colTotals,
+            total: tableData.total
+        };
+
+        const tableContainer = document.getElementById('effectifs-table-container');
+        let tableHtml = generateTableHtml(rows, cols, tableData, 'effectifs-cell', true);
+        tableContainer.innerHTML = tableHtml;
+
+        const allCells = [];
+        for(let r = 0; r < rows; r++) {
+            for(let c = 0; c < cols; c++) {
+                allCells.push(`i-${r}-${c}`);
+            }
+        }
+        for(let r = 0; r < rows; r++) {
+            allCells.push(`r-${r}`);
+        }
+        for(let c = 0; c < cols; c++) {
+            allCells.push(`c-${c}`);
+        }
+        allCells.push('gt-0');
+
+        let cellsToHide = (rows * cols) > 4 ? 5 : 3;
+
+        const cellsHidden = new Set();
+        while (cellsHidden.size < cellsToHide) {
+            const index = Math.floor(Math.random() * allCells.length);
+            const cellId = allCells[index];
+            if (!cellsHidden.has(cellId)) {
+                cellsHidden.add(cellId);
+                const cellElement = document.getElementById(`effectifs-cell-${cellId}`);
+                if (cellElement) {
+                    const actualValue = parseInt(cellElement.getAttribute('data-value'));
+                    
+                    currentEffectifsTable.missing[cellId] = {
+                        value: actualValue,
+                        type: cellId.startsWith('i') ? 'internal' : (cellId.startsWith('r') ? 'row' : (cellId.startsWith('c') ? 'col' : 'grand'))
+                    };
+                    cellElement.innerHTML = `<input type="number" id="input-${cellId}" min="0" style="width: 50px; text-align: center;">`;
+                }
+            }
+        }
+
+        document.getElementById('effectifs-check-btn').style.display = 'inline-block';
+        document.getElementById('effectifs-solution-container').innerHTML = "";
+        document.getElementById('effectifs-solution-container').style.display = 'none';
+        document.getElementById('effectifs-result-message').innerHTML = "";
+
+        if (window.MathJax) {
+            MathJax.typesetPromise([tableContainer]).catch(() => {});
+        }
+    }
+
+
+    function checkEffectifsCompletion() {
+        let correctCount = 0;
+        const missingCells = Object.keys(currentEffectifsTable.missing);
+        const totalMissing = missingCells.length;
+
+        missingCells.forEach(cellId => {
+            const inputElement = document.getElementById(`input-${cellId}`);
+            const expectedValue = currentEffectifsTable.missing[cellId].value;
+            // Corecție de robustețe: utilizați .trim() și verificați dacă valoarea nu este goală și numerică.
+            const enteredValue = parseInt(inputElement.value.trim()); 
+
+            const isCorrect = (inputElement.value.trim() !== "") && !isNaN(enteredValue) && enteredValue === expectedValue;
+
+            inputElement.style.border = isCorrect ? '2px solid green' : '2px solid red';
+            if (isCorrect) {
+                correctCount++;
+            }
+        });
+
+        const resultMessage = document.getElementById('effectifs-result-message');
+        if (correctCount === totalMissing) {
+            resultMessage.innerHTML = `<span style="color: green; font-weight: bold;">✅ Felicitări! Toate cele ${totalMissing} valori sunt corecte.</span>`;
+            document.getElementById('effectifs-check-btn').style.display = 'none';
+        } else {
+            resultMessage.innerHTML = `<span style="color: red; font-weight: bold;">❌ ${correctCount} din ${totalMissing} valori sunt corecte. Reîncercați sau afișați soluția.</span>`;
+        }
+    }
+
+    function showEffectifsSolution() {
+        const solutionContainer = document.getElementById('effectifs-solution-container');
+        const tableContainer = document.getElementById('effectifs-table-container'); 
+        let solutionHtml = "<h3>🔎 Soluție detaliată (Efective)</h3>";
+        
+        const missingCells = Object.keys(currentEffectifsTable.missing);
+
+        missingCells.forEach(cellId => {
+            const missingInfo = currentEffectifsTable.missing[cellId];
+            const expectedValue = missingInfo.value;
+            const type = missingInfo.type;
+            const cellElement = document.getElementById(`effectifs-cell-${cellId}`);
+            const parts = cellId.split('-');
+            
+            let label = '';
+            let calculation = '';
+            let rule = '';
+
+            if (type === 'internal') {
+                const r = parseInt(parts[1]);
+                const c = parseInt(parts[2]);
+                label = `Efectivul lipsă pentru celula A${r + 1} \\(\\cap\\) B${c + 1}`;
+                rule = "Efectivul dintr-o celulă este <strong>Totalul liniei</strong> minus celelalte efective din linie, SAU <strong>Totalul coloanei</strong> minus celelalte efective din coloană.";
+                
+                const rowTotal = currentEffectifsTable.rowTotals[r];
+                const knownRowValues = currentEffectifsTable.data[r].filter((_, index) => index !== c);
+                
+                calculation = `\\(${rowTotal} - (\\text{${knownRowValues.join(' + ')}})\\)`;
+                
+            } else if (type === 'row') {
+                const r = parseInt(parts[1]);
+                label = `Totalul lipsă pentru Linia A${r + 1}`;
+                rule = "<strong>Totalul unei linii</strong> este suma efectivelor din toate celulele acelei linii.";
+                
+                const knownRowValues = currentEffectifsTable.data[r];
+                calculation = `\\(${knownRowValues.join(' + ')}\\)`;
+                
+            } else if (type === 'col') {
+                const c = parseInt(parts[2]);
+                label = `Totalul lipsă pentru Coloana B${c + 1}`;
+                rule = "<strong>Totalul unei coloane</strong> este suma efectivelor din toate celulele acelei coloane.";
+                
+                const knownColValues = currentEffectifsTable.data.map(row => row[c]);
+                calculation = `\\(${knownColValues.join(' + ')}\\)`;
+                
+            } else if (type === 'grand') { // Total General
+                label = `Totalul General (Totalul tuturor celulelor)`;
+                rule = "<strong>Totalul General</strong> este suma tuturor Totalelor de linii, SAU a tuturor Totalelor de coloane, SAU a tuturor celulelor interne.";
+                
+                const rowTotals = currentEffectifsTable.rowTotals;
+                calculation = `\\(${rowTotals.join(' + ')}\\)`;
+            }
+            
+            solutionHtml += `
+                <div class="solution-step">
+                    <strong>1. Țintă:</strong> ${label}.<br>
+                    <strong>2. Regula:</strong> ${rule}<br>
+                    <strong>3. Calcul:</strong> Se efectuează: <span class="step-calc">${calculation} = ${expectedValue}</span><br>
+                    <strong>4. Rezultat:</strong> Efectivul lipsă este <strong>${expectedValue}</strong>.
+                </div>
+            `;
+            
+            if (cellElement) {
+                cellElement.innerHTML = `<span style="color: green; font-weight: bold;">${expectedValue}</span>`;
+            }
+        });
+        
+        solutionContainer.innerHTML = solutionHtml;
+        solutionContainer.style.display = 'block';
+        document.getElementById('effectifs-check-btn').style.display = 'none';
+        
+        if (window.MathJax) MathJax.typesetPromise([solutionContainer, tableContainer]).catch(() => {});
+    }
+
+
+    // --- EXERCIȚIU 3.3 : PROBABILITĂȚI (Implementare) ---
+
+    function initProbasCompletion() {
+        const { rows, cols } = generateRandomDimensions();
+        const tableData = generateRandomProbabilities(rows, cols);
+        currentProbasTable = {
+            rows,
+            cols,
+            missing: {},
+            data: tableData.data,
+            rowTotals: tableData.rowTotals,
+            colTotals: tableData.colTotals,
+            total: tableData.total
+        };
+
+        const tableContainer = document.getElementById('probas-table-container');
+        let tableHtml = generateTableHtml(rows, cols, tableData, 'probas-cell', false); 
+        tableContainer.innerHTML = tableHtml;
+
+        const allCells = [];
+        for(let r = 0; r < rows; r++) {
+            for(let c = 0; c < cols; c++) {
+                allCells.push(`i-${r}-${c}`);
+            }
+        }
+        for(let r = 0; r < rows; r++) {
+            allCells.push(`r-${r}`);
+        }
+        for(let c = 0; c < cols; c++) {
+            allCells.push(`c-${c}`);
+        }
+
+        let cellsToHide = (rows * cols) > 4 ? 5 : 3;
+        
+        const cellsHidden = new Set();
+        while (cellsHidden.size < cellsToHide) {
+            const index = Math.floor(Math.random() * allCells.length);
+            const cellId = allCells[index];
+            if (!cellsHidden.has(cellId)) {
+                cellsHidden.add(cellId);
+                const cellElement = document.getElementById(`probas-cell-${cellId}`);
+                if (cellElement) {
+                    const actualValue = parseFloat(cellElement.getAttribute('data-value'));
+                    
+                    currentProbasTable.missing[cellId] = {
+                        value: actualValue,
+                        type: cellId.startsWith('i') ? 'internal' : (cellId.startsWith('r') ? 'row' : (cellId.startsWith('c') ? 'col' : 'grand'))
+                    };
+                    cellElement.innerHTML = `<input type="number" id="input-${cellId}" min="0" max="1" step="0.001" style="width: 60px; text-align: center;">`;
+                }
+            }
+        }
+
+        document.getElementById('probas-check-btn').style.display = 'inline-block';
+        document.getElementById('probas-solution-container').innerHTML = "";
+        document.getElementById('probas-solution-container').style.display = 'none';
+        document.getElementById('probas-result-message').innerHTML = "";
+        
+        if (window.MathJax) {
+            MathJax.typesetPromise([tableContainer]).catch(() => {});
+        }
+    }
+
+    function checkProbasCompletion() {
+        let correctCount = 0;
+        const missingCells = Object.keys(currentProbasTable.missing);
+        const totalMissing = missingCells.length;
+        const tolerance = 0.011; 
+
+        missingCells.forEach(cellId => {
+            const inputElement = document.getElementById(`input-${cellId}`);
+            const expectedValue = currentProbasTable.missing[cellId].value;
+            
+            // Corecție de robustețe: Înlocuiți virgula cu punctul pentru parsarea flotantă și utilizați .trim()
+            const enteredValue = parseFloat(inputElement.value.replace(',', '.').trim());
+
+            // Corecție de robustețe: Verificați dacă valoarea nu este goală
+            const isCorrect = (inputElement.value.trim() !== "") && !isNaN(enteredValue) && Math.abs(enteredValue - expectedValue) <= tolerance;
+
+            inputElement.style.border = isCorrect ? '2px solid green' : '2px solid red';
+            if (isCorrect) {
+                correctCount++;
+            }
+        });
+
+        const resultMessage = document.getElementById('probas-result-message');
+        if (correctCount === totalMissing) {
+            resultMessage.innerHTML = `<span style="color: green; font-weight: bold;">✅ Felicitări! Toate cele ${totalMissing} valori sunt corecte (Toleranță aplicată).</span>`;
+            document.getElementById('probas-check-btn').style.display = 'none';
+        } else {
+            resultMessage.innerHTML = `<span style="color: red; font-weight: bold;">❌ ${correctCount} din ${totalMissing} valori sunt corecte. Reîncercați sau afișați soluția.</span>`;
+        }
+    }
+
+    function showProbasSolution() {
+        const solutionContainer = document.getElementById('probas-solution-container');
+        const tableContainer = document.getElementById('probas-table-container'); 
+        let solutionHtml = "<h3>🔎 Soluție detaliată (Probabilități)</h3>";
+        
+        const missingCells = Object.keys(currentProbasTable.missing);
+
+        missingCells.forEach(cellId => {
+            const missingInfo = currentProbasTable.missing[cellId];
+            const expectedValue = missingInfo.value;
+            const type = missingInfo.type;
+            const cellElement = document.getElementById(`probas-cell-${cellId}`);
+            const parts = cellId.split('-');
+            const precision = 3;
+            
+            let labelLatex = '';
+            let calculation = '';
+            let rule = '';
+
+            if (type === 'internal') {
+                const r = parseInt(parts[1]);
+                const c = parseInt(parts[2]);
+                labelLatex = `P(A_{${r + 1}} \\cap B_{${c + 1}})`;
+                rule = "Probabilitatea dintr-o celulă (intersecție) este <strong>Totalul liniei</strong> minus suma celorlalte probabilități din linie, SAU <strong>Totalul coloanei</strong> minus suma celorlalte probabilități din coloană.";
+                
+                const rowTotal = currentProbasTable.rowTotals[r];
+                const knownRowValues = currentProbasTable.data[r].filter((_, index) => index !== c);
+                
+                let knownValuesStr = knownRowValues.map(v => v.toFixed(precision)).join(' + ');
+                if (knownRowValues.length > 1) {
+                    knownValuesStr = `(${knownValuesStr})`;
+                }
+
+                calculation = `\\(${rowTotal.toFixed(precision)} - ${knownValuesStr}\\)`;
+                
+            } else if (type === 'row') {
+                const r = parseInt(parts[1]);
+                labelLatex = `P(A_{${r + 1}})`;
+                rule = "<strong>Probabilitatea totală a unei linii</strong> este suma probabilităților din toate celulele acelei linii.";
+                
+                const knownRowValues = currentProbasTable.data[r];
+                calculation = `\\(${knownRowValues.map(v => v.toFixed(precision)).join(' + ')}\\)`;
+                
+            } else if (type === 'col') {
+                // CORECȚIE AICI: Indexul este în parts[1] (ex: 'c-0'), nu parts[2]
+                const c = parseInt(parts[1]);
+                labelLatex = `P(B_{${c + 1}})`;
+                rule = "<strong>Probabilitatea totală a unei coloane</strong> este suma probabilităților din toate celulele acelei coloane.";
+                
+                // Se preiau valorile coloanei c pentru fiecare rând
+                const knownColValues = currentProbasTable.data.map(row => row[c]);
+                calculation = `\\(${knownColValues.map(v => v.toFixed(precision)).join(' + ')}\\)`;
+
+            } else if (type === 'grand') {
+                // ADAUGĂ: Gestionarea cazului Total General (gt-0)
+                labelLatex = `P(\\Omega)`;
+                rule = "<strong>Totalul probabilităților</strong> (suma totalelor de linii sau de coloane) este întotdeauna 1 (sau aproximativ 1 în funcție de rotunjiri).";
+                calculation = "1";
+            }
+            
+            solutionHtml += `
+                <div class="solution-step">
+                    <strong>1. Țintă:</strong> Probabilitatea lipsă este \\(${labelLatex}\\).<br>
+                    <strong>2. Regula:</strong> ${rule}<br>
+                    <strong>3. Calcul:</strong> Se folosesc valorile din tabel: <span class="step-calc">${calculation} \\(\\approx\\) ${expectedValue.toFixed(precision)}</span><br>
+                    <strong>4. Rezultat:</strong> Probabilitatea lipsă este <strong>${expectedValue.toFixed(precision)}</strong> (cu o toleranță de 1%).
+                </div>
+            `;
+            
+            if (cellElement) {
+                cellElement.innerHTML = `<span style="color: green; font-weight: bold;">${expectedValue.toFixed(precision)}</span>`;
+            }
+        });
+        
+        solutionContainer.innerHTML = solutionHtml;
+        solutionContainer.style.display = 'block';
+        document.getElementById('probas-check-btn').style.display = 'none';
+        
+        if (window.MathJax) MathJax.typesetPromise([solutionContainer, tableContainer]).catch(() => {});
+    }
+
+
+    // ------------------------------------------------------------------
+    // --- LOGICA PARTEA 3.4 (Aplicație Tabel) ---
+    // ------------------------------------------------------------------
+    const calculationTypes = {
+        // Probabilități Simple
+        'pC': { label: 'P(C)', highlight: ['total-C', 'grand-total'], numerator: (d) => d.cadres, denominator: (d) => d.total, formula: 'P(C) = \\frac{\\text{Card}(C)}{\\text{Card}(\\Omega)}', type: 'simple' },
+        'pNotC': { label: 'P(\\overline{C})', highlight: ['total-E', 'grand-total'], numerator: (d) => d.employes, denominator: (d) => d.total, formula: 'P(\\overline{C}) = \\frac{\\text{Card}(\\overline{C})}{\\text{Card}(\\Omega)}', type: 'simple' },
+        'pS': { label: 'P(S)', highlight: ['total-S', 'grand-total'], numerator: (d) => d.totalS, denominator: (d) => d.total, formula: 'P(S) = \\frac{\\text{Card}(S)}{\\text{Card}(\\Omega)}', type: 'simple' },
+        'pNotS': { label: 'P(\\overline{S})', highlight: ['total-notS', 'grand-total'], numerator: (d) => d.totalNotS, denominator: (d) => d.total, formula: 'P(\\overline{S}) = \\frac{\\text{Card}(\\overline{S})}{\\text{Card}(\\Omega)}', type: 'simple' },
+        
+        // Probabilități Condiționate (Știind C sau Non C)
+        'pCS': { label: 'P_C(S)', highlight: ['cell-CS', 'total-C'], numerator: (d) => d.cadresS, denominator: (d) => d.cadres, formula: 'P_C(S) = \\frac{\\text{Card}(C \\cap S)}{\\text{Card}(C)}', type: 'cond' },
+        'pCNotS': { label: 'P_C(\\overline{S})', highlight: ['cell-CnotS', 'total-C'], numerator: (d) => d.cadresNotS, denominator: (d) => d.cadres, formula: 'P_C(\\overline{S}) = \\frac{\\text{Card}(C \\cap \\overline{S})}{\\text{Card}(C)}', type: 'cond' },
+        'pNotCS': { label: 'P_{\\overline{C}}(S)', highlight: ['cell-ES', 'total-E'], numerator: (d) => d.employesS, denominator: (d) => d.employes, formula: 'P_{\\overline{C}}(S) = \\frac{\\text{Card}(\\overline{C} \\cap S)}{\\text{Card}(\\overline{C})}', type: 'cond' },
+        'pNotCNotS': { label: 'P_{\\overline{C}}(\\overline{S})', highlight: ['cell-EnotS', 'total-E'], numerator: (d) => d.employesNotS, denominator: (d) => d.employes, formula: 'P_{\\overline{C}}(\\overline{S}) = \\frac{\\text{Card}(\\overline{C} \\cap \\overline{S})}{\\text{Card}(\\overline{C})}', type: 'cond' },
+
+        // Probabilități Condiționate (Știind S sau Non S) - CORECȚII AICI (Dublu antislash)
+        'pSC': { label: 'P_S(C)', highlight: ['cell-CS', 'total-S'], numerator: (d) => d.cadresS, denominator: (d) => d.totalS, formula: 'P_S(C) = \\frac{\\text{Card}(C \\cap S)}{\\text{Card}(S)}', type: 'cond' },
+        'pSNotC': { label: 'P_S(\\overline{C})', highlight: ['cell-ES', 'total-S'], numerator: (d) => d.employesS, denominator: (d) => d.totalS, formula: 'P_S(\\overline{C}) = \\frac{\\text{Card}(\\overline{C} \\cap S)}{\\text{Card}(S)}', type: 'cond' },
+        'pNotSC': { label: 'P_{\\overline{S}}(C)', highlight: ['cell-CnotS', 'total-notS'], numerator: (d) => d.cadresNotS, denominator: (d) => d.totalNotS, formula: 'P_{\\overline{S}}(C) = \\frac{\\text{Card}(C \\cap \\overline{S})}{\\text{Card}(\\overline{S})}', type: 'cond' },
+        'pNotSNotC': { label: 'P_{\\overline{S}}(\\overline{C})', highlight: ['cell-EnotS', 'total-notS'], numerator: (d) => d.employesNotS, denominator: (d) => d.totalNotS, formula: 'P_{\\overline{S}}(\\overline{C}) = \\frac{\\text{Card}(\\overline{C} \\cap \\overline{S})}{\\text{Card}(\\overline{S})}', type: 'cond' },
+    };
+
+
+    function generateRandomButtons() {
+        const allKeys = Object.keys(calculationTypes);
+        const selectedKeys = [];
+        
+        while (selectedKeys.length < 3 && allKeys.length > 0) {
+            const randomIndex = Math.floor(Math.random() * allKeys.length);
+            selectedKeys.push(allKeys.splice(randomIndex, 1)[0]);
+        }
+        
+        let buttonsHtml = '';
+        selectedKeys.forEach(key => {
+            const label = calculationTypes[key].label;
+            buttonsHtml += `<button class="btn" onclick="calculateTableProba('${key}')">Calculați \\(${label}\\)</button>`;
+        });
+
+        document.getElementById('proba-buttons-container').innerHTML = buttonsHtml;
+        
+        if (window.MathJax) {
+            MathJax.typesetPromise([document.getElementById('proba-buttons-container')]).catch(() => {});
+        }
+    }
+
+
+    function generateRandomData() {
+        currentData.total = Math.floor(Math.random() * 300) + 100;
+
+        let ratioCadre = 0.15 + (Math.random() * 0.20);
+        currentData.cadres = Math.floor(currentData.total * ratioCadre);
+        currentData.employes = currentData.total - currentData.cadres;
+
+        let ratioSatC = 0.40 + (Math.random() * 0.50);
+        currentData.cadresS = Math.floor(currentData.cadres * ratioSatC);
+        currentData.cadresNotS = currentData.cadres - currentData.cadresS;
+
+        let ratioSatE = 0.20 + (Math.random() * 0.50);
+        currentData.employesS = Math.floor(currentData.employes * ratioSatE);
+        currentData.employesNotS = currentData.employes - currentData.employesS;
+
+        currentData.totalS = currentData.cadresS + currentData.employesS;
+        currentData.totalNotS = currentData.cadresNotS + currentData.employesNotS;
+
+        document.getElementById('cell-CS').textContent = currentData.cadresS;
+        document.getElementById('cell-CnotS').textContent = currentData.cadresNotS;
+        document.getElementById('total-C').textContent = currentData.cadres;
+
+        document.getElementById('cell-ES').textContent = currentData.employesS;
+        document.getElementById('cell-EnotS').textContent = currentData.employesNotS;
+        document.getElementById('total-E').textContent = currentData.employes;
+
+        document.getElementById('total-S').textContent = currentData.totalS;
+        document.getElementById('total-notS').textContent = currentData.totalNotS;
+        document.getElementById('grand-total').textContent = currentData.total;
+
+        generateRandomButtons();
+
+        resetTableStyle();
+        document.getElementById('calc-result').innerHTML = ""; 
+    }
+
+    function resetInteractiveSection3() {
+        resetTableStyle();
+        document.getElementById('calc-result').innerHTML = "";
+    }
+
+
+    function resetTableStyle() {
+        document.querySelectorAll('#probaTable tr, #probaTable td, #probaTable th').forEach(el => {
+            el.classList.remove('highlight-row', 'highlight-cell', 'dimmed');
+            el.style.backgroundColor = ""; 
+        });
+    }
+    
+    function calculateTableProba(key) {
+        resetTableStyle();
+        
+        if (currentData.total === 0) {
+            document.getElementById('calc-result').innerHTML = "<span style='color:red;'>Vă rugăm să apăsați mai întâi pe 'Scenariu Nou'.</span>";
+            return;
+        }
+
+        const calc = calculationTypes[key];
+        const numeratorVal = calc.numerator(currentData);
+        const denominatorVal = calc.denominator(currentData);
+        const resultLabel = calc.label;
+        
+        if (denominatorVal === 0) {
+             document.getElementById('calc-result').innerHTML = `<span style='color:red;'>Eroare: Card (numitorul) pentru \\(${resultLabel}\\) este zero. Generați un scenariu nou.</span>`;
+             return;
+        }
+
+        const probaValue = (numeratorVal / denominatorVal).toFixed(3).replace('.', ',');
+
+        const numId = calc.highlight[0];
+        const denId = calc.highlight[1];
+        
+        // Aplică evidențierea
+        document.getElementById(numId).classList.add('highlight-cell');
+        document.getElementById(denId).classList.add('highlight-cell');
+
+        // Gestionarea efectului "dimmed" (estompat) pentru rândurile/coloanele nevizate
+        if (calc.type === 'cond') {
+            const conditionIsRow = ['total-C', 'total-E'].includes(denId);
+            
+            if (conditionIsRow) { 
+                // Dacă condiția este un rând (ex: Știind Cadrul), estompează celălalt rând
+                const otherRowId = denId === 'total-C' ? 'row-employe' : 'row-cadre';
+                document.getElementById(otherRowId).classList.add('dimmed');
+                document.getElementById('row-total').classList.add('dimmed');
+            } else { 
+                // Dacă condiția este o coloană (ex: Știind Mulțumit), estompează doar totalurile irelevante pentru a nu ascunde celulele interne
+                document.getElementById('row-total').classList.add('dimmed');
+                // S-ar putea estompa celulele coloanei opuse, dar este mai complex de gestionat corect fără a ascunde întregul tabel
+            }
+        } 
+
+        const formulaLatex = calc.formula;
+        const formulaStep = `\\frac{${numeratorVal}}{${denominatorVal}}`;
+        const universNote = calc.type === 'cond' ? `<br><small style="color: #666;">Univers restrâns: se împarte la sub-totalul <b>${denominatorVal}</b>.</small>` : '';
+
+        const html = `
+            Calculul lui \\(${resultLabel}\\) :<br>
+            \\[${formulaLatex} = ${formulaStep}\\]
+            ${universNote}
+            <div style="margin-top:10px;">
+                <button class="btn-reveal" onclick="this.nextElementSibling.style.display='inline'; this.style.display='none';">Afișați rezultatul</button>
+                <span style="display:none; font-weight:bold; font-size: 1.3em; margin-left: 10px; color: var(--primary);">\\(\\approx ${probaValue}\\)</span>
+            </div>
+        `;
+        
+        updateMathContent(html, 'calc-result');
+    }
+
+    // ------------------------------------------------------------------
+    // --- LOGICA NOILOR EXERCIȚII (SECȚIUNEA 6) ---
+    // ------------------------------------------------------------------
+
+    // --- Ex 6.1 (Controlul Calității - Ex 1 & 3 Diapozitive) ---
+
+    function generateRandomDataEx1() {
+        const MAX_VAL = 500;
+        
+        document.getElementById('n1').value = getRandomInt(1, 20); 
+        document.getElementById('n2').value = getRandomInt(MAX_VAL / 2, MAX_VAL); 
+        document.getElementById('n3').value = getRandomInt(MAX_VAL / 4, MAX_VAL); 
+        document.getElementById('n4').value = getRandomInt(1, 20); 
+
+        calculateProbabilitiesEx1();
+        // Ascunde corectura la pornire
+        document.getElementById('corrigé-ex1').style.display = 'none';
+        document.getElementById('corrigé-ex2').style.display = 'none';
+    }
+
+    function calculateProbabilitiesEx1() {
+        // 1. Preluarea valorilor
+        const n1 = parseInt(document.getElementById('n1').value) || 0; // D inter NonC
+        const n2 = parseInt(document.getElementById('n2').value) || 0; // NonD inter NonC
+        const n3 = parseInt(document.getElementById('n3').value) || 0; // D inter C
+        const n4 = parseInt(document.getElementById('n4').value) || 0; // NonD inter C
+
+        // 2. Calculul totalurilor
+        const TPosbar = n1 + n2; // Total Acceptat (Non C)
+        const TPos = n3 + n4;    // Total Respins (C)
+        const TI = n1 + n3;      // Total Defect (D)
+        const TIbar = n2 + n4;   // Total Non Defect (Non D)
+        const T = TPosbar + TPos; // Total General
+
+        // 3. Actualizarea afișajului tabelului
+        document.getElementById('TPosbar').textContent = TPosbar;
+        document.getElementById('TPos').textContent = TPos;
+        document.getElementById('TI').textContent = TI;
+        document.getElementById('TIbar').textContent = TIbar;
+        document.getElementById('T').textContent = T;
+
+        // 4. Construirea soluției redactate
+        if (T === 0) return; // Evită împărțirea la zero
+
+        const fP = (val, total) => {
+            return `${val}/${total} \\approx ${(val/total).toFixed(4).replace('.', ',')}`;
+        };
+
+        let html = `
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 20px;">
+                <div>
+                    <h4 style="margin-top:0; color:#475569;">1. Probabilități Marginale (Totaluri)</h4>
+                    <p>Se împarte totalul unei coloane sau al unui rând la totalul general (${T}).</p>
+                    <ul style="padding-left: 20px;">
+                        <li style="margin-bottom: 10px;">
+                            <strong>\\(P(D)\\) :</strong> "Probabilitatea ca o piesă să fie defectă".<br>
+                            \\( \\frac{\\text{Total Defecte}}{\\text{Total Piese}} = ${fP(TI, T)} \\)
+                        </li>
+                        <li style="margin-bottom: 10px;">
+                            <strong>\\(P(C)\\) :</strong> "Probabilitatea ca o piesă să fie respinsă".<br>
+                            \\( \\frac{\\text{Total Respinse}}{\\text{Total Piese}} = ${fP(TPos, T)} \\)
+                        </li>
+                    </ul>
+                </div>
+                <div>
+                    <h4 style="margin-top:0; color:#475569;">2. Probabilități Conjointe (Intersecții)</h4>
+                    <p>Se împarte conținutul unei celule (intersecție) la totalul general (${T}).</p>
+                    <ul style="padding-left: 20px;">
+                        <li style="margin-bottom: 10px;">
+                            <strong>\\(P(D \\cap \\overline{C})\\) :</strong> "Defectă ȘI Acceptată (Fals negativ)".<br>
+                            \\( \\frac{\\text{Nr. (Defecte și Accept.)}}{\\text{Total Piese}} = ${fP(n1, T)} \\)
+                        </li>
+                        <li style="margin-bottom: 10px;">
+                            <strong>\\(P(\\overline{D} \\cap C)\\) :</strong> "Sănătoasă ȘI Respinsă (Fals pozitiv)".<br>
+                            \\( \\frac{\\text{Nr. (Sănătoase și Respinse)}}{\\text{Total Piese}} = ${fP(n4, T)} \\)
+                        </li>
+                    </ul>
+                </div>
+            </div>
+            
+            <div style="margin-top: 15px; padding: 10px; background-color: #f1f5f9; border-radius: 8px;">
+                <strong style="color:var(--secondary);">Calculul unei Uniuni: \\(P(D \\cup \\overline{C})\\)</strong><br>
+                "Probabilitatea ca piesa să fie defectă SAU să fie acceptată".
+                Se folosește formula: \\(P(A \\cup B) = P(A) + P(B) - P(A \\cap B)\\).<br>
+                \\[ P(D \\cup \\overline{C}) = \\frac{${TI}}{${T}} + \\frac{${TPosbar}}{${T}} - \\frac{${n1}}{${T}} = \\frac{${TI + TPosbar - n1}}{${T}} \\approx ${((TI + TPosbar - n1)/T).toFixed(4).replace('.', ',')} \\]
+            </div>
+        `;
+
+        document.getElementById('ex1-solution-content').innerHTML = html;
+
+        // Apelarea actualizării pentru partea condițională (partea următoare)
+        updateConditionalResults();
+
+        // Randare MathJax dacă div-ul este vizibil
+        if (document.getElementById('corrigé-ex1').style.display === 'block' && window.MathJax) {
+            MathJax.typesetPromise([document.getElementById('ex1-solution-content')]).catch(() => {});
+        }
+    }
+
+    function updateConditionalResults() {
+        // Preluarea valorilor necesare
+        const n1 = parseInt(document.getElementById('n1').value) || 0; // Intersecția D și NonC
+        const TI = parseInt(document.getElementById('TI').textContent) || 0; // Total D (Condiția a)
+        const TPosbar = parseInt(document.getElementById('TPosbar').textContent) || 0; // Total NonC (Condiția b)
+
+        let html = "";
+
+        // Cazul a) P_D(Non C)
+        html += `<div style="margin-bottom: 20px;">
+            <strong>a) Calculul lui \\(P_D(\\overline{C})\\) :</strong><br>
+            <span style="color: #666; font-style: italic;">Fraza: "Care este probabilitatea ca testul să fie OK, știind că ne uităm doar la piesele defecte?"</span>
+            <ul style="margin-top: 5px;">
+                <li><strong>Condiția (Universul):</strong> Se știe că piesa este defectă (\(D\)). Ne uităm doar la coloana "Defect". Noul total este <strong>${TI}</strong>.</li>
+                <li><strong>Ținta:</strong> Dintre aceste ${TI} piese defecte, câte sunt acceptate (\(\\overline{C}\))? Sunt <strong>${n1}</strong>.</li>
+            </ul>
+            <div style="background: white; padding: 5px 10px; border-left: 3px solid var(--accent); display: inline-block;">
+                \\[ P_D(\\overline{C}) = \\frac{\\text{Card}(D \\cap \\overline{C})}{\\text{Card}(D)} = \\frac{${n1}}{${TI}} ${TI!==0 ? '\\approx ' + (n1/TI).toFixed(4).replace('.', ',') : '\\text{ (Nedefinit)}'} \\]
+            </div>
+        </div>`;
+
+        // Cazul b) P_NonC(D)
+        html += `<div>
+            <strong>b) Calculul lui \\(P_{\\overline{C}}(D)\\) :</strong><br>
+            <span style="color: #666; font-style: italic;">Fraza: "Care este probabilitatea ca piesa să fie cu adevărat defectă, știind că a fost acceptată?"</span>
+            <ul style="margin-top: 5px;">
+                <li><strong>Condiția (Universul):</strong> Se știe că piesa este acceptată (\(\\overline{C}\)). Ne uităm doar la rândul "Control OK". Noul total este <strong>${TPosbar}</strong>.</li>
+                <li><strong>Ținta:</strong> Dintre aceste ${TPosbar} piese acceptate, câte sunt defecte (\(D\))? Sunt <strong>${n1}</strong>.</li>
+            </ul>
+            <div style="background: white; padding: 5px 10px; border-left: 3px solid var(--accent); display: inline-block;">
+                \\[ P_{\\overline{C}}(D) = \\frac{\\text{Card}(D \\cap \\overline{C})}{\\text{Card}(\\overline{C})} = \\frac{${n1}}{${TPosbar}} ${TPosbar!==0 ? '\\approx ' + (n1/TPosbar).toFixed(4).replace('.', ',') : '\\text{ (Nedefinit)}'} \\]
+            </div>
+        </div>`;
+
+        document.getElementById('ex2-solution-content').innerHTML = html;
+
+        // Randare MathJax dacă div-ul este vizibil
+        if (document.getElementById('corrigé-ex2').style.display === 'block' && window.MathJax) {
+            MathJax.typesetPromise([document.getElementById('ex2-solution-content')]).catch(() => {});
+        }
+    }
+
+    // --- Ex 6.2 (Efective RU - Ex 4 Diapozitiv) ---
+    function generateRandomDataEx3() {
+        const T = getRandomInt(800, 1200); 
+        const P_P = getRandomInt(60, 80) / 100; // P(J)
+        const P_P_Sbar = getRandomInt(2, 8) / 100; // P_J(NonF)
+        const P_Pbar_Sbar = getRandomInt(5, 15) / 100; // P_NonJ(NonF)
+
+        const T_P = Math.round(T * P_P); // T J
+        const T_Pbar = T - T_P; // T Non J
+
+        ex3_correct_n1 = Math.round(T_P * P_P_Sbar); // J inter NonF
+        ex3_correct_n2 = T_P - ex3_correct_n1; // J inter F
+        ex3_correct_n3 = Math.round(T_Pbar * P_Pbar_Sbar); // NonJ inter NonF
+        ex3_correct_n4 = T_Pbar - ex3_correct_n3; // NonJ inter F
+        
+        document.getElementById('ex3_prob_T').textContent = T;
+        
+        document.getElementById('ex3_prob_PA').textContent = Math.round(P_P * 100);
+        document.getElementById('ex3_prob_P_A_D').textContent = Math.round(P_P_Sbar * 100);
+        document.getElementById('ex3_prob_P_B_D').textContent = Math.round(P_Pbar_Sbar * 100);
+
+        document.getElementById('ex3_n1').value = "";
+        document.getElementById('ex3_n2').value = "";
+        document.getElementById('ex3_n3').value = "";
+        document.getElementById('ex3_n4').value = "";
+        
+        document.getElementById('ex3_corr_n1').textContent = ex3_correct_n1;
+        document.getElementById('ex3_corr_n2').textContent = ex3_correct_n2;
+        document.getElementById('ex3_corr_n3').textContent = ex3_correct_n3;
+        document.getElementById('ex3_corr_n4').textContent = ex3_correct_n4;
+
+        calculateProbabilitiesEx3();
+        document.getElementById('corrigé-ex3').style.display = 'none';
+    }
+
+    function calculateProbabilitiesEx3() {
+        const n1 = parseInt(document.getElementById('ex3_n1').value) || 0;
+        const n2 = parseInt(document.getElementById('ex3_n2').value) || 0;
+        const n3 = parseInt(document.getElementById('ex3_n3').value) || 0;
+        const n4 = parseInt(document.getElementById('ex3_n4').value) || 0;
+        
+        const T_P_user = n1 + n2;
+        const T_Pbar_user = n3 + n4;
+        const T_Sbar_user = n1 + n3;
+        const T_S_user = n2 + n4;
+        const T_user = T_P_user + T_Pbar_user;
+
+        document.getElementById('ex3_TA').textContent = T_P_user;
+        document.getElementById('ex3_TB').textContent = T_Pbar_user;
+        document.getElementById('ex3_TD').textContent = T_Sbar_user;
+        document.getElementById('ex3_TDbar').textContent = T_S_user;
+        document.getElementById('ex3_T').textContent = T_user;
+
+        if (ex3_correct_n1 === undefined) {
+            document.querySelectorAll('#corrigé-ex3 .result-value').forEach(el => el.textContent = "Calcul în așteptare...");
+            return;
+        }
+
+        const T_correct = ex3_correct_n1 + ex3_correct_n2 + ex3_correct_n3 + ex3_correct_n4;
+        const T_Sbar_correct = ex3_correct_n1 + ex3_correct_n3; // T NonF
+        const T_S_correct = ex3_correct_n2 + ex3_correct_n4; // T F
+
+        if (T_correct === 0 || T_Sbar_correct === 0 || T_S_correct === 0) {
+             document.getElementById('ex3_PSbar').textContent = formatProb(T_Sbar_correct, T_correct);
+             document.getElementById('ex3_PSbar_P').textContent = "Nedefinit";
+             document.getElementById('ex3_PPbar_S').textContent = "Nedefinit";
+        } else {
+            document.getElementById('ex3_PSbar').textContent = formatProb(T_Sbar_correct, T_correct);
+            document.getElementById('ex3_PSbar_P').textContent = formatProb(ex3_correct_n1, T_Sbar_correct);
+            document.getElementById('ex3_PPbar_S').textContent = formatProb(ex3_correct_n4, T_S_correct);
+        }
+        
+        if (document.getElementById('corrigé-ex3').style.display === 'block' && window.MathJax) {
+            MathJax.typesetPromise([document.getElementById('corrigé-ex3')]).catch(() => {});
+        }
+    }
+    
+    // --- Ex 6.3 (Tabel Proba/Arbore Împrumut - Ex 5 Diapozitiv) ---
+    function generateRandomDataEx4() {
+        ex4_correct_PC = getRandomInt(60, 80) / 100; // P(Solv)
+        const ex4_correct_PCbar = 1 - ex4_correct_PC; // P(NonSolv)
+        ex4_correct_P_C_A = getRandomInt(90, 98) / 100; // P_Solv(E)
+        ex4_correct_P_Cbar_A = getRandomInt(70, 90) / 100; // P_NonSolv(E)
+        
+        const ex4_correct_PC_Abar = 1 - ex4_correct_P_C_A; // P_Solv(NonE)
+        const ex4_correct_P_Cbar_Abar = 1 - ex4_correct_P_Cbar_A; // P_NonSolv(NonE)
+
+        const corr_n1 = ex4_correct_PC * ex4_correct_P_C_A; // P(Solv inter E)
+        const corr_n2 = ex4_correct_PC * ex4_correct_PC_Abar; // P(Solv inter NonE)
+        const corr_n3 = ex4_correct_PCbar * ex4_correct_P_Cbar_A; // P(NonSolv inter E)
+        const corr_n4 = ex4_correct_PCbar * ex4_correct_P_Cbar_Abar; // P(NonSolv inter NonE)
+        
+        document.getElementById('ex4_prob_PA').textContent = Math.round(ex4_correct_PC * 100);
+        document.getElementById('ex4_prob_P_A_R').textContent = Math.round(ex4_correct_P_C_A * 100);
+        document.getElementById('ex4_prob_P_Abar_R').textContent = Math.round(ex4_correct_P_Cbar_A * 100);
+
+        document.getElementById('ex4_n1_input').value = "";
+        document.getElementById('ex4_n2_input').value = "";
+        document.getElementById('ex4_n3_input').value = "";
+        document.getElementById('ex4_n4_input').value = "";
+        
+        document.getElementById('ex4_corr_n1').textContent = formatProbDecimal(corr_n1, 4);
+        document.getElementById('ex4_corr_n2').textContent = formatProbDecimal(corr_n2, 4);
+        document.getElementById('ex4_corr_n3').textContent = formatProbDecimal(corr_n3, 4);
+        document.getElementById('ex4_corr_n4').textContent = formatProbDecimal(corr_n4, 4);
+        
+        document.getElementById('ex4_corr_PC_tree').textContent = formatProbDecimal(ex4_correct_PC, 2);
+        document.getElementById('ex4_corr_PCbar_tree').textContent = formatProbDecimal(ex4_correct_PCbar, 2);
+        document.getElementById('ex4_corr_P_C_A_tree').textContent = formatProbDecimal(ex4_correct_P_C_A, 2);
+        document.getElementById('ex4_corr_P_C_Abar_tree').textContent = formatProbDecimal(ex4_correct_PC_Abar, 2);
+        document.getElementById('ex4_corr_P_Cbar_A_tree').textContent = formatProbDecimal(ex4_correct_P_Cbar_A, 2);
+        document.getElementById('ex4_corr_P_Cbar_Abar_tree').textContent = formatProbDecimal(ex4_correct_P_Cbar_Abar, 2);
+
+        calculateProbabilitiesEx4();
+        document.getElementById('corrigé-ex4').style.display = 'none';
+    }
+
+    function calculateProbabilitiesEx4() {
+        // Corecție de robustețe: Utilizați replace(',', '.') pentru parsarea flotantă
+        const n1 = parseFloat(document.getElementById('ex4_n1_input').value.replace(',', '.')) || 0;
+        const n2 = parseFloat(document.getElementById('ex4_n2_input').value.replace(',', '.')) || 0;
+        const n3 = parseFloat(document.getElementById('ex4_n3_input').value.replace(',', '.')) || 0;
+        const n4 = parseFloat(document.getElementById('ex4_n4_input').value.replace(',', '.')) || 0;
+        
+        const T_C_user = n1 + n2;
+        const T_Cbar_user = n3 + n4;
+        const T_A_user = n1 + n3;
+        const T_Abar_user = n2 + n4;
+        const T_user = T_C_user + T_Cbar_user;
+
+        // Corecție de robustețe: Asigurați-vă că ieșirile folosesc virgula pentru coerența RO
+        document.getElementById('ex4_TC').textContent = T_C_user.toFixed(2).replace('.', ',');
+        document.getElementById('ex4_T_Cbar').textContent = T_Cbar_user.toFixed(2).replace('.', ',');
+        document.getElementById('ex4_TA').textContent = T_A_user.toFixed(2).replace('.', ',');
+        document.getElementById('ex4_TAbar').textContent = T_Abar_user.toFixed(2).replace('.', ',');
+        document.getElementById('ex4_T').textContent = T_user.toFixed(2).replace('.', ','); 
+
+        if (document.getElementById('corrigé-ex4').style.display === 'block' && window.MathJax) {
+            MathJax.typesetPromise([document.getElementById('corrigé-ex4')]).catch(() => {});
+        }
+    }
+
+
+    // --- Ex 6.4 (Arbore către Tabel - Ex 6 Diapozitiv) ---
+
+    // Funcții de ajutor pentru arbore
+    function drawBranch(id, x1, y1, x2, y2, labelId, labelPlaceholder) { 
+        const branch = document.getElementById(id);
+        const labelEl = document.getElementById(labelId);
+        
+        const container = document.getElementById('tree-container');
+        const containerWidth = container.clientWidth;
+        const containerHeight = container.clientHeight;
+        
+        // Calculul coordonatelor în pixeli
+        const px1 = (x1 / 100) * containerWidth;
+        const py1 = (y1 / 100) * containerHeight;
+        const px2 = (x2 / 100) * containerWidth;
+        const py2 = (y2 / 100) * containerHeight;
+
+        // Calculul distanței și al unghiului
+        const dx = px2 - px1;
+        const dy = py2 - py1;
+        const length = Math.sqrt(dx * dx + dy * dy);
+        const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+
+        // Aplicarea stilurilor ramurii
+        branch.style.width = `${length}px`;
+        branch.style.left = `${px1}px`;
+        branch.style.top = `${py1}px`;
+        branch.style.transform = `rotate(${angle}deg)`;
+        
+        // Poziționarea etichetei (mijlocul ramurii)
+        const midX = px1 + dx / 2;
+        const midY = py1 + dy / 2;
+        
+        const perpendicularAngle = angle + 90;
+        const offset = 15; 
+        const offsetX = offset * Math.cos(perpendicularAngle * Math.PI / 180);
+        const offsetY = offset * Math.sin(perpendicularAngle * Math.PI / 180);
+        
+        const finalOffsetX = angle > 0 && angle < 180 ? offsetX : -offsetX;
+        const finalOffsetY = angle > 0 && angle < 180 ? offsetY : -offsetY;
+
+        labelEl.style.left = `${midX + finalOffsetX}px`;
+        labelEl.style.top = `${midY + finalOffsetY}px`;
+        
+        labelEl.placeholder = labelPlaceholder;
+    }
+
+    function updateProbabilityTreeEx5() { 
+        // 1. DEFINIREA COORDONATELOR (în %)
+        // x = poziție orizontală, y = poziție verticală
+        const coords = {
+            start: { x: 0, y: 50 },       // Punctul de start (total stânga)
+            
+            // Primul nivel (M și Non M) - Se depărtează vertical bine
+            L:     { x: 35, y: 20 },      
+            Lbar:  { x: 35, y: 80 },      
+            
+            // Al doilea nivel (P și Non P)
+            end1:  { x: 70, y: 10 },      // Sus Sus
+            end2:  { x: 70, y: 35 },      // Sus Jos
+            end3:  { x: 70, y: 65 },      // Jos Sus
+            end4:  { x: 70, y: 90 }       // Jos Jos
+        };
+
+        const container = document.getElementById('tree-container');
+        const w = container.clientWidth;
+        const h = container.clientHeight;
+
+        // Funcție utilitară pentru a plasa un element la coordonate precise
+        const placeNode = (idEl, pointName) => {
+            const el = document.getElementById(idEl);
+            if(el && coords[pointName]) {
+                el.style.left = coords[pointName].x + '%';
+                el.style.top = coords[pointName].y + '%';
+            }
+        };
+
+        // 2. PLASAREA ETICHETELOR (TEXTELOR) PE NODURI
+        // Se plasează textele M, Mbar, P... exact pe punctele definite
+        placeNode('text-L', 'L');
+        placeNode('text-Lbar', 'Lbar');
+        placeNode('text-end1', 'end1');
+        placeNode('text-end2', 'end2');
+        placeNode('text-end3', 'end3');
+        placeNode('text-end4', 'end4');
+
+        // Se plasează și punctele negre mici (opțional, ascunse de text adesea)
+        placeNode('node-start', 'start');
+        placeNode('node-L', 'L');
+        placeNode('node-Lbar', 'Lbar');
+        // ... alte puncte dacă este necesar
+
+        // 3. DESENAREA RAMURILOR ȘI PLASAREA INPUTURILOR
+        // Funcție locală pentru a desena o legătură între p1 și p2
+        const drawLink = (branchId, inputId, p1Name, p2Name) => {
+            const p1 = coords[p1Name];
+            const p2 = coords[p2Name];
+            
+            // Conversia în pixeli
+            const x1 = (p1.x / 100) * w;
+            const y1 = (p1.y / 100) * h;
+            const x2 = (p2.x / 100) * w;
+            const y2 = (p2.y / 100) * h;
+
+            // Calcul geometrie
+            const dx = x2 - x1;
+            const dy = y2 - y1;
+            const length = Math.sqrt(dx*dx + dy*dy);
+            const angle = Math.atan2(dy, dx) * 180 / Math.PI;
+
+            // Aplicarea la linie (ramură)
+            const branch = document.getElementById(branchId);
+            if(branch) {
+                branch.style.width = length + 'px';
+                branch.style.left = x1 + 'px';
+                branch.style.top = y1 + 'px';
+                branch.style.transform = `rotate(${angle}deg)`;
+            }
+
+            // Plasarea inputului la mijloc
+            const input = document.getElementById(inputId);
+            if(input) {
+                const midX = x1 + dx * 0.5; // Poziție la 50% din drum
+                const midY = y1 + dy * 0.5;
+                
+                // Mic decalaj vertical pentru a nu fi exact pe linie
+                // Dacă ramura urcă (unghi negativ), se decalează puțin în sus, altfel în jos
+                const yOffset = -15; 
+
+                input.style.left = midX + 'px';
+                input.style.top = (midY + yOffset) + 'px';
+                input.placeholder = ""; // NICI O INDICAȚIE
+            }
+        };
+
+        // Trasarea conexiunilor
+        drawLink('branch-A', 'input-label-A-prob', 'start', 'L');
+        drawLink('branch-B', 'input-label-B-prob', 'start', 'Lbar');
+        
+        drawLink('branch-A-D', 'input-label-A-D-prob', 'L', 'end1');
+        drawLink('branch-A-Dbar', 'input-label-A-Dbar-prob', 'L', 'end2');
+        
+        drawLink('branch-B-D', 'input-label-B-D-prob', 'Lbar', 'end3');
+        drawLink('branch-B-Dbar', 'input-label-B-Dbar-prob', 'Lbar', 'end4');
+
+        // 4. PLASAREA INPUTURILOR DE REZULTAT (În dreapta nodurilor finale)
+        const endInputs = [
+            { id: 'input-path-A-D', p: 'end1' },
+            { id: 'input-path-A-Dbar', p: 'end2' },
+            { id: 'input-path-B-D', p: 'end3' },
+            { id: 'input-path-B-Dbar', p: 'end4' }
+        ];
+
+        endInputs.forEach(item => {
+            const el = document.getElementById(item.id);
+            const p = coords[item.p];
+            if(el) {
+                // Se plasează inputul puțin în dreapta punctului final (ex: +15%)
+                el.style.left = (p.x + 15) + '%'; 
+                el.style.top = p.y + '%';
+            }
+        });
+
+        // Reîmprospătare MathJax
+        if (window.MathJax) {
+            MathJax.typesetPromise([container]).catch(() => {});
+        }
+    }
+
+
+    function generateRandomDataEx5() {
+        // 1. Generarea valorilor aleatoare
+        const ex5_correct_PL = getRandomInt(50, 80) / 100; // P(M)
+        const ex5_correct_PLbar = 1 - ex5_correct_PL; // P(NonM)
+        const ex5_correct_P_L_Ret = getRandomInt(1, 2) / 100; // P_M(P)
+        const ex5_correct_P_Lbar_Ret = getRandomInt(3, 5) / 100; // P_NonM(P) 
+        
+        const ex5_correct_P_L_Retbar = 1 - ex5_correct_P_L_Ret; // P_M(NonP)
+        const ex5_correct_P_Lbar_Retbar = 1 - ex5_correct_P_Lbar_Ret; // P_NonM(NonP)
+
+        // 2. Calcularea probabilităților conjointe corecte (pentru corectură)
+        ex5_corr_n1 = ex5_correct_PL * ex5_correct_P_L_Ret; // P(M inter P)
+        ex5_corr_n2 = ex5_correct_PL * ex5_correct_P_L_Retbar; // P(M inter NonP)
+        ex5_corr_n3 = ex5_correct_PLbar * ex5_correct_P_Lbar_Ret; // P(NonM inter P)
+        ex5_corr_n4 = ex5_correct_PLbar * ex5_correct_P_Lbar_Retbar; // P(NonM inter NonP)
+        
+        const T_Ret_correct = ex5_corr_n1 + ex5_corr_n3; // P(P)
+        
+        // 3. Afișarea textului problemei
+        document.getElementById('ex5_prob_PA').textContent = formatProbDecimal(ex5_correct_PL, 2);
+        document.getElementById('ex5_prob_P_A_D').textContent = formatProbDecimal(ex5_correct_P_L_Ret, 2);
+        document.getElementById('ex5_prob_P_B_D').textContent = formatProbDecimal(ex5_correct_P_Lbar_Ret, 2);
+
+        // 4. Golirea inputurilor utilizatorului 
+        document.getElementById('ex5_n1_input').value = "";
+        document.getElementById('ex5_n2_input').value = "";
+        document.getElementById('ex5_n3_input').value = "";
+        document.getElementById('ex5_n4_input').value = "";
+        
+        document.getElementById('input-label-A-prob').value = "";
+        document.getElementById('input-label-B-prob').value = "";
+        document.getElementById('input-label-A-D-prob').value = "";
+        document.getElementById('input-label-A-Dbar-prob').value = "";
+        document.getElementById('input-label-B-D-prob').value = "";
+        document.getElementById('input-label-B-Dbar-prob').value = "";
+        document.getElementById('input-path-A-D').value = "";
+        document.getElementById('input-path-A-Dbar').value = "";
+        document.getElementById('input-path-B-D').value = "";
+        document.getElementById('input-path-B-Dbar').value = "";
+
+        // 5. Actualizarea arborelui (pentru poziționare)
+        updateProbabilityTreeEx5(); 
+
+        // 6. Actualizarea corecturii valorilor conjointe (la mie)
+        document.getElementById('ex5_corr_n1').textContent = formatProbDecimal(ex5_corr_n1, 4);
+        document.getElementById('ex5_corr_n2').textContent = formatProbDecimal(ex5_corr_n2, 4);
+        document.getElementById('ex5_corr_n3').textContent = formatProbDecimal(ex5_corr_n3, 4);
+        document.getElementById('ex5_corr_n4').textContent = formatProbDecimal(ex5_corr_n4, 4);
+        
+        // 7. Actualizarea răspunsurilor finale (Î3)
+        document.getElementById('ex5_PRet').textContent = formatProbDecimal(T_Ret_correct, 4);
+        const P_Ret_L_correct = T_Ret_correct === 0 ? 0 : ex5_corr_n1 / T_Ret_correct;
+        document.getElementById('ex5_PRet_L').textContent = formatProbDecimal(P_Ret_L_correct, 4);
+
+        calculateProbabilitiesEx5();
+        document.getElementById('corrigé-ex5').style.display = 'none';
+    }
+
+    function calculateProbabilitiesEx5() {
+        // Corecție de robustețe: Utilizați replace(',', '.') pentru parsarea flotantă
+        const n1 = parseFloat(document.getElementById('ex5_n1_input').value.replace(',', '.')) || 0;
+        const n2 = parseFloat(document.getElementById('ex5_n2_input').value.replace(',', '.')) || 0;
+        const n3 = parseFloat(document.getElementById('ex5_n3_input').value.replace(',', '.')) || 0;
+        const n4 = parseFloat(document.getElementById('ex5_n4_input').value.replace(',', '.')) || 0;
+        
+        const T_L_user = n1 + n2;
+        const T_Lbar_user = n3 + n4;
+        const T_Ret_user = n1 + n3;
+        const T_Retbar_user = n2 + n4;
+        const T_user = T_L_user + T_Lbar_user;
+
+        // Corecție de robustețe: Asigurați-vă că ieșirile folosesc virgula pentru coerența RO
+        document.getElementById('ex5_TL').textContent = T_L_user.toFixed(4).replace('.', ',');
+        document.getElementById('ex5_TLbar').textContent = T_Lbar_user.toFixed(4).replace('.', ',');
+        document.getElementById('ex5_TRet').textContent = T_Ret_user.toFixed(4).replace('.', ',');
+        document.getElementById('ex5_TRetbar').textContent = T_Retbar_user.toFixed(4).replace('.', ',');
+        document.getElementById('ex5_T').textContent = T_user.toFixed(4).replace('.', ','); 
+
+        if (document.getElementById('corrigé-ex5').style.display === 'block' && window.MathJax) {
+            MathJax.typesetPromise([document.getElementById('corrigé-ex5')]).catch(() => {});
+        }
+    }
+
+
+    // --- Ex 6.5 (Cardinalitate Simplă - Ex 7 Diapozitiv) ---
+    function generateRandomDataEx6() {
+        const min_pop = 5;
+        const max_pop = 30; 
+        
+        document.getElementById('nC1Vbar').value = getRandomInt(min_pop, max_pop);
+        document.getElementById('nC1V').value = getRandomInt(min_pop, max_pop);
+        document.getElementById('nCTermVbar').value = getRandomInt(min_pop, max_pop);
+        document.getElementById('nCTermV').value = getRandomInt(min_pop, max_pop);
+
+        calculateProbabilitiesEx6();
+        document.getElementById('corrigé-ex6').style.display = 'none';
+    }
+
+    function calculateProbabilitiesEx6() {
+        const nC1Vbar = parseInt(document.getElementById('nC1Vbar').value) || 0;
+        const nC1V = parseInt(document.getElementById('nC1V').value) || 0;
+        const nCTermVbar = parseInt(document.getElementById('nCTermVbar').value) || 0;
+        const nCTermV = parseInt(document.getElementById('nCTermV').value) || 0;
+
+        const T_C1 = nC1Vbar + nC1V; // Total S
+        const T_CTerm = nCTermVbar + nCTermV; // Total Non S
+        const T_Vbar = nC1Vbar + nCTermVbar; // Total Non DP
+        const T_V = nC1V + nCTermV; // Total DP
+        const T_Ex7 = T_C1 + T_CTerm;
+
+        document.getElementById('T_C1').textContent = T_C1;
+        document.getElementById('T_CTerm').textContent = T_CTerm;
+        document.getElementById('T_Vbar').textContent = T_Vbar;
+        document.getElementById('T_V').textContent = T_V;
+        document.getElementById('T_Ex7').textContent = T_Ex7;
+
+        const CardC1_inter_V = nC1V; // Card(S inter DP)
+        const CardC1 = T_C1; // Card(S)
+
+        let PC1_V_result = "Nedefinit";
+        if (CardC1 !== 0) {
+            const prob = CardC1_inter_V / CardC1;
+            PC1_V_result = `${CardC1_inter_V}/${CardC1} \\approx ${prob.toFixed(4).replace('.', ',')}`;
+        }
+
+        document.getElementById('PC1_V_Ex7').textContent = PC1_V_result;
+
+        if (document.getElementById('corrigé-ex6').style.display === 'block' && window.MathJax) {
+            MathJax.typesetPromise([document.getElementById('corrigé-ex6')]).catch(() => {});
+        }
+    }
+
+
+    // ------------------------------------------------------------------
+    // --- LOGICA PARTEA 5 (Independență/Incompatibilitate) ---
+    // ------------------------------------------------------------------
+
+    function generateIncompatibilityScenario() {
+        let pA, pB, pAetB;
+
+        if (Math.random() < 0.5) { 
+            do {
+                pA = generateRandomProbability();
+                pB = generateRandomProbability();
+            } while (pA < 0.2 || pB < 0.2);
+            pAetB = 0;
+        } else { 
+            do {
+                pA = generateRandomProbability();
+                pB = generateRandomProbability();
+                const pMaxIntersect = Math.min(pA, pB);
+                const pMinIntersect = 0.05; 
+                pAetB = pMinIntersect + (Math.random() * (pMaxIntersect - pMinIntersect));
+                pAetB = Math.round(pAetB * 100) / 100;
+            } while (pA < 0.2 || pB < 0.2 || pAetB <= 0); 
+        }
+
+        return { pA: pA, pB: pB, pAetB: pAetB };
+    }
+
+    function initIncompatibilityDiagnosis() {
+        incompScenario = generateIncompatibilityScenario();
+
+        document.getElementById('incompPA').textContent = incompScenario.pA.toFixed(2);
+        document.getElementById('incompPB').textContent = incompScenario.pB.toFixed(2);
+        document.getElementById('incompPAetB').textContent = incompScenario.pAetB.toFixed(2);
+        
+        // Resetarea stilurilor și ascunderea
+        document.getElementById('incompCardPA').style.border = "2px solid var(--primary)";
+        document.getElementById('incompCardPB').style.border = "2px solid var(--primary)";
+        document.getElementById('incompCardPAetB').style.border = "2px solid var(--primary)";
+        document.getElementById('incompCardPA').style.backgroundColor = "#ffffff";
+        document.getElementById('incompCardPB').style.backgroundColor = "#ffffff";
+        document.getElementById('incompCardPAetB').style.backgroundColor = "#ffffff";
+
+        document.getElementById('incomp-hint-container').style.display = 'none';
+        document.getElementById('incomp-solution-container').style.display = 'none';
+
+        document.getElementById('hintIncompBtn').style.display = 'inline-block';
+        document.getElementById('revealIncompBtn').style.display = 'none';
+        document.getElementById('incomp-solution-container').innerHTML = ""; 
+        document.getElementById('incomp-hint-container').innerHTML = ""; 
+    }
+
+    function showIncompatibilityHint() {
+        const hintHtml = `
+            <p>Pentru ca A și B să fie <strong>incompatibile</strong>, trebuie verificat că:</p>
+            \\[P(A \\cap B) = 0\\]
+            <p>Comparați valoarea dată a lui \\(P(A \\cap B)\\) cu această condiție.
+        `;
+        const hintContainer = document.getElementById('incomp-hint-container');
+        hintContainer.innerHTML = hintHtml;
+        hintContainer.style.display = 'block';
+
+        document.getElementById('hintIncompBtn').style.display = 'none';
+        document.getElementById('revealIncompBtn').style.display = 'inline-block';
+        
+        if (window.MathJax) MathJax.typesetPromise([hintContainer]).catch(() => {});
+    }
+
+    function revealIncompatibilitySolution() {
+        const pAetB = incompScenario.pAetB;
+
+        let conclusionHtml;
+        let colorStyle;
+
+        if (pAetB === 0) { 
+            conclusionHtml = `
+                <p style="font-weight: bold;">Diagnosticul este pozitiv: Evenimentele sunt <strong>incompatibile</strong>.</p>
+                <p>Motivul: \\(P(A \\cap B)\\) este egal cu 0.</p>
+            `;
+            colorStyle = "color: #3f6212;"; 
+        } else {
+            conclusionHtml = `
+                <p style="font-weight: bold;">Diagnosticul este negativ: Evenimentele nu sunt <strong>incompatibile</strong> (sunt compatibile).</p>
+                <p>Motivul: \\(P(A \\cap B) = ${pAetB.toFixed(2)}\\) ceea ce este diferit de 0.</p>
+            `;
+            colorStyle = "color: #b91c1c;"; 
+        }
+
+        const html = `
+            <h4>Rezolvare detaliată:</h4>
+            <p>1. Se verifică condiția: \\(P(A \\cap B) = 0\\).</p>
+            <p>2. Valoarea dată: \\(P(A \\cap B) = ${pAetB.toFixed(2)}\\).</p>
+            <div style="font-size: 1.2em; ${colorStyle}">
+                ${conclusionHtml}
+            </div>
+        `;
+
+        const solutionContainer = document.getElementById('incomp-solution-container');
+        solutionContainer.innerHTML = html;
+        solutionContainer.style.display = 'block';
+        
+        document.getElementById('revealIncompBtn').style.display = 'none';
+        document.getElementById('incomp-hint-container').style.display = 'none';
+
+        if (window.MathJax) MathJax.typesetPromise([solutionContainer]).catch(() => {});
+    }
+
+    function generateIndependenceScenario() {
+        let pA, pB, pAetB;
+
+        if (Math.random() < 0.5) { 
+            pA = generateRandomProbability();
+            pB = generateRandomProbability();
+            pAetB = pA * pB;
+            pAetB = Math.round(pAetB * 100) / 100;
+        } else { 
+            do {
+                pA = generateRandomProbability();
+                pB = generateRandomProbability();
+                const pMaxIntersect = Math.min(pA, pB);
+                const pMinIntersect = 0.05; 
+                pAetB = pMinIntersect + (Math.random() * (pMaxIntersect - pMinIntersect));
+                pAetB = Math.round(pAetB * 100) / 100;
+
+            } while (Math.abs(pAetB - (pA * pB)) < 0.05 || pA < 0.2 || pB < 0.2); 
+        }
+
+        return { pA: pA, pB: pB, pAetB: pAetB };
+    }
+
+    function initIndependenceDiagnosis() {
+        indepScenario = generateIndependenceScenario();
+
+        document.getElementById('indepPA').textContent = indepScenario.pA.toFixed(2);
+        document.getElementById('indepPB').textContent = indepScenario.pB.toFixed(2);
+        document.getElementById('indepPAetB').textContent = indepScenario.pAetB.toFixed(2);
+        
+        // Resetarea stilurilor și ascunderea
+        document.getElementById('indepCardPA').style.border = "2px solid var(--primary)";
+        document.getElementById('indepCardPB').style.border = "2px solid var(--primary)";
+        document.getElementById('indepCardPAetB').style.border = "2px solid var(--primary)";
+        document.getElementById('indepCardPA').style.backgroundColor = "#ffffff";
+        document.getElementById('indepCardPB').style.backgroundColor = "#ffffff";
+        document.getElementById('indepCardPAetB').style.backgroundColor = "#ffffff";
+
+        document.getElementById('indep-hint-container').style.display = 'none';
+        document.getElementById('indep-solution-container').style.display = 'none';
+
+        document.getElementById('hintIndepBtn').style.display = 'inline-block';
+        document.getElementById('revealIndepBtn').style.display = 'none';
+        document.getElementById('indep-solution-container').innerHTML = ""; 
+        document.getElementById('indep-hint-container').innerHTML = ""; 
+    }
+
+    function showIndependenceHint() {
+        const hintHtml = `
+            <p>Pentru ca A și B să fie <strong>independente</strong>, trebuie verificat că:</p>
+            \\[P(A \\cap B) = P(A) \\times P(B)\\]
+            <p>Calculați produsul \\(P(A) \\times P(B)\\) și comparați rezultatul cu valoarea dată a lui \\(P(A \\cap B)\\).</p>
+        `;
+        const hintContainer = document.getElementById('indep-hint-container');
+        hintContainer.innerHTML = hintHtml;
+        hintContainer.style.display = 'block';
+
+        document.getElementById('hintIndepBtn').style.display = 'none';
+        document.getElementById('revealIndepBtn').style.display = 'inline-block';
+        
+        if (window.MathJax) MathJax.typesetPromise([hintContainer]).catch(() => {});
+    }
+
+    function revealIndependenceSolution() {
+        const prod = indepScenario.pA * indepScenario.pB;
+        const prodRounded = Math.round(prod * 100) / 100;
+        const pAetB = indepScenario.pAetB;
+        
+        let conclusionHtml;
+        let colorStyle;
+
+        if (Math.abs(pAetB - prodRounded) < 0.01) { 
+            conclusionHtml = `
+                <p>Produsul probabilităților este: \\(P(A) \\times P(B) \\approx ${prod.toFixed(4)}\\).</p>
+                <p style="font-weight: bold;">Deoarece \\(P(A \\cap B) = ${pAetB.toFixed(2)}\\) este egal cu \\(P(A) \\times P(B)\\), evenimentele sunt <strong>independente</strong>.</p>
+            `;
+            colorStyle = "color: #047857;"; 
+        } else {
+            conclusionHtml = `
+                <p>Produsul probabilităților este: \\(P(A) \\times P(B) \\approx ${prod.toFixed(4)}\\).</p>
+                <p style="font-weight: bold;">Deoarece \\(P(A \\cap B) = ${pAetB.toFixed(2)}\\) este diferit de \\(P(A) \\times P(B)\\), evenimentele nu sunt <strong>independente</strong> (sunt dependente).</p>
+            `;
+            colorStyle = "color: #b91c1c;"; 
+        }
+
+        const html = `
+            <h4>Rezolvare detaliată:</h4>
+            <p>1. Se calculează produsul:</p>
+            \\[P(A) \\times P(B) = ${indepScenario.pA.toFixed(2)} \\times ${indepScenario.pB.toFixed(2)} \\approx ${prod.toFixed(4)}\\]
+            <p>2. Se compară acest produs cu \\(P(A \\cap B)\\):</p>
+            <div style="font-size: 1.2em; ${colorStyle}">
+                ${conclusionHtml}
+            </div>
+        `;
+
+        const solutionContainer = document.getElementById('indep-solution-container');
+        solutionContainer.innerHTML = html;
+        solutionContainer.style.display = 'block';
+        
+        document.getElementById('revealIndepBtn').style.display = 'none';
+        document.getElementById('indep-hint-container').style.display = 'none';
+
+        if (window.MathJax) MathJax.typesetPromise([solutionContainer]).catch(() => {});
+    }
+    // --- GESTIONAREA MODALEI DREPTURILOR DE AUTOR ---
+    
+    function openCopyrightModal() {
+        const modal = document.getElementById('copyright-modal');
+        modal.style.display = 'flex'; // Folosește flex pentru a centra
+        // Împiedică derularea corpului în spate
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeCopyrightModal(event) {
+        // Dacă evenimentul este prezent, se verifică dacă s-a făcut clic pe fundalul gri (overlay)
+        if (event && event.target.id !== 'copyright-modal') {
+            return;
+        }
+        const modal = document.getElementById('copyright-modal');
+        modal.style.display = 'none';
+        document.body.style.overflow = 'auto'; // Reactivează derularea
+    }
+    
+    // Închidere cu tasta Esc
+    document.addEventListener('keydown', function(event) {
+        if (event.key === "Escape") {
+            const modal = document.getElementById('copyright-modal');
+            if (modal.style.display === 'flex') {
+                closeCopyrightModal();
+            }
+        }
+    });
+    // --- INIȚIALIZARE LA ÎNCĂRCARE ---
+    window.onload = function() {
+        // Funcții de inițializare a conținutului (majoritatea apelează funcții care ascund deja soluțiile)
+        generateRandomData();          
+        initSecondeUnion(true);        
+        initConditionalExercise();     
+        initIncompatibilityDiagnosis(); 
+        initIndependenceDiagnosis();   
+        
+        // Inițializarea exercițiilor fuzionate
+        initEffectifsCompletion(); 
+        initProbasCompletion();    
+        generateRandomDataEx1();
+        generateRandomDataEx3(); 
+        generateRandomDataEx4(); 
+        generateRandomDataEx5(); 
+        generateRandomDataEx6(); 
+        
+        // Actualizarea arborelui după încărcarea inițială
+        updateProbabilityTreeEx5();
+        
+        // Actualizarea arborelui la redimensionare
+        window.addEventListener('resize', () => {
+             updateProbabilityTreeEx5();
+        });
+    };
+
+</script>
+
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h141","r22","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

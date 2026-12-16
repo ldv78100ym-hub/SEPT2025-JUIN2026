@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cahier d'Exercices : Suites Arithmétiques</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']],
+                displayMath: [['\\[', '\\]']],
+                packages: ['base', 'ams', 'noerrors', 'noundefined']
+            },
+            startup: {
+                typeset: false
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --accent-color: #3498db;
+            --success-color: #27ae60;
+            --warning-color: #e67e22;
+            --bg-color: #f4f6f7;
+            --text-color: #333;
+            --box-bg: #ffffff;
+        }
+
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px;
+        }
+
+        h1, h2, h3 { color: var(--primary-color); }
+        h1 { text-align: center; border-bottom: 3px solid var(--accent-color); padding-bottom: 10px; }
+
+        .container { max-width: 900px; margin: 0 auto; }
+
+        .card {
+            background: var(--box-bg);
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            padding: 20px;
+            margin-bottom: 20px;
+            border-left: 5px solid var(--accent-color);
+        }
+
+        .card.theory { border-left-color: #8e44ad; }
+        .card.problem { border-left-color: #d35400; }
+        .card.exercise { border-left-color: #27ae60; border: 2px solid #27ae60; }
+
+        .btn-container { text-align: center; margin: 20px 0; display: flex; justify-content: center; gap: 15px; }
+        
+        button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+
+        .btn-refresh { background-color: var(--primary-color); color: white; }
+        .btn-refresh:hover { background-color: #34495e; }
+
+        .btn-show-sol {
+            background-color: var(--warning-color);
+            color: white;
+            font-weight: bold;
+            display: block;
+            margin: 15px 0;
+            font-size: 14px;
+        }
+        .btn-show-sol:hover { background-color: #d35400; }
+
+        .solution-box {
+            display: none;
+            background-color: #e8f6f3;
+            padding: 15px;
+            border-radius: 5px;
+            border: 1px solid #d1f2eb;
+            animation: fadeIn 0.4s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-5px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .highlight { font-weight: bold; color: var(--accent-color); }
+        
+        canvas { background: #fff; border: 1px solid #ccc; display: block; margin: 10px auto; max-width: 100%; }
+
+        .step-calc { 
+            background: #fff3cd; 
+            padding: 10px; 
+            border-left: 4px solid #ffc107; 
+            margin: 5px 0;
+            font-family: 'Courier New', monospace;
+        }
+
+        .schema-box {
+            background: #e3f2fd;
+            border: 2px solid #2196f3;
+            border-radius: 8px;
+            padding: 15px;
+            margin: 15px 0;
+            text-align: center;
+        }
+
+        .arrow {
+            display: inline-block;
+            margin: 0 5px;
+            color: #d32f2f;
+            font-weight: bold;
+        }
+
+        .term-box {
+            display: inline-block;
+            background: white;
+            border: 2px solid #333;
+            border-radius: 4px;
+            padding: 5px 10px;
+            margin: 2px;
+            min-width: 40px;
+        }
+
+        .jump-label {
+            color: #d32f2f;
+            font-size: 0.9em;
+            font-weight: bold;
+        }
+
+        .suite-type-badge {
+            display: inline-block;
+            background: #ffebee;
+            color: #c62828;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.85em;
+            font-weight: bold;
+            margin-left: 10px;
+            border: 1px solid #ef9a9a;
+        }
+
+        .modal { display: none; position: fixed; z-index: 1000; left: 0; top: 0; width: 100%; height: 100%; background-color: rgba(0,0,0,0.6); }
+        .modal-content { background-color: #fff; margin: 10% auto; padding: 20px; border: 1px solid #888; width: 80%; max-width: 600px; border-radius: 8px; }
+        .close { color: #aaa; float: right; font-size: 28px; font-weight: bold; cursor: pointer; }
+        .close:hover { color: black; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Entraînement : Suites Arithmétiques</h1>
+    
+    <div class="btn-container">
+        <button class="btn-refresh" onclick="generateContent()">🔄 Générer un nouveau sujet (Aléatoire)</button>
+        <button style="background:#7f8c8d; color:white;" onclick="openModal()">⚖️ Crédits</button>
+    </div>
+
+    <div class="card">
+        <h2>1. Reconnaître une suite (Récurrence)</h2>
+        <div id="ex-recurrence"></div>
+    </div>
+
+    <div class="card theory">
+        <h2>2. Formule explicite</h2>
+        <div id="ex-explicit"></div>
+    </div>
+
+    <div class="card">
+        <h2>3. Représentation Graphique</h2>
+        <p>Observez la disposition des points ci-dessous.</p>
+        <div id="ex-graph-text"></div>
+        <canvas id="canvasGraph" width="500" height="300"></canvas>
+    </div>
+
+    <div class="card">
+        <h2>4. Prouver qu'une suite n'est PAS arithmétique <span id="suite-type-label" class="suite-type-badge"></span></h2>
+        <div id="ex-counter"></div>
+    </div>
+
+    <div class="card problem">
+        <h2>5. Problème de la vie courante</h2>
+        <div id="pbl-content"></div>
+    </div>
+
+    <div class="card exercise">
+        <h2 style="color:#27ae60;">6. Exercices d'Entraînement Rapide (Méthode Pas-à-Pas)</h2>
+        <p>Calculez terme par terme, puis observez le schéma récapitulatif.</p>
+        <hr style="border:0; border-top:1px dashed #ccc;">
+        <div id="drill-exercises"></div>
+    </div>
+
+</div>
+
+<div id="copyrightModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h3>⚖️ Droits d'Auteur et Licence d'Utilisation</h3>
+        <p>Janvier 2026</p>
+        <strong>Conditions :</strong>
+        <p>Utilisation Privée et Éducative (Autorisée) : Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.</p>
+        <p>Utilisation Commerciale (Interdite) : Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.</p>
+        <p>Attribution : Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur. Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
+    </div>
+</div>
+
+<script>
+    function getRandomInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function formatSignedNumber(n) { return n >= 0 ? `+ ${n}` : `- ${Math.abs(n)}`; }
+
+    function toggleSol(id) {
+        let box = document.getElementById('sol-' + id);
+        let btn = document.getElementById('btn-' + id);
+        
+        if (box.style.display === "none" || box.style.display === "") {
+            box.style.display = "block";
+            btn.innerHTML = "🙈 Masquer la solution";
+            btn.style.backgroundColor = "#7f8c8d";
+        } else {
+            box.style.display = "none";
+            btn.innerHTML = "👁️ Voir la solution";
+            btn.style.backgroundColor = "#e67e22";
+        }
+    }
+
+    function generateContent() {
+        generateRecurrence();
+        generateExplicit(); 
+        generateCounterExample();
+        generateGraph();
+        generatePBL();
+        generateDrills();
+        
+        if (window.MathJax) { MathJax.typesetPromise(); }
+    }
+
+    function generateRecurrence() {
+        let u0 = getRandomInt(-20, 20);
+        let r = getRandomInt(-10, 10);
+        while(r === 0) r = 5;
+        
+        let html = `
+            <p>Soit la suite définie par \\( u_0 = ${u0} \\) et \\( u_{n+1} = u_n ${formatSignedNumber(r)} \\).</p>
+            <p><strong>Question :</strong> Quelle est la nature de cette suite ? Donnez sa raison.</p>
+            
+            <button id="btn-rec" class="btn-show-sol" onclick="toggleSol('rec')">👁️ Voir la solution</button>
+            <div id="sol-rec" class="solution-box">
+                <p>La différence \\( u_{n+1} - u_n = ${r} \\) est constante.</p>
+                <p>C'est donc une suite <strong>arithmétique</strong> de raison \\( r = ${r} \\).</p>
+            </div>
+        `;
+        document.getElementById('ex-recurrence').innerHTML = html;
+    }
+
+    function generateExplicit() {
+        let a = getRandomInt(-10, 10);
+        while (a === 0) a = 3;
+        let b = getRandomInt(-20, 20);
+        
+        let html = `
+            <p>Soit la suite définie par : \\( u_n = ${a}n ${formatSignedNumber(b)} \\).</p>
+            <p><strong>Question :</strong> Prouvez qu'elle est arithmétique.</p>
+
+            <button id="btn-exp" class="btn-show-sol" onclick="toggleSol('exp')">👁️ Voir la solution</button>
+            <div id="sol-exp" class="solution-box">
+                <p>Calculons \\( u_{n+1} - u_n \\) :</p>
+                <p>\\( u_{n+1} = ${a}(n+1) ${formatSignedNumber(b)} = ${a}n + ${a} ${formatSignedNumber(b)} \\)</p>
+                <p>\\( u_{n+1} - u_n = (${a}n + ${a} ${formatSignedNumber(b)}) - (${a}n ${formatSignedNumber(b)}) = ${a} \\).</p>
+                <p>Le résultat est constant. La suite est arithmétique de raison \\( r = ${a} \\).</p>
+            </div>
+        `;
+        document.getElementById('ex-explicit').innerHTML = html;
+    }
+
+    function generateGraph() {
+        let canvas = document.getElementById('canvasGraph');
+        let ctx = canvas.getContext('2d');
+        let u0 = getRandomInt(-5, 5);
+        let r = getRandomInt(1, 4);
+        
+        document.getElementById('ex-graph-text').innerHTML = `
+            <p>Suite : \\( u_0=${u0} \\) et \\( r=${r} \\). Les points sont-ils alignés ?</p>
+        `;
+
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        let margin = 40;
+        let w = canvas.width - 2 * margin;
+        let h = canvas.height - 2 * margin;
+        let maxY = u0 + 5 * r;
+        let minY = Math.min(0, u0);
+        let rangeY = maxY - minY + 2;
+        let scaleX = w / 5;
+        let scaleY = h / rangeY;
+
+        ctx.beginPath();
+        ctx.strokeStyle = '#333';
+        ctx.lineWidth = 2;
+        ctx.moveTo(margin, margin); ctx.lineTo(margin, canvas.height - margin);
+        let yZero = canvas.height - margin - (0 - minY) * scaleY;
+        if (yZero > canvas.height - margin) yZero = canvas.height - margin;
+        if (yZero < margin) yZero = margin;
+        ctx.moveTo(margin, yZero); ctx.lineTo(canvas.width - margin, yZero);
+        ctx.stroke();
+
+        ctx.fillStyle = '#e74c3c';
+        for(let n=0; n<5; n++) {
+            let un = u0 + n * r;
+            let px = margin + n * scaleX;
+            let py = canvas.height - margin - (un - minY) * scaleY;
+            ctx.beginPath(); ctx.arc(px, py, 6, 0, 2 * Math.PI); ctx.fill();
+            ctx.fillStyle = '#000'; ctx.font = '12px Arial'; 
+            ctx.fillText('u' + n, px + 5, py - 10); 
+            ctx.fillStyle = '#e74c3c';
+        }
+    }
+
+    /* Exercice 4 VARIÉ avec différents types de suites non arithmétiques */
+    function generateCounterExample() {
+        let type = getRandomInt(0, 4); // 5 types différents
+        let c = getRandomInt(-5, 5);
+        let k = getRandomInt(2, 4);
+        let html = "";
+        let label = "";
+        
+        switch(type) {
+            case 0: // Quadratique : n² + c
+                label = "Quadratique";
+                let u0_q = c;
+                let u1_q = 1 + c;
+                let u2_q = 4 + c;
+                let diff1_q = u1_q - u0_q;
+                let diff2_q = u2_q - u1_q;
+                
+                html = `
+                    <p>Soit \\( u_n = n^2 ${formatSignedNumber(c)} \\).</p>
+                    <p><strong>Question :</strong> Est-ce une suite arithmétique ? Justifiez.</p>
+                    
+                    <button id="btn-count" class="btn-show-sol" onclick="toggleSol('count')">👁️ Voir la solution</button>
+                    <div id="sol-count" class="solution-box">
+                        <p>Calculons les premiers termes :</p>
+                        <ul>
+                            <li>\\( u_0 = 0^2 ${formatSignedNumber(c)} = ${u0_q} \\)</li>
+                            <li>\\( u_1 = 1^2 ${formatSignedNumber(c)} = ${u1_q} \\) (écart = ${diff1_q > 0 ? '+' : ''}${diff1_q})</li>
+                            <li>\\( u_2 = 2^2 ${formatSignedNumber(c)} = ${u2_q} \\) (écart = ${diff2_q > 0 ? '+' : ''}${diff2_q})</li>
+                        </ul>
+                        <p>Les écarts ne sont pas constants (\\(${diff1_q} \\neq ${diff2_q}\\)).<br>
+                        Ce n'est <strong>PAS</strong> une suite arithmétique (c'est une suite quadratique).</p>
+                    </div>
+                `;
+                break;
+                
+            case 1: // Cubique : n³ + c
+                label = "Cubique";
+                let u0_c = c;
+                let u1_c = 1 + c;
+                let u2_c = 8 + c;
+                let diff1_c = u1_c - u0_c;
+                let diff2_c = u2_c - u1_c;
+                
+                html = `
+                    <p>Soit \\( u_n = n^3 ${formatSignedNumber(c)} \\).</p>
+                    <p><strong>Question :</strong> Est-ce une suite arithmétique ? Justifiez.</p>
+                    
+                    <button id="btn-count" class="btn-show-sol" onclick="toggleSol('count')">👁️ Voir la solution</button>
+                    <div id="sol-count" class="solution-box">
+                        <p>Calculons les premiers termes :</p>
+                        <ul>
+                            <li>\\( u_0 = 0^3 ${formatSignedNumber(c)} = ${u0_c} \\)</li>
+                            <li>\\( u_1 = 1^3 ${formatSignedNumber(c)} = ${u1_c} \\) (écart = ${diff1_c > 0 ? '+' : ''}${diff1_c})</li>
+                            <li>\\( u_2 = 2^3 ${formatSignedNumber(c)} = ${u2_c} \\) (écart = ${diff2_c > 0 ? '+' : ''}${diff2_c})</li>
+                        </ul>
+                        <p>Les écarts ne sont pas constants (${diff1_c} \\neq ${diff2_c}).<br>
+                        Ce n'est <strong>PAS</strong> une suite arithmétique (c'est une suite cubique).</p>
+                    </div>
+                `;
+                break;
+                
+            case 2: // Géométrique : k^n + c
+                label = "Géométrique";
+                let u0_g = 1 + c; // k^0 = 1
+                let u1_g = k + c;
+                let u2_g = k*k + c;
+                let diff1_g = u1_g - u0_g;
+                let diff2_g = u2_g - u1_g;
+                
+                html = `
+                    <p>Soit \\( u_n = ${k}^n ${formatSignedNumber(c)} \\).</p>
+                    <p><strong>Question :</strong> Est-ce une suite arithmétique ? Justifiez.</p>
+                    
+                    <button id="btn-count" class="btn-show-sol" onclick="toggleSol('count')">👁️ Voir la solution</button>
+                    <div id="sol-count" class="solution-box">
+                        <p>Calculons les premiers termes :</p>
+                        <ul>
+                            <li>\\( u_0 = ${k}^0 ${formatSignedNumber(c)} = 1 ${formatSignedNumber(c)} = ${u0_g} \\)</li>
+                            <li>\\( u_1 = ${k}^1 ${formatSignedNumber(c)} = ${k} ${formatSignedNumber(c)} = ${u1_g} \\) (écart = ${diff1_g > 0 ? '+' : ''}${diff1_g})</li>
+                            <li>\\( u_2 = ${k}^2 ${formatSignedNumber(c)} = ${k*k} ${formatSignedNumber(c)} = ${u2_g} \\) (écart = ${diff2_g > 0 ? '+' : ''}${diff2_g})</li>
+                        </ul>
+                        <p>Les écarts ne sont pas constants (${diff1_g} \\neq ${diff2_g}).<br>
+                        Ce n'est <strong>PAS</strong> une suite arithmétique (c'est une suite géométrique de raison ${k}).</p>
+                    </div>
+                `;
+                break;
+                
+            case 3: // Fractionnaire : 1/(n+1) + c
+                label = "Fractionnaire";
+                // Utiliser n+1 pour éviter la division par zéro
+                let u0_f = 1 + c; // 1/1 = 1
+                let u1_f = Math.floor(100 * (0.5 + c)) / 100; // 1/2 = 0.5
+                let u2_f = Math.floor(100 * (0.333 + c)) / 100; // 1/3 ≈ 0.33
+                // Pour les écarts, on garde les fractions exactes
+                let diff1_f = "1/2"; // u1 - u0 = 0.5 - 1 = -0.5
+                let diff2_f = "1/6"; // u2 - u1 = 0.333 - 0.5 = -0.166...
+                
+                if(c !== 0) {
+                    diff1_f = "variable";
+                    diff2_f = "variable";
+                }
+                
+                html = `
+                    <p>Soit \\( u_n = \\dfrac{1}{n+1} ${formatSignedNumber(c)} \\).</p>
+                    <p><strong>Question :</strong> Est-ce une suite arithmétique ? Justifiez.</p>
+                    
+                    <button id="btn-count" class="btn-show-sol" onclick="toggleSol('count')">👁️ Voir la solution</button>
+                    <div id="sol-count" class="solution-box">
+                        <p>Calculons les premiers termes :</p>
+                        <ul>
+                            <li>\\( u_0 = \\dfrac{1}{1} ${formatSignedNumber(c)} = ${1+c} \\)</li>
+                            <li>\\( u_1 = \\dfrac{1}{2} ${formatSignedNumber(c)} = ${c > 0 ? c + 0.5 : c - 0.5} \\) (écart négatif)</li>
+                            <li>\\( u_2 = \\dfrac{1}{3} ${formatSignedNumber(c)} \\approx ${(1/3 + c).toFixed(2)} \\) (autre écart)</li>
+                        </ul>
+                        <p>Les différences ne sont pas constantes.<br>
+                        Ce n'est <strong>PAS</strong> une suite arithmétique (les dénominateurs changent).</p>
+                    </div>
+                `;
+                break;
+                
+            case 4: // Alternée : (-1)^n * k
+                label = "Alternée";
+                let u0_a = k; // (-1)^0 = 1
+                let u1_a = -k; // (-1)^1 = -1
+                let u2_a = k; // (-1)^2 = 1
+                
+                html = `
+                    <p>Soit \\( u_n = (-1)^n \\times ${k} \\).</p>
+                    <p><strong>Question :</strong> Est-ce une suite arithmétique ? Justifiez.</p>
+                    
+                    <button id="btn-count" class="btn-show-sol" onclick="toggleSol('count')">👁️ Voir la solution</button>
+                    <div id="sol-count" class="solution-box">
+                        <p>Calculons les premiers termes :</p>
+                        <ul>
+                            <li>\\( u_0 = (-1)^0 \\times ${k} = ${u0_a} \\)</li>
+                            <li>\\( u_1 = (-1)^1 \\times ${k} = ${u1_a} \\) (écart = ${u1_a - u0_a})</li>
+                            <li>\\( u_2 = (-1)^2 \\times ${k} = ${u2_a} \\) (écart = ${u2_a - u1_a})</li>
+                        </ul>
+                        <p>Les écarts ne sont pas constants (${u1_a - u0_a} \\neq ${u2_a - u1_a}).<br>
+                        Ce n'est <strong>PAS</strong> une suite arithmétique (la suite alterne entre ${k} et ${-k}).</p>
+                    </div>
+                `;
+                break;
+        }
+        
+        document.getElementById('suite-type-label').innerHTML = label;
+        document.getElementById('ex-counter').innerHTML = html;
+    }
+
+    function generatePBL() {
+        let initial = getRandomInt(20, 100);
+        let saving = getRandomInt(10, 30);
+        let months = getRandomInt(5, 8);
+        
+        let html = `
+            <p>Paul a ${initial} € et économise ${saving} € par mois.</p>
+            <p><strong>Question :</strong> Combien aura-t-il dans ${months} mois ?</p>
+            
+            <button id="btn-pbl" class="btn-show-sol" onclick="toggleSol('pbl')">👁️ Voir la solution</button>
+            <div id="sol-pbl" class="solution-box">
+                <p><strong>Méthode : Calculons mois par mois</strong></p>
+                <div class="step-calc">`;
+        
+        let current = initial;
+        for(let i=0; i<=months; i++) {
+            if(i === 0) {
+                html += `Mois 0 (départ) : ${current} €<br>`;
+            } else {
+                let prev = current;
+                current += saving;
+                html += `Mois ${i} : ${prev} + ${saving} = ${current} €<br>`;
+            }
+        }
+        
+        html += `</div>
+                <p>Au bout de ${months} mois, Paul aura <strong>${current} €</strong>.</p>
+                
+                <div class="schema-box">
+                    <h4>🔍 Observation du schéma :</h4>
+                    <p style="font-size:0.9em;">On a fait ${months} ajouts de ${saving} €</p>
+                    <div style="margin:15px 0; font-size:1.1em;">
+                        <span class="term-box">${initial}</span>`;
+        
+        for(let i=0; i<months; i++) {
+            html += `<span class="arrow">→(+${saving})→</span>`;
+        }
+        
+        html += `<span class="term-box" style="background:#c8e6c9;">${current}</span>
+                    </div>
+                    <p class="jump-label">Total des ajouts : ${months} × ${saving} = ${months*saving}</p>
+                    <p style="margin-top:10px; font-style:italic; color:#666;">
+                        Remarque : On aurait pu calculer directement ${initial} + ${months}×${saving} = ${current}<br>
+                        mais la méthode pas-à-pas vérifie le résultat !
+                    </p>
+                </div>
+            </div>
+        `;
+        document.getElementById('pbl-content').innerHTML = html;
+    }
+
+    function generateDrills() {
+        let container = document.getElementById('drill-exercises');
+        let html = "";
+
+        // EXERCICE A
+        let u0_a = getRandomInt(1, 10);
+        let r_a = getRandomInt(2, 5);
+        let n_a = getRandomInt(4, 7);
+        
+        html += `
+        <div style="margin-bottom:30px;">
+            <p><strong>Exercice A :</strong> suite arithmétique de raison \\( r=${r_a} \\) et \\( u_0=${u0_a} \\). 
+            Calculez \\( u_{${n_a}} \\) en détaillant tous les termes.</p>
+            
+            <button id="btn-dr1" class="btn-show-sol" onclick="toggleSol('dr1')">👁️ Voir la solution</button>
+            <div id="sol-dr1" class="solution-box">
+                <p><strong>Calculs intermédiaires :</strong></p>
+                <div class="step-calc">`;
+        
+        let val_a = u0_a;
+        for(let i=0; i<=n_a; i++) {
+            if(i === 0) {
+                html += `\\( u_${i} = ${val_a} \\)<br>`;
+            } else if(i === n_a) {
+                html += `<strong>\\( u_${i} = ${val_a} \\)</strong> ← Terme demandé<br>`;
+            } else {
+                html += `\\( u_${i} = ${val_a} \\)<br>`;
+            }
+            if(i < n_a) val_a += r_a;
+        }
+        
+        html += `</div>
+                
+                <div class="schema-box">
+                    <h4>🔗 Schéma des sauts :</h4>
+                    <p>De \\( u_0 \\) à \\( u_${n_a} \\), il y a ${n_a} "sauts" de \\( ${r_a} \\)</p>
+                    <div style="margin:15px 0; font-family:monospace; font-size:1.2em;">
+                        <span class="term-box">${u0_a}</span>`;
+        
+        let curr = u0_a;
+        for(let i=1; i<=n_a; i++) {
+            curr += r_a;
+            html += `<span style="color:#d32f2f; font-weight:bold;">→(+${r_a})→</span>`;
+            if(i === n_a) {
+                html += `<span class="term-box" style="background:#ffeb3b; border-color:#f57f17;">${curr}</span>`;
+            } else {
+                html += `<span class="term-box" style="opacity:${0.5 + i/(2*n_a)};">${curr}</span>`;
+            }
+        }
+        
+        html += `</div>
+                    <p style="background:#fff9c4; padding:8px; border-radius:4px; margin-top:10px;">
+                        <strong>Constat :</strong> On a fait ${n_a} ajouts de ${r_a}.<br>
+                        <em>(Formule directe interdite dans le calcul : ${u0_a} + ${n_a}×${r_a} = ${curr})</em>
+                    </p>
+                </div>
+            </div>
+        </div>`;
+
+        // EXERCICE B
+        let p_b = getRandomInt(2, 4);
+        let up_b = getRandomInt(10, 25);
+        let r_b = getRandomInt(3, 6);
+        let n_b = p_b + getRandomInt(3, 5);
+        let nbSteps = n_b - p_b;
+        
+        html += `
+        <div style="margin-bottom:30px;">
+            <p><strong>Exercice B :</strong> suite arithmétique de raison \\( r=${r_b} \\). 
+            On sait que \\( u_${p_b}=${up_b} \\). Calculez \\( u_${n_b} \\).</p>
+            
+            <button id="btn-dr2" class="btn-show-sol" onclick="toggleSol('dr2')">👁️ Voir la solution</button>
+            <div id="sol-dr2" class="solution-box">
+                <p><strong>Calculs progressifs à partir de \\( u_${p_b} \\) :</strong></p>
+                <div class="step-calc">`;
+        
+        let val_b = up_b;
+        html += `Départ : \\( u_${p_b} = ${val_b} \\)<br>`;
+        for(let i=p_b+1; i<=n_b; i++) {
+            let prev = val_b;
+            val_b += r_b;
+            html += `\\( u_${i} = ${prev} + ${r_b} = ${val_b} \\)<br>`;
+        }
+        
+        html += `</div>
+                <p>Résultat : \\( u_${n_b} = ${val_b} \\)</p>
+                
+                <div class="schema-box" style="background:#f3e5f5; border-color:#9c27b0;">
+                    <h4>🔗 Schéma de la distance entre \\( u_${p_b} \\) et \\( u_${n_b} \\) :</h4>
+                    <p>Nombre d'intervalles : \\( ${n_b} - ${p_b} = ${nbSteps} \\)</p>
+                    <div style="margin:15px 0; overflow-x:auto;">`;
+        
+        html += `<div style="display:inline-block; text-align:center; margin:0 3px;">
+                    <span class="term-box">${up_b}</span><br>
+                    <small style="color:#666;">\\( u_${p_b} \\)</small>
+                 </div>`;
+        
+        let currB = up_b;
+        for(let i=p_b+1; i<=n_b; i++) {
+            currB += r_b;
+            let isLast = (i === n_b);
+            html += `<span style="color:#d32f2f; font-weight:bold;">→(+${r_b})→</span>
+                     <div style="display:inline-block; text-align:center; margin:0 3px;">
+                        <span class="term-box" style="${isLast ? 'background:#ffeb3b; border-color:#f57f17;' : ''}">${currB}</span><br>
+                        <small style="color:#666;">\\( u_${i} \\)</small>
+                     </div>`;
+        }
+        
+        html += `</div>
+                    <p class="jump-label">Total ajouté : ${nbSteps} × ${r_b} = ${nbSteps*r_b}</p>
+                    <p style="background:#fff; padding:8px; border-radius:4px; margin-top:10px; border:1px dashed #9c27b0;">
+                        <strong>Observation :</strong> On a fait ${nbSteps} pas de ${r_b}.<br>
+                        <em>Constat final (formule générale) : 
+                        \\( u_${n_b} = u_${p_b} + ${nbSteps} \\times ${r_b} = ${up_b} + ${nbSteps*r_b} = ${val_b} \\)</em>
+                    </p>
+                </div>
+            </div>
+        </div>`;
+
+        container.innerHTML = html;
+    }
+
+    let modal = document.getElementById("copyrightModal");
+    function openModal() { modal.style.display = "block"; }
+    function closeModal() { modal.style.display = "none"; }
+    window.onclick = function(e) { if (e.target == modal) closeModal(); }
+
+    window.onload = generateContent;
+</script>
+
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h437","r27","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>
+
+

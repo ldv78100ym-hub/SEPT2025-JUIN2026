@@ -1,0 +1,444 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Le projet expérimental et numérique</title>
+    
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            line-height: 1.6;
+            color: #333;
+            background-color: #f4f7f6;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 1100px;
+            margin: 0 auto;
+        }
+        header {
+            text-align: center;
+            background-color: #2c3e50;
+            color: white;
+            padding: 30px 20px;
+            border-radius: 8px;
+            margin-bottom: 30px;
+        }
+        h1 { margin: 0; font-size: 2.5em; }
+        h2 { color: #2980b9; border-bottom: 2px solid #bdc3c7; padding-bottom: 10px; margin-top: 30px;}
+        h3 { color: #16a085; }
+        .section {
+            background: white;
+            padding: 25px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+        }
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+        }
+        .card {
+            background: #fdfdfd;
+            border-left: 4px solid #3498db;
+            padding: 15px;
+            border-radius: 4px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 15px;
+        }
+        th, td {
+            padding: 12px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+        th { background-color: #2980b9; color: white; }
+        .canvas-container {
+            text-align: center;
+            margin-top: 20px;
+        }
+        canvas {
+            background-color: white;
+            border: 1px solid #eaeaea;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .latex-box {
+            background-color: #ecf0f1;
+            padding: 10px;
+            border-radius: 5px;
+            text-align: center;
+            margin: 10px 0;
+        }
+        /* Classe ajoutée pour l'intégration des images */
+        .img-fluid {
+            max-width: 100%;
+            height: auto;
+            border-radius: 5px;
+            margin-top: 10px;
+            margin-bottom: 10px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+            display: block;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <h1>Le projet expérimental et numérique</h1>
+        <p>Lycée Léonard De Vinci | Année 2025-2026</p>
+    </header>
+
+    <div class="section">
+        <h2>1. Les objectifs de la démarche scientifique</h2>
+        <p>Le projet vise à se confronter à la pratique d'une démarche scientifique structurée selon les étapes suivantes :</p>
+        <ol>
+            <li><strong>Problématique et hypothèses</strong></li>
+            <li><strong>Expérience et Résultats</strong></li>
+            <li><strong>Interprétation et Conclusion</strong></li>
+        </ol>
+    </div>
+
+    <div class="section">
+        <h2>2. Méthodologie : Comment procéder ?</h2>
+        <p>Le travail s'effectue obligatoirement par groupe de 3 élèves. La démarche repose sur :</p>
+        <ul>
+            <li>L'utilisation d'un capteur durant l'expérimentation (ex: Arduino, capteur du téléphone via Fizziq, microbit, caméra thermique, thermomètre, etc.).
+                <center><img src="image_caaf81.png" alt="Exemple de montage Arduino avec capteurs et actionneurs" class="img-fluid" style="max-width: 400px;"></center>
+            </li>
+            <li>L'acquisition numérique de données en réalisant plusieurs acquisitions pour tester différentes conditions, différents capteurs et vérifier la répétabilité.
+                <center><img src="image_caaff9.png" alt="Tableau de données d'acquisition météo" class="img-fluid"></center>
+            </li>
+            <li>La présentation, le traitement et l'interprétation des données via l'utilisation d'outils statistiques et le choix d'une représentation graphique adaptée.
+                
+            </li>
+        </ul>
+        <center>
+        	<div class="canvas-container">
+            		<h3>Exemple de traitement de données</h3>
+            		<center><img src="image_cb0197.png" alt="Traitement des données et graphique sur tableur" class="img-fluid" style="max-width: 400px;"></center>
+            		<p><em>Représentation visuelle des acquisitions de données à l'aide d'outils statistiques.</em></p>
+        	</div>
+	</center>
+    </div>
+
+    <div class="section">
+        <h2>3. Idées de projets et thématiques</h2>
+        <div class="grid">
+            <div class="card">
+                <h3>Physique & Environnement</h3>
+                <ul>
+                    <li><strong>Albédo :</strong> Mesure de la température de plusieurs matériaux de couleurs différentes exposés au soleil.
+                        <img src="image_cb01fc.png" alt="Schéma de l'Albédo" class="img-fluid">
+                        <div class="latex-box">Exemple de formulation mathématique de l'Albédo : $$\alpha = \frac{E_{reflechie}}{E_{incidente}}$$</div>
+                    </li>
+                    <li><strong>Impact du CO2 :</strong> Mesure du pH dans diverses solutions selon le taux de CO2 pour étudier l'acidification des océans.<br>
+			<img src="image_cb01gc.png" alt="Schéma de l'Albédo" class="img-fluid">
+                    <div class="latex-box">Lien avec le pH : $$pH = -\log_{10}([H^+])$$</div></li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Biologie & Santé</h3>
+                <ul>
+                    <li><strong>Germination :</strong> Établir un lien entre la germination des plantes et la luminosité.
+                        <img src="image_cb01da.png" alt="Germination des plantes" class="img-fluid">
+                    </li>
+                    <li><strong>Effort et température :</strong> Mesure de l'évolution de la température de différentes parties du corps lors d'efforts physiques.
+                        <img src="image_cb0238.png" alt="Caméra thermique montrant l'effort et la température" class="img-fluid">
+                    </li>
+		    <li><strong>Impact du CO2 dans l’acidification des océans :</strong> Mesure du taux de CO2 dans les salles de classe, étude du renouvellement de l'air et de la nécessité d'aérer.
+			<img src="image_cb0768.png" alt="Impact du CO2 dans l’acidification des océans" class="img-fluid">
+                    </li>
+                </ul>
+            </div>
+            <div class="card">
+                <h3>Acoustique & Ondes</h3>
+                <ul>
+                    <li><strong>Silence je travaille :</strong> Mesure de différents niveaux sonores dans le Lycée selon l'horaire et l'endroit.
+                        <img src="image_cb02ae.png" alt="Affiche Silence je travaille" class="img-fluid">
+                    </li>
+                    <li><strong>Tasse et Fréquence :</strong> Mesure des fréquences fondamentales des sons émis lors du tapotement du fond d'une tasse de café.
+                        <img src="image_cb055d.png" alt="Tasse de café" class="img-fluid">
+                    </li>
+                    <li><strong>Chladni :</strong> Faire le lien entre la forme du plateau, la fréquence et la figure géométrique du son.</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    <div class="section">
+        <h2>Projets d'établissement en cours</h2>
+        <div class="grid">
+            <div class="card">
+                <ul>
+                    <li><strong>La Ruche :</strong> Comparer plusieurs sites propices dans l'enceinte du lycée (favoriser l'envol, éviter les extrêmes) et identifier les paramètres nécessaires à la bonne santé des abeilles en testant des capteurs.
+			<img src="image_dhg65.png" alt="Qualité de l'air intérieur" class="img-fluid">
+			<ul>
+  <li><strong>Comparer plusieurs sites propices</strong> dans l'enceinte du lycée.</li>
+  <li><strong>Identifier les paramètres nécessaires</strong> à une bonne situation de la ruche (favoriser l'envol des abeilles, éviter les extrêmes climatiques...).</li>
+  <li><strong>Surveiller la santé de la colonie</strong> en identifiant les paramètres biologiques et environnementaux essentiels.</li>
+  <li><strong>Construire et tester des capteurs adaptés</strong> pour le suivi technique.</li>
+  <li><strong>Mesurer la production de miel</strong> de manière précise.</li>
+</ul>
+		    </li>
+		</ul>
+	    </div>
+	    <div class="card">
+		<ul>
+                    <li><strong>Projet Basse Vision :</strong> Installer au sein du lycée un système permettant à des personnes malvoyantes de se repérer à l'aide de bracelets émetteurs et de boîtiers.
+			<img src="image_dhg76.png" alt="Qualité de l'air intérieur" class="img-fluid">
+			<ul>
+  <li>Les personnes porteraient un <strong>bracelet émetteur</strong> comportant un/plusieurs boutons <strong>déclenchant une réponse</strong> indiquant la localisation et provenant de boîtiers situés à différents endroits du lycée.</li>
+  <li>Quel est le <strong>niveau sonore nécessaire</strong> pour que la réponse des boîtiers soit <strong>audible</strong> quel que soit le moment de la journée ?</li>
+  <li>Suite à la sensibilisation réalisée avec l'association BruitParif : le niveau sonore dans le lycée (Couloirs ? Cantine ? Salle de classe ?) est-il <strong>satisfaisant</strong> ?</li>
+	</ul>
+		    </li>
+		</ul>
+	    </div>
+	    <div class="card">
+		<ul>
+                    <li><strong>Qualité de l'air :</strong> Mesure du taux de CO2 dans les salles de classe, étude du renouvellement de l'air et de la nécessité d'aérer.
+                        <img src="image_dhg87.png" alt="Qualité de l'air intérieur" class="img-fluid">
+			<ul>
+  <li>Quelle est la <strong>qualité de l'air</strong> dans les salles de classe <strong>avant / après cours</strong> ?</li>
+  <li>Faut-il <strong>aérer les salles de classe</strong> ? À quelle <strong>fréquence</strong> ?</li>
+  <li><strong>Définir</strong> la qualité de l'air.</li>
+  <li><strong>Identifier les paramètres</strong> qui peuvent varier.</li>
+</ul>
+                    </li>
+                </ul>
+            </div>
+	</div>
+    </div>
+
+
+
+
+
+
+
+
+
+
+
+
+
+    <div class="section">
+        <h2>4. Par où commencer ?</h2>
+        <ol>
+            <li><strong>S'organiser :</strong> Former un groupe de 3 ou 4 élèves.</li>
+            <li><strong>Brainstorming :</strong> Trouver une idée séduisante, y associer des mots spontanés, trouver un paramètre mesurable et lui associer un capteur pour formuler une problématique.</li>
+            <li><strong>Validation :</strong> Choisir un projet et envoyer un mail via l'ENT à votre professeur en indiquant le nom des élèves et le titre du projet. Attention : Premier arrivé, premier servi !</li>
+            <li><strong>Suivi :</strong> Tenir un carnet de bord pour écrire votre avancée séance après séance.</li>
+        </ol>
+    </div>
+
+    <div class="section">
+        <h2>5. Impact et Évaluation</h2>
+        <p>Ce projet sert d'entraînement pour le grand oral de terminale et inclut la réalisation d'un poster scientifique pour communiquer au sein de l'établissement.</p>
+        <table>
+            <thead>
+                <tr>
+                    <th>Critère d'évaluation</th>
+                    <th>Points</th>
+                </tr>
+            </thead>
+            <tbody>
+                <tr>
+                    <td>Investissement (individuel et du groupe)</td>
+                    <td>20</td>
+                </tr>
+                <tr>
+                    <td>Poster scientifique</td>
+                    <td>20</td>
+                </tr>
+                <tr>
+                    <td>Présentation orale (10 min de présentation + 5-10 min de discussion avec le jury)</td>
+                    <td>20</td>
+                </tr>
+            </tbody>
+        </table>
+    </div>
+
+</div>
+
+<script>
+    window.onload = function() {
+        const canvas = document.getElementById('statChart');
+        const ctx = canvas.getContext('2d');
+        
+        const data = [
+            { label: "Acquisition 1", value: 30, color: "#3498db" },
+            { label: "Acquisition 2", value: 20, color: "#2ecc71" },
+            { label: "Acquisition 3", value: 25, color: "#e74c3c" },
+            { label: "Acquisition 4", value: 25, color: "#f1c40f" }
+        ];
+
+        let total = data.reduce((sum, item) => sum + item.value, 0);
+        let startAngle = 0;
+        let centerX = canvas.width / 2;
+        let centerY = canvas.height / 2;
+        let radius = Math.min(centerX, centerY) - 20;
+
+        data.forEach(item => {
+            let sliceAngle = (item.value / total) * 2 * Math.PI;
+            
+            ctx.beginPath();
+            ctx.moveTo(centerX, centerY);
+            ctx.arc(centerX, centerY, radius, startAngle, startAngle + sliceAngle);
+            ctx.closePath();
+            ctx.fillStyle = item.color;
+            ctx.fill();
+            
+            ctx.lineWidth = 2;
+            ctx.strokeStyle = "#ffffff";
+            ctx.stroke();
+
+            startAngle += sliceAngle;
+        });
+
+        ctx.font = "14px Arial";
+        ctx.fillStyle = "#333";
+        ctx.textAlign = "center";
+        ctx.fillText("Répartition des données acquises", centerX, canvas.height - 5);
+    };
+</script>
+
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h031","r07","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

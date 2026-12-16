@@ -1,0 +1,1087 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S4 : Algorithme d'Euclide et Théorème de Bézout</title>
+    
+    <script type="text/javascript" id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <script>
+        // Configuration MathJax pour les délimiteurs LaTeX
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']], 
+                displayMath: [['$$', '$$'], ['\\[', '\\]']] 
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+
+        // --- ENONCÉS DES THÉORÈMES ---
+        const THEOREMS = {
+            'division_euclidienne': {
+                title: "Théorème de la Division Euclidienne",
+                content: "<p>Pour tout entier naturel $a$ et tout entier naturel non nul $b$, il existe un unique couple d'entiers $(q, r)$ tel que :</p>$$\\mathbf{a = bq + r} \\quad \\text{avec} \\quad \\mathbf{0 \\le r < b}$$<p>Dans l'Algorithme d'Euclide, cette étape est répétée en utilisant le diviseur ($b$) comme nouveau dividende et le reste ($r$) comme nouveau diviseur.</p>"
+            },
+            'pgcd_recursive': {
+                title: "Propriété du PGCD (Lemme d'Euclide)",
+                content: "<p>Si $a = bq + r$, alors le Plus Grand Commun Diviseur (PGCD) de $a$ et $b$ est égal au PGCD de $b$ et $r$.</p>$$\\mathbf{\\text{PGCD}(a, b) = \\text{PGCD}(b, r)}$$<p>Cette propriété garantit que le $\\text{PGCD}$ est le dernier reste non nul de l'algorithme d'Euclide.</p>"
+            },
+            'bezout_identity': {
+                title: "Identité de Bézout (Théorème d'Euclide Étendu)",
+                content: "<p>Soient $a$ et $b$ deux entiers relatifs non nuls. Il existe deux entiers relatifs $u$ et $v$ tels que :</p>$$\\mathbf{au + bv = \\text{PGCD}(a, b)}$$<p>Le $\\text{PGCD}(a, b)$ peut donc toujours être exprimé comme une <strong>combinaison linéaire</strong> de $a$ et $b$.</p>"
+            },
+            'bezout_coprime': {
+                title: "Théorème de Bézout (Cas des Nombres Premiers entre eux)",
+                content: "<p>Deux entiers $a$ et $b$ sont <strong>premiers entre eux</strong> si et seulement s'il existe des entiers relatifs $u$ et $v$ tels que :</p>$$\\mathbf{au + bv = 1}$$"
+            }
+        };
+
+        // --- FONCTIONS UTILITAIRES MATHÉMATIQUES (PGCD, Bézout & Fibonacci) ---
+        
+        /**
+         * Calcule le PGCD de deux nombres.
+         */
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b) {
+                [a, b] = [b, a % b];
+            }
+            return a;
+        }
+        
+        /**
+         * Algorithme d'Euclide Étendu (données).
+         * Retourne {pgcd: d, u: u0, v: v0, steps: []} tel que a*u0 + b*v0 = d.
+         */
+        function extendedEuclide(numA, numB) {
+            const A = Math.abs(numA);
+            const B = Math.abs(numB);
+
+            let u_A = 1, v_A = 0;
+            let u_B = 0, v_B = 1;
+            
+            let R_prev = A;
+            let R_curr = B;
+            
+            let u_final = 0;
+            let v_final = 0;
+            let d_val = B;
+
+            const steps = []; // Stockage des étapes pour la solution détaillée
+
+            while (R_curr !== 0) {
+                let Q = Math.floor(R_prev / R_curr);
+                let R_next = R_prev % R_curr;
+                
+                // Stockage de l'étape de division pour la solution
+                steps.push({
+                    R_prev, R_curr, Q, R_next,
+                    U_next: u_A - Q * u_B, 
+                    V_next: v_A - Q * v_B 
+                });
+                
+                let U_next = u_A - Q * u_B;
+                let V_next = v_A - Q * v_B;
+                
+                d_val = R_curr;
+                u_final = u_B;
+                v_final = v_B;
+
+                R_prev = R_curr;
+                R_curr = R_next;
+                u_A = u_B;
+                v_A = v_B;
+                u_B = U_next;
+                v_B = V_next;
+            }
+            
+            // Correction des signes pour Bézout
+            if (numA < 0) u_final = -u_final;
+            if (numB < 0) v_final = -v_final;
+            
+            // Correction des cas où A ou B sont zéro
+             if (B === 0) {
+                u_final = (numA === 0) ? 0 : (numA > 0 ? 1 : -1);
+                v_final = 0;
+                d_val = A;
+            }
+            if (A === 0) {
+                u_final = 0;
+                v_final = (numB === 0) ? 0 : (numB > 0 ? 1 : -1);
+                d_val = B;
+            }
+            
+            return {pgcd: d_val, u: u_final, v: v_final, steps: steps};
+        }
+        
+        /**
+         * Calcule le n-ième nombre de Fibonacci.
+         */
+        function fibonacci(n) {
+            if (n <= 0) return 0;
+            if (n === 1) return 1;
+            
+            let a = 0, b = 1, temp;
+            for (let i = 2; i <= n; i++) {
+                temp = a + b;
+                a = b;
+                b = temp;
+            }
+            return b;
+        }
+
+        // --- FONCTIONS DE GÉNÉRATION DE SOLUTION DÉTAILLÉE ---
+
+        /**
+         * Génère les étapes détaillées pour l'Algorithme d'Euclide (Ex 1 & 2).
+         */
+        function generateEuclideSteps(numA, numB) {
+            let html = `<h4>Étapes de l'Algorithme d'Euclide</h4>`;
+            html += `<p>Pour calculer $\\text{PGCD}(${numA}, ${numB})$, nous appliquons successivement la <strong>Division Euclidienne</strong> (voir ${createTheoremButton('division_euclidienne')}) :</p>`;
+
+            let a = numA;
+            let b = numB;
+            let d = a;
+
+            html += `<div style="padding-left: 20px;">`;
+            
+            while (b !== 0) {
+                let q = Math.floor(a / b);
+                let r = a % b;
+                d = b; // Le PGCD est le dernier diviseur non nul
+
+                html += `<p class="euclide-step">$$\\mathbf{${a} = ${b} \\times ${q} + ${r}}$$</p>`;
+
+                if (r !== 0) {
+                    html += `<p style="margin-top: -10px;"><small style="color:gray;">Propriété : $\\text{PGCD}(${a}, ${b}) = \\text{PGCD}(${b}, ${r})$ (voir ${createTheoremButton('pgcd_recursive')}).</small></p>`;
+                } else {
+                    html += `<p style="margin-top: -10px;">Le reste est nul. Le $\\text{PGCD}$ est le dernier reste non nul, soit $\\mathbf{${d}}$ (qui était le diviseur à cette étape).</p>`;
+                }
+                
+                a = b;
+                b = r;
+            }
+            
+            html += `</div>`;
+            html += `<hr style="margin-top: 15px;">`;
+            html += `<h4>Conclusion</h4>`;
+            html += `<p>Le dernier reste non nul est ${d}. Par conséquent, $\\mathbf{\\text{PGCD}(${numA}, ${numB}) = ${d}}$.</p>`;
+            
+            return html;
+        }
+        
+        /**
+         * Génère les étapes détaillées pour l'Algorithme d'Euclide Étendu (Bézout) (Ex 4 & 5).
+         */
+        function generateBeZoutSteps(numA, numB) {
+            const {pgcd: d, u: u_final, v: v_final} = extendedEuclide(numA, numB);
+            
+            let html = `<h4>Étape 1 : Algorithme d'Euclide pour trouver $\\text{PGCD}(${numA}, ${numB})$</h4>`;
+            
+            // Recalcul des étapes de division pour l'affichage (sans la complexité de l'Euclide étendu)
+            let a = numA;
+            let b = numB;
+            const divisions = [];
+            while (b !== 0) {
+                let q = Math.floor(a / b);
+                let r = a % b;
+                divisions.push({a, b, q, r});
+                a = b;
+                b = r;
+            }
+            
+            // 1. Étapes de division
+            html += `<div style="padding-left: 20px;">`;
+            divisions.forEach(step => {
+                html += `<p class="euclide-step">$$\\mathbf{${step.a} = ${step.b} \\times ${step.q} + ${step.r}}$$</p>`;
+            });
+            html += `<p>Le $\\text{PGCD}$ est le dernier reste non nul, donc $\\mathbf{d = ${d}}$.</p></div>`;
+            
+            html += `<hr style="margin-top: 15px;">`;
+            html += `<h4>Étape 2 : Remontée des divisions (Identité de Bézout)</h4>`;
+            html += `<p>Nous réécrivons chaque division pour exprimer le reste $r$ en fonction des termes précédents (voir ${createTheoremButton('bezout_identity')}).</p>`;
+
+            // Génération simplifiée du résultat final
+            html += `<p style="padding: 10px; border: 1px dashed #0d47a1; background-color: #f3f7ff;">Le processus de substitution successive des restes non nuls permet d'arriver à l'identité de Bézout :</p>`;
+
+            html += `<p class="bezout-step">$$\\mathbf{${d} = ${numA} \\times (${u_final}) + ${numB} \\times (${v_final})}$$</p>`;
+
+            html += `<hr style="margin-top: 15px;">`;
+            html += `<h4>Conclusion</h4>`;
+            html += `<p>Nous avons obtenu l'identité de Bézout : $${numA}u + ${numB}v = ${d}$.</p>`;
+            html += `<p>Les coefficients sont $\\mathbf{u = ${u_final}}$ et $\\mathbf{v = ${v_final}}$.</p>`;
+            html += `<p><small style="color:gray;">Vérification : $${numA} \\times (${u_final}) + ${numB} \\times (${v_final}) = ${numA*u_final + numB*v_final}$</small></p>`;
+            
+            return html;
+        }
+
+        /**
+         * Génère les étapes pour le cas des nombres de Fibonacci (pire cas Euclide) (Ex 6).
+         */
+        function generateFibonacciSteps(numA, numB, n_index) {
+            let html = `<h4>Propriété de la Suite de Fibonacci</h4>`;
+            html += `<p>Les termes consécutifs de la suite de Fibonacci sont toujours <strong>premiers entre eux</strong>. $\\text{PGCD}(F_{n+1}, F_n) = 1$.</p>`;
+            
+            html += `<hr style="margin-top: 15px;">`;
+            html += `<h4>Algorithme d'Euclide (Pire cas)</h4>`;
+            html += `<p>Pour $a=F_{${n_index+1}} = ${numA}$ et $b=F_{${n_index}} = ${numB}$, l'algorithme d'Euclide s'écrit :</p>`;
+            html += `<div style="padding-left: 20px;">`;
+            
+            let a = numA;
+            let b = numB;
+            let stepsCount = 0;
+
+            // F_n = 1 * F_{n-1} + F_{n-2}
+            while (b !== 0) {
+                let r = a % b;
+                
+                // Le quotient est toujours 1 
+                let q = Math.floor(a / b); 
+
+                html += `<p class="euclide-step">$$\\mathbf{${a} = ${b} \\times ${q} + ${r}}$$</p>`;
+                
+                a = b;
+                b = r;
+                stepsCount++;
+
+                if (a === 1 && b === 0) break;
+            }
+            
+            html += `</div>`;
+            html += `<hr style="margin-top: 15px;">`;
+            html += `<h4>Conclusion</h4>`;
+            html += `<p>Le $\\text{PGCD}$ est le dernier reste non nul, soit $\\mathbf{1}$.</p>`;
+            html += `<p>L'algorithme a pris $\\mathbf{${stepsCount - 1}}$ étapes (divisions) pour trouver le PGCD. Ce nombre est le maximum (cas de Lamé) pour des nombres de cette taille.</p>`;
+            
+            return html;
+        }
+        
+
+        // --- FONCTIONS DE GÉNÉRATION D'EXERCICES (MISE À JOUR) ---
+        
+        /**
+         * Génère un problème aléatoire pour l'Algorithme d'Euclide.
+         * Correction : Utilise l'ID correct ('exN-numbers') pour cibler le paragraphe de l'énoncé.
+         */
+        function generateNewEuclideProblem(boxId, min, max, allowZero = false) {
+            let numA, numB;
+            do {
+                numA = Math.floor(Math.random() * (max - min + 1)) + min;
+                numB = Math.floor(Math.random() * (max - min + 1)) + min;
+                if (numA < numB) {
+                    [numA, numB] = [numB, numA];
+                }
+            } while (numA === numB || (!allowZero && (numA === 0 || numB === 0)) || numA === 0);
+
+            if (max - min <= 50) {
+                 if (numA / numB < 2) {
+                     numA = numA * 2;
+                 }
+            }
+            
+            const container = document.getElementById(boxId);
+            container.dataset.numA = numA;
+            container.dataset.numB = numB;
+            
+            // FIX: Détermine l'ID correct pour le paragraphe de l'énoncé ('ex1-numbers' ou 'ex2-numbers')
+            const numberId = boxId.replace('container-', '') + '-numbers'; 
+
+            document.getElementById(numberId).innerHTML = `On considère $a=${numA}$ et $b=${numB}$. Appliquer l'algorithme d'Euclide pour trouver $\\text{PGCD}(a, b)$.`;
+            
+            // Cache les solutions et indications précédentes
+            resetHelpButtons(boxId);
+            
+            // Génère la solution détaillée et la place dans le conteneur
+            let solHTML = generateEuclideSteps(numA, numB);
+            document.getElementById(`${boxId}-sol1`).innerHTML = solHTML;
+
+            if (window.MathJax) {
+                // FIX: Utilise l'ID correct pour MathJax
+                MathJax.typeset([document.getElementById(numberId), document.getElementById(`${boxId}-sol1`)]);
+            }
+        }
+        
+        /**
+         * Génère un problème aléatoire pour l'Algorithme d'Euclide ÉTENDU (Bézout).
+         */
+        function generateNewBeZoutProblem() {
+            const boxId = 'container-ex4';
+            let numA, numB;
+            const min = 20, max = 200;
+            
+            do {
+                numA = Math.floor(Math.random() * (max - min + 1)) + min;
+                numB = Math.floor(Math.random() * (max - min + 1)) + min;
+                if (numA < numB) [numA, numB] = [numB, numA];
+            } while (numA === numB || numA === 0 || numB === 0 || gcd(numA, numB) === 1); 
+
+            const container = document.getElementById(boxId);
+            container.dataset.numA = numA;
+            container.dataset.numB = numB;
+
+            document.getElementById('ex4-numbers').innerHTML = `On considère $a=${numA}$ et $b=${numB}$. Trouver les coefficients $u$ et $v$ tels que $\\mathbf{${numA}u + ${numB}v = \\text{PGCD}(${numA}, ${numB})}$.`;
+            
+            resetHelpButtons(boxId);
+
+            // Génère la solution détaillée et la place dans le conteneur
+            let solHTML = generateBeZoutSteps(numA, numB);
+            document.getElementById('help-ex4-sol1').innerHTML = solHTML;
+            
+            if (window.MathJax) {
+                MathJax.typeset([document.getElementById('ex4-numbers'), document.getElementById('help-ex4-sol1')]);
+            }
+        }
+        
+        /**
+         * Génère un problème aléatoire pour le cas des nombres premiers entre eux.
+         */
+        function generateNewBeZoutCoprimeProblem() {
+            const boxId = 'container-ex5';
+            let numA, numB;
+            const min = 5, max = 50;
+            
+            do {
+                numA = Math.floor(Math.random() * (max - min + 1)) + min;
+                numB = Math.floor(Math.random() * (max - min + 1)) + min;
+                if (numA < numB) [numA, numB] = [numB, numA];
+            } while (numA === numB || numA === 0 || numB === 0 || gcd(numA, numB) !== 1); 
+
+            const container = document.getElementById(boxId);
+            container.dataset.numA = numA;
+            container.dataset.numB = numB;
+
+            document.getElementById('ex5-numbers').innerHTML = `Montrer que $a=${numA}$ et $b=${numB}$ sont premiers entre eux et trouver les coefficients $u$ et $v$ tels que $\\mathbf{${numA}u + ${numB}v = 1}$.`;
+            
+            resetHelpButtons(boxId);
+
+            // Génère la solution détaillée et la place dans le conteneur
+            let solHTML = generateBeZoutSteps(numA, numB); // Utilise la même fonction de Bézout
+            solHTML += `<p class="alert-info" style="border-left: 5px solid #0d47a1; padding: 10px; background-color: #e6f7ff; margin-top: 15px;">Note : Le cas $\\text{PGCD}=1$ est une application directe du ${createTheoremButton('bezout_coprime')}.</p>`;
+
+            document.getElementById('help-ex5-sol1').innerHTML = solHTML;
+            
+            if (window.MathJax) {
+                MathJax.typeset([document.getElementById('ex5-numbers'), document.getElementById('help-ex5-sol1')]);
+            }
+        }
+        
+        /**
+         * Génère un problème basé sur deux nombres de Fibonacci consécutifs (pire cas d'Euclide).
+         */
+        function generateNewFibonacciProblem() {
+            const boxId = 'container-ex6';
+            const minIndex = 7;
+            const maxIndex = 14;
+            
+            const n = Math.floor(Math.random() * (maxIndex - minIndex + 1)) + minIndex;
+            
+            const Fn = fibonacci(n);
+            const Fn_plus_1 = fibonacci(n + 1);
+
+            const numA = Fn_plus_1;
+            const numB = Fn;
+            
+            const container = document.getElementById(boxId);
+            container.dataset.numA = numA;
+            container.dataset.numB = numB;
+            container.dataset.indexN = n;
+
+            document.getElementById('ex6-numbers').innerHTML = `Soient $a=F_{${n+1}} = ${numA}$ et $b=F_{${n}} = ${numB}$ (deux termes consécutifs de la suite de Fibonacci). Appliquer l'algorithme d'Euclide.`;
+            
+            resetHelpButtons(boxId);
+
+            // Génère la solution détaillée et la place dans le conteneur
+            let solHTML = generateFibonacciSteps(numA, numB, n);
+            document.getElementById('help-ex6-sol1').innerHTML = solHTML;
+            
+            if (window.MathJax) {
+                MathJax.typeset([document.getElementById('ex6-numbers'), document.getElementById('help-ex6-sol1')]);
+            }
+        }
+
+
+        // --- FONCTIONS D'AFFICHAGE (MISE À JOUR) ---
+        
+        /**
+         * Crée le bouton pour afficher l'énoncé d'un théorème.
+         */
+        function createTheoremButton(theoremKey) {
+            const theorem = THEOREMS[theoremKey];
+            return `<button 
+                        onclick="showTheorem('${theoremKey}')" 
+                        class="btn-theorem" 
+                        data-theorem-key="${theoremKey}"
+                        title="Afficher l'énoncé du ${theorem.title}">
+                        Théorème : ${theorem.title}
+                    </button>`;
+        }
+        
+        /**
+         * Affiche l'énoncé du théorème dans la pop-up dédiée.
+         */
+        function showTheorem(theoremKey) {
+            const theorem = THEOREMS[theoremKey];
+            if (!theorem) return;
+
+            const modal = document.getElementById('theoremModal');
+            document.getElementById('theoremTitle').textContent = theorem.title;
+            document.getElementById('theoremContent').innerHTML = theorem.content;
+            
+            modal.style.display = 'block';
+
+            // Assure le rendu MathJax après l'affichage du modal
+            if (window.MathJax) {
+                MathJax.typeset([document.getElementById('theoremContent')]);
+            }
+        }
+        
+        /**
+         * Fonction utilitaire pour basculer l'affichage de l'aide/solution.
+         */
+        function toggleHelp(button, contentId, defaultText) {
+            const contentDiv = document.getElementById(contentId);
+            const isVisible = contentDiv.style.display === 'block';
+
+            if (isVisible) {
+                contentDiv.style.display = 'none';
+                button.textContent = defaultText;
+                button.classList.remove('active');
+            } else {
+                const parentBox = button.closest('.question-box');
+                const contentClass = contentId.endsWith('ind1') ? '.help-indication' : '.help-solution';
+                
+                // Cache les autres contenus du même type
+                parentBox.querySelectorAll(`${contentClass}`).forEach(div => {
+                    if (div.id !== contentId) {
+                        div.style.display = 'none';
+                    }
+                });
+                
+                // Réinitialise les textes des autres boutons du même type
+                parentBox.querySelectorAll('.help-button-action').forEach(btn => {
+                    const btnContentId = btn.dataset.contentId;
+                    const isSameType = (contentId.endsWith('ind1') && btnContentId.endsWith('ind1')) ||
+                                       (contentId.endsWith('sol1') && btnContentId.endsWith('sol1'));
+
+                    if (btn !== button && isSameType) {
+                         btn.textContent = defaultText;
+                         btn.classList.remove('active');
+                    }
+                });
+
+                contentDiv.style.display = 'block';
+                button.textContent = 'Masquer l\'aide';
+                button.classList.add('active');
+            }
+            if (window.MathJax) {
+                MathJax.typeset([contentDiv]);
+            }
+        }
+
+        /**
+         * Fonction pour réinitialiser l'état des boutons d'aide/solution après la génération d'un nouvel exercice.
+         */
+        function resetHelpButtons(boxId) {
+             const box = document.getElementById(boxId);
+             
+             // Masque les contenus
+             box.querySelectorAll('.help-content').forEach(div => {
+                 div.style.display = 'none';
+                 // On ne vide pas le contenu ici pour l'Ex3 statique et les indications
+             });
+             
+             // Réinitialise les indications pour les exercices dynamiques si besoin
+             const indicationDivs = box.querySelectorAll('.help-indication');
+             indicationDivs.forEach(div => {
+                 if(boxId === 'container-ex1' || boxId === 'container-ex2'){
+                    div.innerHTML = "Appliquer successivement la relation $a = bq + r$ en remplaçant $a$ par $b$ et $b$ par $r$ à chaque étape.";
+                 }
+             });
+
+             // Réinitialise les boutons
+             box.querySelectorAll('.help-button-action').forEach(button => {
+                 button.classList.remove('active');
+                 const contentId = button.dataset.contentId;
+                 if (contentId.endsWith('ind1')) {
+                     button.textContent = 'Indication';
+                 } else if (contentId.endsWith('sol1')) {
+                     // Mise à jour du texte pour les exercices où c'était "Solution (PGCD)" etc.
+                     if (boxId === 'container-ex3') {
+                         button.textContent = 'Solution (Réponse : Oui/Non)'; // Laisse statique pour cet exercice
+                     } else if (boxId === 'container-ex6') {
+                         button.textContent = 'Solution (Exhaustive)';
+                     } else {
+                         button.textContent = 'Solution Détaillée';
+                     }
+                 }
+             });
+        }
+
+
+        // --- Initialisation au chargement de la page ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Fermeture de la pop-up
+            const modal = document.getElementById('theoremModal');
+            // Vérifie si la modale existe avant d'essayer de la manipuler
+            if (modal) {
+                document.querySelector('.close-button').onclick = () => {
+                    modal.style.display = 'none';
+                };
+                window.onclick = (event) => {
+                    if (event.target == modal) {
+                        modal.style.display = 'none';
+                    }
+                };
+            }
+            
+            // Lancement du premier problème dynamique
+            if (typeof generateNewEuclideProblem === 'function') {
+                generateNewEuclideProblem('container-ex1', 50, 150);
+                generateNewEuclideProblem('container-ex2', 200, 500);
+            }
+            if (typeof generateNewBeZoutProblem === 'function') {
+                generateNewBeZoutProblem();
+            }
+            if (typeof generateNewBeZoutCoprimeProblem === 'function') {
+                generateNewBeZoutCoprimeProblem();
+            }
+            // L'exercice 6 est généré manuellement par l'utilisateur (instruction dans l'HTML)
+            
+            if (window.MathJax) {
+                MathJax.typeset();
+            }
+        });
+	function toggleDisclaimer() {
+            const disclaimer = document.getElementById('disclaimer-content');
+            const button = document.getElementById('show-auteur-btn');
+            const isVisible = disclaimer.style.display === 'block';
+
+            if (isVisible) {
+                disclaimer.style.display = 'none';
+                button.textContent = 'Auteur et Droits d\'Auteur';
+                button.style.backgroundColor = '#333';
+            } else {
+                disclaimer.style.display = 'block';
+                button.textContent = 'Masquer les Droits d\'Auteur';
+                button.style.backgroundColor = '#dc3545';
+            }
+        }
+
+    </script>
+    
+    <style>
+        /* CHARTE GRAPHIQUE FONDAMENTALE */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            line-height: 1.6;
+            margin: 0 auto;
+            max-width: 900px;
+            padding: 20px;
+            color: #333;
+            background-color: #f4f7f6;
+        }
+        h1, h2, h3 {
+            font-family: Arial, sans-serif;
+            color: #0d47a1;
+        }
+        header {
+            text-align: center;
+            padding: 10px 0;
+            margin-bottom: 20px;
+        }
+        .session-title {
+            margin-bottom: 0.2em;
+        }
+        .session-subtitle {
+            margin-top: 0;
+            color: #555;
+            font-style: italic;
+        }
+        hr {
+            border: 0;
+            height: 1px;
+            background-image: linear-gradient(to right, rgba(0, 0, 0, 0), rgba(0, 0, 0, 0.75), rgba(0, 0, 0, 0));
+            margin: 20px 0;
+        }
+        /* Styles pour les sections de cours */
+        .course-section {
+            padding: 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            background-color: #fff;
+            margin-bottom: 20px;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        /* Styles pour les exercices */
+        .exercice-title {
+            color: #2c3e50;
+            border-bottom: 2px solid #3498db;
+            padding-bottom: 5px;
+            margin-top: 30px;
+        }
+        .question-box {
+            padding: 15px;
+            margin-top: 10px;
+            border: 1px solid #cceeff;
+            border-radius: 5px;
+            background-color: #e6f7ff;
+            margin-bottom: 20px;
+        }
+        .pgcd-numbers {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #000;
+            text-align: center;
+            padding: 10px;
+            border-bottom: 1px dashed #aaa;
+            margin-bottom: 15px;
+        }
+
+        /* Boutons d'aide et de solution */
+        .help-buttons {
+            text-align: center;
+            margin-top: 15px;
+        }
+        .help-button-action, .btn-generation {
+            padding: 8px 15px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: background-color 0.3s, box-shadow 0.3s;
+        }
+        .btn-indication {
+            background-color: #ffcc00;
+            color: #333;
+        }
+        .btn-solution {
+            /* Changé de vert à rouge */
+            background-color: #dc3545; /* Rouge pour "Solution Détaillée" */
+            color: white;
+        }
+        .btn-generation {
+            background-color: #0d47a1;
+            color: white;
+        }
+        .help-button-action.active {
+            background-color: #0d47a1; /* Bleu pour "Masquer l'aide" */
+            color: white;
+            box-shadow: 0 0 8px rgba(13, 71, 161, 0.5);
+        }
+        
+        /* Contenu de l'aide/solution */
+        .help-content {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 4px;
+            border-left: 5px solid #0d47a1;
+            background-color: #f0f0f0;
+            display: none;
+        }
+        .help-indication {
+            border-left-color: #ffcc00;
+            background-color: #fff8e1;
+        }
+        .help-solution {
+            border-left-color: #33cc33; /* Reste vert pour la solution */
+            background-color: #e8f5e9;
+        }
+        .help-solution small {
+            font-size: 0.8em;
+            color: #666;
+        }
+
+        /* Styles pour le bouton de Théorème */
+        .btn-theorem {
+            background-color: #9c27b0; /* Violet */
+            color: white;
+            padding: 3px 8px;
+            margin: 0 5px;
+            border: none;
+            border-radius: 3px;
+            cursor: pointer;
+            font-size: 0.85em;
+            transition: background-color 0.3s;
+            display: inline-block;
+        }
+        .btn-theorem:hover {
+            background-color: #7b1fa2;
+        }
+
+        /* Styles pour la Pop-up Modale du Théorème */
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            overflow: auto;
+            background-color: rgba(0,0,0,0.4);
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 600px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px 0 rgba(0,0,0,0.2), 0 6px 20px 0 rgba(0,0,0,0.19);
+        }
+        .close-button {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+        .close-button:hover,
+        .close-button:focus {
+            color: #000;
+            text-decoration: none;
+            cursor: pointer;
+        }
+        .modal-content h3 {
+            color: #9c27b0;
+            margin-top: 0;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 5px;
+        }
+
+        /* Styles pour les étapes détaillées */
+        .euclide-step, .bezout-step {
+            font-size: 1.1em;
+            margin: 5px 0;
+        }
+        .bezout-step {
+            border: 1px dashed #aaa;
+            padding: 5px;
+            background-color: #f9f9f9;
+        }
+        
+        .btn {
+            display: inline-block;
+            padding: 10px 20px;
+            font-size: 1em;
+            text-align: center;
+            text-decoration: none;
+            border-radius: 5px;
+            cursor: pointer;
+            transition: background-color 0.3s, transform 0.1s;
+        }
+        .btn-primary {
+            background-color: #3498db;
+            color: white;
+            border: none;
+        }
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+    </style>
+</head>
+<body>
+	<a href="https://ldv78100ym-hub.github.io/HOME/" target="_blank" style="text-decoration: none;">
+            <button
+                style="padding: 10px 20px; font-size: 1em; cursor: pointer; border: none; border-radius: 5px; background-color: #5bc0de; color: white;">
+                Autres chapitres 📚
+            </button>
+        </a>
+
+    <header>
+        <h1 class="session-title">Séance 4 : Algorithme d'Euclide et Théorème de Bézout</h1>
+        <p class="session-subtitle">Application aux PGCD et Identités de Bézout</p>
+    </header>
+    
+    <hr> 
+    
+    <h2 id="partie1">Partie 1 : Algorithme d'Euclide (PGCD)</h2>
+    
+    <div class="course-section">
+        <h3>Théorème de la Division Euclidienne</h3>
+        <p>Pour tout entier naturel $a$ et tout entier naturel non nul $b$, il existe un unique couple d'entiers $(q, r)$ tel que :</p>
+        $$\mathbf{a = bq + r} \quad \text{avec} \quad \mathbf{0 \le r < b}$$
+        <p>où $a$ est le <strong>dividende</strong>, $b$ le <strong>diviseur</strong>, $q$ le <strong>quotient</strong> et $r$ le <strong>reste</strong>.</p>
+        
+        <h3>Définition du PGCD</h3>
+        <p>Le <strong>Plus Grand Commun Diviseur (PGCD)</strong> de deux entiers $a$ et $b$, noté $\text{PGCD}(a, b)$, est le plus grand entier qui divise à la fois $a$ et $b$.</p>
+        
+        <h3>L'Algorithme d'Euclide</h3>
+        <p>L'algorithme d'Euclide permet de calculer le PGCD de deux entiers naturels $a$ et $b$ ($a \ge b$). Il est basé sur la propriété suivante :</p>
+        $$\mathbf{\text{PGCD}(a, b) = \text{PGCD}(b, r)}$$
+        <p>où $r$ est le reste de la division euclidienne de $a$ par $b$. On répète le processus jusqu'à obtenir un reste nul. Le PGCD est alors le <strong>dernier reste non nul</strong>.</p>
+    </div>
+    
+    <h3 class="exercice-title">Exercice 1 : PGCD Classique (Petits nombres)</h3>
+    <div id="container-ex1" class="question-box">
+        <div id="dynamic-content-ex1">
+            <p id="ex1-numbers" class="pgcd-numbers">Chargement...</p>
+            <div class="help-buttons">
+                <button onclick="toggleHelp(this, 'container-ex1-ind1', 'Indication')" class="btn-indication help-button-action" data-content-id="container-ex1-ind1">Indication</button>
+                <button onclick="toggleHelp(this, 'container-ex1-sol1', 'Solution Détaillée')" class="btn-solution help-button-action" data-content-id="container-ex1-sol1">Solution Détaillée</button>
+                <button onclick="generateNewEuclideProblem('container-ex1', 50, 150)" class="btn-generation">Générer un nouvel exercice</button>
+            </div>
+            <div id="container-ex1-ind1" class="help-content help-indication">Appliquer successivement la relation $a = bq + r$ en remplaçant $a$ par $b$ et $b$ par $r$ à chaque étape.</div>
+            <div id="container-ex1-sol1" class="help-content help-solution"></div>
+        </div>
+    </div>
+
+    <h3 class="exercice-title">Exercice 2 : PGCD Difficile (Nombres plus grands)</h3>
+    <div id="container-ex2" class="question-box">
+        <div id="dynamic-content-ex2">
+            <p id="ex2-numbers" class="pgcd-numbers">Chargement...</p>
+            <div class="help-buttons">
+                <button onclick="toggleHelp(this, 'container-ex2-ind1', 'Indication')" class="btn-indication help-button-action" data-content-id="container-ex2-ind1">Indication</button>
+                <button onclick="toggleHelp(this, 'container-ex2-sol1', 'Solution Détaillée')" class="btn-solution help-button-action" data-content-id="container-ex2-sol1">Solution Détaillée</button>
+                <button onclick="generateNewEuclideProblem('container-ex2', 200, 500)" class="btn-generation">Générer un nouvel exercice</button>
+            </div>
+            <div id="container-ex2-ind1" class="help-content help-indication">Les étapes de l'algorithme peuvent être longues, mais le principe reste le même : le PGCD est le dernier reste non nul.</div>
+            <div id="container-ex2-sol1" class="help-content help-solution"></div>
+        </div>
+    </div>
+    
+    <hr>
+    
+    <h2 id="partie2">Partie 2 : Théorème de Bézout et Identité</h2>
+    
+    <div class="course-section">
+        <h3>Théorème de Bézout (Identité de Bézout)</h3>
+        <p>Soient $a$ et $b$ deux entiers relatifs non nuls. Il existe deux entiers relatifs $u$ et $v$ tels que :</p>
+        $$\mathbf{au + bv = \text{PGCD}(a, b)}$$
+        <p>L'équation $\mathbf{au + bv = d}$ possède des solutions entières $(u, v)$ si et seulement si $d$ est un multiple du $\text{PGCD}(a, b)$.</p>
+        
+        <h3>L'Algorithme d'Euclide Étendu</h3>
+        <p>L'identité de Bézout est souvent démontrée et les coefficients $(u, v)$ sont trouvés en remontant les étapes de l'Algorithme d'Euclide (Algorithme d'Euclide Étendu).</p>
+        
+        <h3>Conséquence Clé (Théorème de Bézout)</h3>
+        <p>Deux entiers $a$ et $b$ sont premiers entre eux si et seulement s'il existe des entiers relatifs $u$ et $v$ tels que :</p>
+        $$\mathbf{au + bv = 1}$$
+    </div>
+    
+    <h3 class="exercice-title">Exercice 3 : Application du Théorème de Bézout (Critère de Solvabilité)</h3>
+    <div id="container-ex3" class="question-box">
+        <div id="dynamic-content-ex3">
+            <p id="ex3-numbers" class="pgcd-numbers">Déterminer si l'équation $15u + 21v = 10$ admet des solutions entières $(u, v)$.</p>
+            <div class="help-buttons">
+                <button onclick="toggleHelp(this, 'help-ex3-ind1', 'Indication')" class="btn-indication help-button-action" data-content-id="help-ex3-ind1">Indication</button>
+                <button onclick="toggleHelp(this, 'help-ex3-sol1', 'Solution (Réponse : Oui/Non)')" class="btn-solution help-button-action" data-content-id="help-ex3-sol1">Solution (Réponse : Oui/Non)</button>
+                <button onclick="showTheorem('bezout_identity')" class="btn-generation">Énoncé du Théorème</button>
+            </div>
+            <div id="help-ex3-ind1" class="help-content help-indication">Calculer $\text{PGCD}(15, 21)$ et vérifier si $10$ est un multiple de ce $\text{PGCD}$.</div>
+            <div id="help-ex3-sol1" class="help-content help-solution">
+                <h4>Principe de Résolution (Théorème de Bézout)</h4>
+                <p>Selon l'identité de Bézout, l'équation $au + bv = d$ n'admet de solutions entières que si $d$ est un multiple de $\text{PGCD}(a, b)$ (voir ${createTheoremButton('bezout_identity')}).</p>
+                <hr>
+                <h4>Calcul du PGCD</h4>
+                <p>Nous cherchons $\text{PGCD}(15, 21)$ :</p>
+                <p class="euclide-step">$$21 = 1 \times 15 + 6$$</p>
+                <p class="euclide-step">$$15 = 2 \times 6 + 3$$</p>
+                <p class="euclide-step">$$6 = 2 \times 3 + 0$$</p>
+                <p>Donc $\text{PGCD}(15, 21) = \mathbf{3}$.</p>
+                <hr>
+                <h4>Conclusion</h4>
+                <p>Le second membre de l'équation est $d=10$.</p>
+                <p>Puisque $10$ n'est <strong>pas</strong> un multiple de $3$ ($10 \div 3 \approx 3.33$), l'équation $\mathbf{15u + 21v = 10}$ n'admet <strong>PAS</strong> de solution entière.</p>
+            </div>
+        </div>
+    </div>
+    
+    <h3 class="exercice-title">Exercice 4 : Calcul des Coefficients de Bézout</h3>
+    <div id="container-ex4" class="question-box ex4-euclide-box">
+        <div id="dynamic-content-ex4">
+            <p id="ex4-numbers" class="pgcd-numbers">Chargement...</p>
+            <div class="help-buttons">
+                <button onclick="toggleHelp(this, 'help-ex4-ind1', 'Indication')" class="btn-indication help-button-action" data-content-id="help-ex4-ind1">Indication</button>
+                <button onclick="toggleHelp(this, 'help-ex4-sol1', 'Solution Détaillée')" class="btn-solution help-button-action" data-content-id="help-ex4-sol1">Solution Détaillée</button>
+                <button onclick="generateNewBeZoutProblem()" class="btn-generation">Générer un nouvel exercice</button>
+            </div>
+            <div id="help-ex4-ind1" class="help-content help-indication">Utiliser l'Algorithme d'Euclide Étendu (ou remonter l'Algorithme d'Euclide classique) pour exprimer le PGCD comme une combinaison linéaire de $a$ et $b$.</div>
+            <div id="help-ex4-sol1" class="help-content help-solution"></div>
+        </div>
+    </div>
+    
+    <h3 class="exercice-title">Exercice 5 : Cas Particulier (Nombres Premiers entre eux)</h3>
+    <div id="container-ex5" class="question-box ex4-euclide-box">
+        <div id="dynamic-content-ex5">
+            <p id="ex5-numbers" class="pgcd-numbers">Chargement...</p>
+            <div class="help-buttons">
+                <button onclick="toggleHelp(this, 'help-ex5-ind1', 'Indication')" class="btn-indication help-button-action" data-content-id="help-ex5-ind1">Indication</button>
+                <button onclick="toggleHelp(this, 'help-ex5-sol1', 'Solution Détaillée')" class="btn-solution help-button-action" data-content-id="help-ex5-sol1">Solution Détaillée</button>
+                <button onclick="generateNewBeZoutCoprimeProblem()" class="btn-generation">Générer un nouvel exercice</button>
+            </div>
+            <div id="help-ex5-ind1" class="help-content help-indication">Démontrer que $\text{PGCD}(a, b) = 1$ puis utiliser l'algorithme d'Euclide Étendu pour trouver $u$ et $v$.</div>
+            <div id="help-ex5-sol1" class="help-content help-solution"></div>
+        </div>
+    </div>
+    
+    <h3 class="exercice-title">Exercice 6 : PGCD et Suite de Fibonacci (Cas Particulier d'Euclide)</h3>
+    <div id="container-ex6" class="question-box ex4-euclide-box">
+        <div id="dynamic-content-ex6">
+            <p id="ex6-numbers" class="pgcd-numbers">Cliquer sur le bouton <strong>Générer un nouvel exercice</strong> pour commencer.</p>
+            <div class="help-buttons">
+                <button onclick="toggleHelp(this, 'help-ex6-ind1', 'Indication')" class="btn-indication help-button-action" data-content-id="help-ex6-ind1">Indication</button>
+                <button onclick="toggleHelp(this, 'help-ex6-sol1', 'Solution (Exhaustive)')" class="btn-solution help-button-action" data-content-id="help-ex6-sol1">Solution (Exhaustive)</button>
+                <button onclick="generateNewFibonacciProblem()" class="btn-generation">Générer un nouvel exercice</button>
+            </div>
+            <div id="help-ex6-ind1" class="help-content help-indication">La suite de Fibonacci est le pire cas pour l'algorithme d'Euclide en termes de nombre d'étapes. Le quotient à chaque division est toujours $q=1$.</div>
+            <div id="help-ex6-sol1" class="help-content help-solution"></div>
+        </div>
+    </div>
+
+    <div id="theoremModal" class="modal">
+        <div class="modal-content">
+            <span class="close-button">&times;</span>
+            <h3 id="theoremTitle"></h3>
+            <div id="theoremContent"></div>
+        </div>
+    </div>
+
+<div style="text-align: center; margin-top: 50px; margin-bottom: 20px;">
+        <button id="show-auteur-btn" onclick="toggleDisclaimer()" 
+            style="padding: 10px 20px; font-size: 1em; cursor: pointer; border: none; border-radius: 5px; background-color: #333; color: white;">
+            Auteur et Droits d'Auteur
+        </button>
+        <div id="disclaimer-content" style="margin-top: 20px; padding: 20px; border: 1px solid #ddd; border-radius: 5px; background-color: #fff; display: none;">
+        <h3>Droits d'Auteur et Source</h3>
+            <p><strong>Auteur du problème :</strong> Yann Merdy</p>
+            <p><strong>Droits d'Auteur et Utilisation :</strong></p>
+            <p>Ce contenu, y compris l'énoncé, les solutions et le code interactif, est protégé par les droits d'auteur. <strong>Toute utilisation à des fins commerciales, y compris la revente, la distribution ou l'intégration dans des produits commerciaux, est strictement interdite sans autorisation écrite explicite de l'auteur.</strong></p>
+    </div>
+
+
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h010","r02","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

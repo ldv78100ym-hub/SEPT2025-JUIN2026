@@ -1,0 +1,842 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercices : Raisonnement par l'Absurde (Version Interactive)</title>
+
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+
+    <style>
+        /* --- CSS STYLES --- */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f4f9;
+            color: #333;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: auto;
+            background-color: #fff;
+            padding: 30px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            border-radius: 8px;
+        }
+
+        h1, h2 {
+            color: #004d99;
+            border-bottom: 2px solid #e0e0e0;
+            padding-bottom: 10px;
+        }
+
+        h2 {
+            font-size: 1.5em;
+            margin-top: 30px;
+            color: #007bff;
+        }
+
+        .exercice {
+            margin-bottom: 40px;
+            border: 1px solid #ddd;
+            padding: 20px;
+            border-radius: 6px;
+            background-color: #fafafa;
+        }
+
+        .exercice h3 {
+            margin-top: 0;
+            color: #333;
+            font-size: 1.25em;
+        }
+
+        .rappel, .demarche, .solution-content {
+            margin-top: 15px;
+            padding: 15px;
+            border-radius: 4px;
+        }
+
+        .rappel {
+            background-color: #fff3cd;
+            border: 1px solid #ffeeba;
+            color: #856404;
+            font-weight: bold;
+        }
+
+        .demarche-content, .solution-content {
+            border-left: 5px solid #007bff;
+            background-color: #e9f5ff;
+            margin-top: 10px;
+            padding: 15px;
+            display: none; /* Caché par défaut */
+        }
+
+        .solution-content {
+            border-left: 5px solid #28a745;
+            background-color: #e6ffed;
+        }
+        
+        /* Styles pour la barre de boutons d'en-tête/pied de page */
+        .header-button-container {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+            padding-bottom: 15px;
+            display: flex;
+            justify-content: center; 
+            align-items: center; 
+            gap: 10px; 
+            flex-wrap: wrap; 
+        }
+
+        .button-container {
+            margin-top: 15px;
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* Styles de base des boutons */
+        .btn {
+            padding: 10px 15px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background-color 0.3s;
+            text-decoration: none; 
+            display: inline-block; 
+            text-align: center; 
+        }
+
+        .btn-demarche {
+            background-color: #007bff;
+            color: white;
+        }
+
+        .btn-solution {
+            background-color: #28a745;
+            color: white;
+        }
+        
+        .btn-copyright {
+            background-color: #ffc107;
+            color: #333;
+        }
+        
+        .btn-home {
+            background-color: #6c757d; 
+            color: white;
+        }
+
+
+        .btn-demarche:hover {
+            background-color: #0056b3;
+        }
+
+        .btn-solution:hover {
+            background-color: #1e7e34;
+        }
+        
+        .btn-copyright:hover {
+            background-color: #e0a800;
+        }
+        
+        .btn-home:hover {
+            background-color: #5a6268;
+        }
+
+        .proofA {
+            border: 1px dashed #28a745;
+            padding: 10px;
+            margin-top: 10px;
+            background-color: #f0fff4;
+        }
+
+        ol {
+            padding-left: 20px;
+        }
+
+        /* --- STYLES POPUP MODAL (DROITS D'AUTEUR) --- */
+
+        /* Le fond du modal (opaque) */
+        .modal {
+            display: none; /* Caché par défaut */
+            position: fixed; 
+            z-index: 1000; /* Se superpose à tout */
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.5); /* Noir semi-transparent */
+            padding-top: 60px;
+        }
+
+        /* Le contenu de la boîte modale */
+        .modal-content {
+            background-color: #fff;
+            margin: 5% auto; /* 5% du haut et centré horizontalement */
+            padding: 30px;
+            border: 1px solid #888;
+            width: 80%; 
+            max-width: 600px;
+            border-radius: 10px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.2);
+            position: relative;
+        }
+        
+        .modal-content h3 {
+             color: #ffc107;
+             border-bottom: 2px solid #ddd;
+             padding-bottom: 10px;
+             margin-top: 0;
+        }
+        
+        .modal-content p strong {
+             color: #333;
+        }
+
+        /* Le bouton de fermeture (x) */
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+        }
+
+        .close:hover,
+        .close:focus {
+            color: #000;
+            text-decoration: none;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+    <div>
+    <center>
+        <div class="header-button-container button-container">
+            <a href="https://ldv78100ym-hub.github.io/HOME/index.html" class="btn btn-home" target="_blank">🏠 Retour à l'Accueil</a>
+            
+            <button class="btn btn-copyright" id="btn-copyright" onclick="openModal()">⚖️ Droits d'Auteur</button>
+        </div>
+    </center>
+    </div>
+    <div class="container">
+        <h1>Recueil d'Exercices : Raisonnement par l'Absurde</h1>
+        <p>Ce document est conçu pour les étudiants en année préparatoire. Utilisez la démarche guidée pour trouver des pistes, puis consultez la solution détaillée.</p>
+
+        
+
+        <h2>Partie I : Preuves Fondamentales et Suites Numériques (Rappels)</h2>
+
+        <div class="exercice" id="exo-A">
+            <h3>Exercice A: Irrationalité de $\sqrt{2}$</h3>
+            <div class="rappel">
+                Rappel: Un nombre rationnel $r$ s'écrit $r = \dfrac{p}{q}$, avec $p, q \in \mathbb{Z}^*$ et $\text{PGCD}(p, q) = 1$.
+            </div>
+            <div class="button-container">
+                <button class="btn btn-demarche" onclick="toggleContent('demarche-A', this)">Afficher la Démarche Guidée</button>
+                <button class="btn btn-solution" onclick="toggleContent('solution-A', this)">Afficher la Solution Détaillée</button>
+            </div>
+            <div class="demarche-content" id="demarche-A">
+                Démarche Guidée:
+                <ol>
+                    <li>$\mathbf{Supposition\ par\ l'absurde:}$ $\sqrt{2} = \dfrac{p}{q}$ avec $\text{PGCD}(p, q) = 1$.</li>
+                    <li>Montrer que $p^2 = 2q^2$, ce qui implique que $p$ est pair ($p=2k$).</li>
+                    <li>Remplacer $p$ dans l'équation pour en déduire que $q$ est pair.</li>
+                    <li>$p$ et $q$ pairs contredisent $\text{PGCD}(p, q) = 1$.</li>
+                </ol>
+            </div>
+            <div class="solution-content" id="solution-A">
+                Solution Détaillée (Absurde):
+                <div class="proofA">
+                    $\mathbf{1.\ Hypothèse\ par\ l'absurde:}$ Supposons que $\sqrt{2} = \dfrac{p}{q}$, avec $\text{PGCD}(p, q) = 1$.<br>
+                    $\mathbf{2.\ Déductions:}$ $p^2 = 2q^2$. $p^2$ est pair, donc $p$ est pair ($p=2k$).<br>
+                    $\mathbf{3.\ Substitution:}$ $(2k)^2 = 2q^2 \implies 4k^2 = 2q^2 \implies 2k^2 = q^2$. $q^2$ est pair, donc $q$ est pair.<br>
+                    $\mathbf{4.\ Contradiction:}$ Si $p$ et $q$ sont tous deux pairs, $\text{PGCD}(p, q) \ge 2$, contredisant $\text{PGCD}(p, q) = 1$.
+                </div>
+                Conclusion: $\sqrt{2}$ est irrationnel.
+            </div>
+        </div>
+
+        <div class="exercice" id="exo-B">
+            <h3>Exercice B: Unicité de la Limite</h3>
+            <div class="rappel">
+                Rappel: Convergence : $\forall \varepsilon > 0, \exists N$ tel que $n \ge N \implies |u_n - L| < \varepsilon$.
+            </div>
+            <div class="button-container">
+                <button class="btn btn-demarche" onclick="toggleContent('demarche-B', this)">Afficher la Démarche Guidée</button>
+                <button class="btn btn-solution" onclick="toggleContent('solution-B', this)">Afficher la Solution Détaillée</button>
+            </div>
+            <div class="demarche-content" id="demarche-B">
+                Démarche Guidée:
+                <ol>
+                    <li>$\mathbf{Supposition\ par\ l'absurde:}$ La suite a deux limites distinctes $L_1$ et $L_2$.</li>
+                    <li>Choisissez $\varepsilon = \dfrac{|L_1 - L_2|}{2}$.</li>
+                    <li>Utilisez l'inégalité triangulaire : $|L_1 - L_2| \le |L_1 - u_n| + |u_n - L_2|$.</li>
+                    <li>Montrez que $|L_1 - L_2| < 2\varepsilon$ et déduisez la contradiction.</li>
+                </ol>
+            </div>
+            <div class="solution-content" id="solution-B">
+                Solution Détaillée (Absurde):
+                <div class="proofA">
+                    $\mathbf{1.\ Hypothèse\ par\ l'absurde:}$ Supposons $u_n \to L_1$ et $u_n \to L_2$, avec $L_1 \neq L_2$.<br>
+                    $\mathbf{2.\ Choix\ de\ \varepsilon:}$ Soit $\varepsilon = \dfrac{|L_1 - L_2|}{2}$. Pour $n$ assez grand, $|u_n - L_1| < \varepsilon$ et $|u_n - L_2| < \varepsilon$.<br>
+                    $\mathbf{3.\ Contradiction:}$ Par inégalité triangulaire : $|L_1 - L_2| \le |L_1 - u_n| + |u_n - L_2| < \varepsilon + \varepsilon = 2\varepsilon$. Remplaçons $\varepsilon$: $|L_1 - L_2| < |L_1 - L_2|$. Contradiction.
+                </div>
+                Conclusion: La limite d'une suite convergente est unique.
+            </div>
+        </div>
+        
+        <h2>Partie II : Exercices Complémentaires (11 à 20)</h2>
+
+        <div class="exercice" id="exo-11">
+            <h3>Exercice 11: Irrationalité de $\sqrt{3}$</h3>
+            <div class="rappel">
+                Rappel: Le principe de l'unicité de la décomposition en facteurs premiers est essentiel pour la division par $p$.
+            </div>
+            <div class="button-container">
+                <button class="btn btn-demarche" onclick="toggleContent('demarche-11', this)">Afficher la Démarche Guidée</button>
+                <button class="btn btn-solution" onclick="toggleContent('solution-11', this)">Afficher la Solution Détaillée</button>
+            </div>
+            <div class="demarche-content" id="demarche-11">
+                Démarche Guidée:
+                <ol>
+                    <li>$\mathbf{Supposition\ par\ l'absurde:}$ $\sqrt{3} = \dfrac{p}{q}$ avec $\text{PGCD}(p, q) = 1$.</li>
+                    <li>Montrer que $p^2 = 3q^2$, ce qui implique que $p$ est multiple de 3 ($p=3k$).</li>
+                    <li>Remplacer $p$ dans l'équation et simplifier pour en déduire que $q$ est multiple de 3.</li>
+                    <li>$p$ et $q$ multiples de 3 contredisent $\text{PGCD}(p, q) = 1$.</li>
+                </ol>
+            </div>
+            <div class="solution-content" id="solution-11">
+                Solution Détaillée (Absurde):
+                <div class="proofA">
+                    $\mathbf{1.\ Hypothèse:}$ Supposons $\sqrt{3} = \dfrac{p}{q}$ avec $\text{PGCD}(p, q) = 1$.<br>
+                    $\mathbf{2.\ Déductions:}$ $p^2 = 3q^2$. Donc $3$ divise $p^2$. Puisque $3$ est premier, $3$ divise $p$. Posons $p=3k$.<br>
+                    $\mathbf{3.\ Contradiction:}$ $(3k)^2 = 3q^2 \implies 9k^2 = 3q^2 \implies 3k^2 = q^2$. Donc $3$ divise $q^2$. Puisque $3$ est premier, $3$ divise $q$.<br>
+                    $p$ et $q$ sont tous deux divisibles par 3. $\text{PGCD}(p, q) \ge 3$. Contradiction.
+                </div>
+                Conclusion: $\sqrt{3}$ est irrationnel.
+            </div>
+        </div>
+
+        <div class="exercice" id="exo-12">
+            <h3>Exercice 12: Irrationalité de $\log_2(3)$</h3>
+            <div class="rappel">
+                Rappel: L'égalité $a^x = b$ est équivalente à $x = \log_a(b)$. L'unicité de la décomposition en facteurs premiers (arithmétique) est clé.
+            </div>
+            <div class="button-container">
+                <button class="btn btn-demarche" onclick="toggleContent('demarche-12', this)">Afficher la Démarche Guidée</button>
+                <button class="btn btn-solution" onclick="toggleContent('solution-12', this)">Afficher la Solution Détaillée</button>
+            </div>
+            <div class="demarche-content" id="demarche-12">
+                Démarche Guidée:
+                <ol>
+                    <li>$\mathbf{Supposition\ par\ l'absurde:}$ $\log_2(3) = \dfrac{p}{q}$, avec $p, q \in \mathbb{N}^*$.</li>
+                    <li>Transformer l'égalité en une relation exponentielle: $2^p = 3^q$.</li>
+                    <li>Analyser la parité (pair/impair) de $2^p$ et de $3^q$ pour $p \ge 1$ et $q \ge 1$.</li>
+                    <li>Montrer que l'égalité entre une puissance de 2 et une puissance de 3 est impossible (car elles n'ont pas les mêmes facteurs premiers).</li>
+                </ol>
+            </div>
+            <div class="solution-content" id="solution-12">
+                Solution Détaillée (Absurde):
+                <div class="proofA">
+                    $\mathbf{1.\ Hypothèse:}$ Supposons $\log_2(3) = \dfrac{p}{q}$, avec $p, q \in \mathbb{N}^*$.<br>
+                    $\mathbf{2.\ Transformation:}$ Par définition, $2^{p/q} = 3$, soit $2^p = 3^q$.<br>
+                    $\mathbf{3.\ Contradiction\ (Parité/Facteurs\ Premiers):}$
+                    Le nombre $2^p$ est un entier strictement positif qui n'admet que $2$ comme facteur premier (il est pair).
+                    Le nombre $3^q$ est un entier strictement positif qui n'admet que $3$ comme facteur premier (il est impair).
+                    Un nombre pair ne peut être égal à un nombre impair.
+                    De manière plus rigoureuse, l'égalité $2^p = 3^q$ contredit le théorème fondamental de l'arithmétique (unicité de la décomposition en facteurs premiers).
+                </div>
+                Conclusion: $\log_2(3)$ est irrationnel.
+            </div>
+        </div>
+
+        <div class="exercice" id="exo-13">
+            <h3>Exercice 13: Irrationalité de $1 + \sqrt{2}$</h3>
+            <div class="rappel">
+                Rappel: La somme et la différence de deux nombres rationnels est un nombre rationnel.
+            </div>
+            <div class="button-container">
+                <button class="btn btn-demarche" onclick="toggleContent('demarche-13', this)">Afficher la Démarche Guidée</button>
+                <button class="btn btn-solution" onclick="toggleContent('solution-13', this)">Afficher la Solution Détaillée</button>
+            </div>
+            <div class="demarche-content" id="demarche-13">
+                Démarche Guidée:
+                <ol>
+                    <li>$\mathbf{Supposition\ par\ l'absurde:}$ $1+\sqrt{2} = r$, où $r$ est rationnel.</li>
+                    <li>Isoler $\sqrt{2}$ dans l'équation.</li>
+                    <li>Déduire que $\sqrt{2}$ est la différence de deux rationnels, donc $\sqrt{2}$ est rationnel.</li>
+                    <li>Contradiction avec le résultat de l'Exercice A.</li>
+                </ol>
+            </div>
+            <div class="solution-content" id="solution-13">
+                Solution Détaillée (Absurde):
+                <div class="proofA">
+                    $\mathbf{1.\ Hypothèse:}$ Supposons que $1 + \sqrt{2}$ est rationnel, soit $1 + \sqrt{2} = r$, avec $r \in \mathbb{Q}$.<br>
+                    $\mathbf{2.\ Isolation:}$ On isole $\sqrt{2}$ : $\sqrt{2} = r - 1$.<br>
+                    $\mathbf{3.\ Déduction\ :}$ $r$ est rationnel et $1$ est rationnel, donc leur différence $r - 1$ est rationnelle.
+                    Ceci implique que $\sqrt{2}$ est rationnel.<br>
+                    $\mathbf{4.\ Contradiction:}$ $\sqrt{2} \in \mathbb{Q}$ contredit l'Irrationalité de $\sqrt{2}$ (Théorème A).
+                </div>
+                Conclusion: $1 + \sqrt{2}$ est irrationnel.
+            </div>
+        </div>
+
+        <div class="exercice" id="exo-14">
+            <h3>Exercice 14: Limite d'une sous-suite</h3>
+            Énoncé: Si une suite $(u_n)$ converge vers $L$, démontrer par l'absurde que \textbf{toute} sous-suite $(u_{\varphi(n)})$ converge vers la même limite $L$.
+            <div class="rappel">
+                Rappel: Si $n \ge N$, alors $\varphi(n) \ge n \ge N$ (la sous-suite utilise des indices plus grands ou égaux).
+            </div>
+            <div class="button-container">
+                <button class="btn btn-demarche" onclick="toggleContent('demarche-14', this)">Afficher la Démarche Guidée</button>
+                <button class="btn btn-solution" onclick="toggleContent('solution-14', this)">Afficher la Solution Détaillée</button>
+            </div>
+            <div class="demarche-content" id="demarche-14">
+                Démarche Guidée:
+                <ol>
+                    <li>$\mathbf{Supposition\ par\ l'absurde:}$ $u_n \to L$, mais $u_{\varphi(n)}$ converge vers $L' \ne L$.</li>
+                    <li>Utiliser $\varepsilon = \dfrac{|L - L'|}{2}$.</li>
+                    <li>Montrer qu'à partir d'un certain rang, $u_{\varphi(n)}$ doit être à la fois proche de $L$ et proche de $L'$.</li>
+                    <li>Utiliser l'inégalité triangulaire sur $|L - L'|$ pour générer une contradiction.</li>
+                </ol>
+            </div>
+            <div class="solution-content" id="solution-14">
+                Solution Détaillée (Absurde):
+                <div class="proofA">
+                    $\mathbf{1.\ Hypothèse:}$ Supposons $u_n \to L$, mais une sous-suite $u_{\varphi(n)}$ converge vers $L' \ne L$.<br>
+                    $\mathbf{2.\ Choix\ de\ \varepsilon:}$ Choisissons $\varepsilon = \dfrac{|L - L'|}{2}$.<br>
+                    $\mathbf{3.\ Application:}$ Il existe $N_1$ tel que $n \ge N_1 \implies |u_n - L| < \varepsilon$. Il existe $N_2$ tel que $n \ge N_2 \implies |u_{\varphi(n)} - L'| < \varepsilon$.<br>
+                    Soit $N = \max(N_1, N_2)$. Pour $n \ge N$, comme $\varphi(n) \ge n$, la condition $|u_n - L| < \varepsilon$ s'applique à $u_{\varphi(n)}$ aussi : $|u_{\varphi(n)} - L| < \varepsilon$.<br>
+                    $\mathbf{4.\ Contradiction:}$ En utilisant l'inégalité triangulaire comme dans l'Exercice B:
+                    $$ |L - L'| \le |L - u_{\varphi(n)}| + |u_{\varphi(n)} - L'| < \varepsilon + \varepsilon = 2\varepsilon $$
+                    $$ |L - L'| < 2\left(\dfrac{|L - L'|}{2}\right) \implies |L - L'| < |L - L'| $$
+                    Contradiction.
+                </div>
+                Conclusion: Toute sous-suite converge vers la même limite $L$.
+            </div>
+        </div>
+
+        <div class="exercice" id="exo-15">
+            <h3>Exercice 15: Divergence de la somme</h3>
+            Énoncé: Si $(u_n)$ converge et $(v_n)$ diverge, démontrer par l'absurde que la suite somme $(w_n = u_n + v_n)$ \textbf{diverge}.
+            <div class="rappel">
+                Rappel: La différence de deux suites convergentes est une suite convergente.
+            </div>
+            <div class="button-container">
+                <button class="btn btn-demarche" onclick="toggleContent('demarche-15', this)">Afficher la Démarche Guidée</button>
+                <button class="btn btn-solution" onclick="toggleContent('solution-15', this)">Afficher la Solution Détaillée</button>
+            </div>
+            <div class="demarche-content" id="demarche-15">
+                Démarche Guidée:
+                <ol>
+                    <li>$\mathbf{Supposition\ par\ l'absurde:}$ $(u_n)$ converge, $(v_n)$ diverge, et $(w_n = u_n + v_n)$ converge vers $L'$.</li>
+                    <li>Exprimer $v_n$ en fonction de $w_n$ et $u_n$.</li>
+                    <li>Déduire le statut de $v_n$ (convergence ou divergence) à partir de cette expression.</li>
+                    <li>Montrer que cette déduction contredit l'hypothèse de départ que $(v_n)$ diverge.</li>
+                </ol>
+            </div>
+            <div class="solution-content" id="solution-15">
+                Solution Détaillée (Absurde):
+                <div class="proofA">
+                    $\mathbf{1.\ Hypothèse:}$ Supposons $u_n \to L$, $v_n$ diverge, et $w_n = u_n + v_n$ converge vers $L'$.<br>
+                    $\mathbf{2.\ Isolation:}$ Exprimons $v_n$ : $v_n = w_n - u_n$.<br>
+                    $\mathbf{3.\ Conséquence:}$ $(w_n)$ et $(u_n)$ sont toutes deux convergentes.
+                    La différence de deux suites convergentes est convergente : $\lim v_n = \lim w_n - \lim u_n = L' - L$.
+                    Donc, $(v_n)$ est convergente.<br>
+                    $\mathbf{4.\ Contradiction:}$ $(v_n)$ est convergente contredit directement l'hypothèse de départ que $(v_n)$ diverge.
+                </div>
+                Conclusion: La somme $(u_n + v_n)$ diverge.
+            </div>
+        </div>
+
+        <div class="exercice" id="exo-16">
+            <h3>Exercice 16: Suite croissante non majorée</h3>
+            Énoncé: Démontrer par l'absurde que si une suite $(u_n)$ est croissante mais \textbf{non majorée}, alors elle diverge vers $+\infty$.
+            <div class="rappel">
+                Rappel: $\lim u_n = +\infty \iff \forall M > 0, \exists N$ tel que $n \ge N \implies u_n > M$.
+            </div>
+            <div class="button-container">
+                <button class="btn btn-demarche" onclick="toggleContent('demarche-16', this)">Afficher la Démarche Guidée</button>
+                <button class="btn btn-solution" onclick="toggleContent('solution-16', this)">Afficher la Solution Détaillée</button>
+            </div>
+            <div class="demarche-content" id="demarche-16">
+                Démarche Guidée:
+                <ol>
+                    <li>$\mathbf{Supposition\ par\ l'absurde:}$ $(u_n)$ est croissante et non majorée, mais \textbf{ne diverge pas vers $+\infty$}.</li>
+                    <li>Si $\lim u_n \ne +\infty$, alors il existe $M$ tel que pour tout $N$, il existe $n \ge N$ avec $u_n \le M$.</li>
+                    <li>Utiliser l'hypothèse de non-majorée pour trouver un terme $u_k > M$.</li>
+                    <li>Utiliser la croissance de la suite pour montrer que $u_n > M$ pour tout $n \ge k$.</li>
+                    <li>Contradiction avec le point 2.</li>
+                </ol>
+            </div>
+            <div class="solution-content" id="solution-16">
+                Solution Détaillée (Absurde):
+                <div class="proofA">
+                    $\mathbf{1.\ Hypothèse:}$ Supposons $(u_n)$ croissante, non majorée, et que $\lim u_n \neq +\infty$.<br>
+                    $\mathbf{2.\ Conséquence:}$ Si $\lim u_n \ne +\infty$, il existe un réel $M$ qui n'est pas dépassé par tous les termes à partir d'un certain rang (i.e., pour tout $N$, $\exists n \ge N$ tel que $u_n \le M$).<br>
+                    $\mathbf{3.\ Non-majorée:}$ Par hypothèse, $(u_n)$ n'est pas majorée. Donc, pour ce même $M$, il existe un indice $N_0$ tel que $u_{N_0} > M$.<br>
+                    $\mathbf{4.\ Contradiction:}$ Puisque $(u_n)$ est croissante, pour tout $n \ge N_0$, on a $u_n \ge u_{N_0} > M$.
+                    Ceci signifie que pour tout $n \ge N_0$, la suite dépasse $M$. Or, $\lim u_n \ne +\infty$ implique qu'elle ne dépasse pas $M$ indéfiniment. Contradiction.
+                </div>
+                Conclusion: Une suite croissante non majorée diverge vers $+\infty$.
+            </div>
+        </div>
+
+        <div class="exercice" id="exo-17">
+            <h3>Exercice 17: Suite géométrique alternée divergente</h3>
+            Énoncé: Soit la suite géométrique $u_n = q^n$. Démontrer par l'absurde que si $q \le -1$, alors $(u_n)$ \textbf{diverge}.
+            <div class="rappel">
+                Rappel: Si une suite converge, toutes ses sous-suites convergent vers la même limite. Considérez les sous-suites paires et impaires.
+            </div>
+            <div class="button-container">
+                <button class="btn btn-demarche" onclick="toggleContent('demarche-17', this)">Afficher la Démarche Guidée</button>
+                <button class="btn btn-solution" onclick="toggleContent('solution-17', this)">Afficher la Solution Détaillée</button>
+            </div>
+            <div class="demarche-content" id="demarche-17">
+                Démarche Guidée:
+                <ol>
+                    <li>$\mathbf{Supposition\ par\ l'absurde:}$ $(u_n)$ converge vers $L$.</li>
+                    <li>Les sous-suites $(u_{2n})$ et $(u_{2n+1})$ doivent converger vers $L$.</li>
+                    <li>Analyser $u_{2n} = (q^2)^n$ et $u_{2n+1} = q \cdot (q^2)^n$.</li>
+                    <li>Si $q=-1$, $u_{2n}=1$ et $u_{2n+1}=-1$. Montrer que $L$ doit être 1 et $-1$ (Contradiction).</li>
+                    <li>Si $q<-1$, $q^2 > 1$. $u_{2n} \to +\infty$. Montrer que $L$ doit être $+\infty$. Contradiction avec $L \in \mathbb{R}$.</li>
+                </ol>
+            </div>
+            <div class="solution-content" id="solution-17">
+                Solution Détaillée (Absurde):
+                <div class="proofA">
+                    $\mathbf{1.\ Hypothèse:}$ Supposons $(u_n)$ converge vers $L \in \mathbb{R}$.<br>
+                    $\mathbf{2.\ Cas\ q = -1:}$ $u_n = (-1)^n$. La sous-suite $(u_{2n}) = 1$ converge vers $L=1$. La sous-suite $(u_{2n+1}) = -1$ converge vers $L=-1$. Ceci implique $L=1$ et $L=-1$. Contradiction.<br>
+                    $\mathbf{3.\ Cas\ q < -1:}$ La sous-suite des indices pairs est $u_{2n} = (q^2)^n$. Comme $q^2 > 1$, $\lim u_{2n} = +\infty$.
+                    Si $(u_n)$ convergeait vers $L$, alors $(u_{2n})$ devrait aussi converger vers $L \in \mathbb{R}$. Contradiction avec $\lim u_{2n} = +\infty$.
+                </div>
+                Conclusion: Si $q \le -1$, la suite $(u_n)$ diverge.
+            </div>
+        </div>
+
+        <div class="exercice" id="exo-18">
+            <h3>Exercice 18: Suites adjacentes</h3>
+            Énoncé: Soient $(u_n)$ et $(v_n)$ deux suites adjacentes. Démontrer par l'absurde qu'elles convergent vers la \textbf{même limite}.
+            <div class="rappel">
+                Rappel: $(u_n)$ et $(v_n)$ sont adjacentes si $u_n$ est croissante, $v_n$ est décroissante, et $\lim (v_n - u_n) = 0$.
+            </div>
+            <div class="button-container">
+                <button class="btn btn-demarche" onclick="toggleContent('demarche-18', this)">Afficher la Démarche Guidée</button>
+                <button class="btn btn-solution" onclick="toggleContent('solution-18', this)">Afficher la Solution Détaillée</button>
+            </div>
+            <div class="demarche-content" id="demarche-18">
+                Démarche Guidée:
+                <ol>
+                    <li>$\mathbf{Supposition\ par\ l'absurde:}$ Elles convergent vers des limites distinctes $L_1$ et $L_2$.</li>
+                    <li>Utiliser la propriété que $u_n \le v_n$ pour tout $n$ pour déduire que $L_1 \le L_2$.</li>
+                    <li>Utiliser la propriété $\lim (v_n - u_n) = 0$.</li>
+                    <li>Montrer que $\lim (v_n - u_n) = L_2 - L_1$.</li>
+                    <li>$L_2 - L_1 = 0 \implies L_1 = L_2$. Contradiction avec $L_1 \ne L_2$.</li>
+                </ol>
+            </div>
+            <div class="solution-content" id="solution-18">
+                Solution Détaillée (Absurde):
+                <div class="proofA">
+                    $\mathbf{1.\ Hypothèse:}$ Supposons $(u_n)$ et $(v_n)$ adjacentes, mais qu'elles convergent vers $L_1$ et $L_2$ avec $L_1 \ne L_2$.<br>
+                    $\mathbf{2.\ Propriété\ de\ la\ Limite:}$ Par définition, $\lim (v_n - u_n) = 0$.<br>
+                    $\mathbf{3.\ Conséquence\ :}$ La limite de la différence est la différence des limites (propriété des opérations sur les limites) :
+                    $$ \lim (v_n - u_n) = \lim v_n - \lim u_n = L_2 - L_1 $$
+                    En combinant les deux points : $L_2 - L_1 = 0$.<br>
+                    $\mathbf{4.\ Contradiction:}$ $L_2 - L_1 = 0 \implies L_1 = L_2$. Ceci contredit l'hypothèse de départ $L_1 \ne L_2$.
+                </div>
+                Conclusion: Les suites adjacentes convergent vers la même limite.
+            </div>
+        </div>
+
+        <div class="exercice" id="exo-19">
+            <h3>Exercice 19: Série et terme général</h3>
+            Énoncé: Démontrer par l'absurde que si la série $\sum_{n=0}^{\infty} u_n$ converge, alors $\lim_{n \to \infty} u_n = 0$ (Condition nécessaire de convergence).
+            <div class="rappel">
+                Rappel: La convergence d'une série signifie que la suite de ses sommes partielles $(S_N = \sum_{n=0}^{N} u_n)$ converge vers une limite $S$. Le terme général est $u_n = S_n - S_{n-1}$.
+            </div>
+            <div class="button-container">
+                <button class="btn btn-demarche" onclick="toggleContent('demarche-19', this)">Afficher la Démarche Guidée</button>
+                <button class="btn btn-solution" onclick="toggleContent('solution-19', this)">Afficher la Solution Détaillée</button>
+            </div>
+            <div class="demarche-content" id="demarche-19">
+                Démarche Guidée:
+                <ol>
+                    <li>$\mathbf{Supposition\ par\ l'absurde:}$ $\sum u_n$ converge vers $S$, mais $\lim u_n = L \ne 0$.</li>
+                    <li>Si $\sum u_n$ converge, alors $S_n \to S$ et $S_{n-1} \to S$.</li>
+                    <li>Exprimer $u_n$ en fonction de $S_n$ et $S_{n-1}$.</li>
+                    <li>Calculer $\lim u_n$ à partir de cette expression.</li>
+                    <li>Montrer que $\lim u_n = 0$. Contradiction avec $\lim u_n = L \ne 0$.</li>
+                </ol>
+            </div>
+            <div class="solution-content" id="solution-19">
+                Solution Détaillée (Absurde):
+                <div class="proofA">
+                    $\mathbf{1.\ Hypothèse:}$ Supposons que $\sum_{n=0}^{\infty} u_n$ converge vers $S$, mais que $\lim_{n \to \infty} u_n = L \ne 0$.<br>
+                    $\mathbf{2.\ Déductions:}$ Si la série converge, la suite des sommes partielles $(S_n)$ converge vers $S$ : $S_n \to S$.<br>
+                    $\mathbf{3.\ Expression:}$ Le terme général de la suite est la différence entre deux sommes partielles consécutives :
+                    $$ u_n = S_n - S_{n-1} \quad \text{pour } n \ge 1 $$
+                    $\mathbf{4.\ Calcul\ de\ la\ Limite:}$ En passant à la limite :
+                    $$ \lim_{n \to \infty} u_n = \lim_{n \to \infty} S_n - \lim_{n \to \infty} S_{n-1} = S - S = 0 $$
+                    Ceci implique que $\lim_{n \to \infty} u_n = 0$.<br>
+                    $\mathbf{5.\ Contradiction:}$ $\lim u_n = 0$ contredit l'hypothèse de départ $\lim u_n = L \ne 0$.
+                </div>
+                Conclusion: La condition nécessaire de convergence d'une série est que $\lim u_n = 0$.
+            </div>
+        </div>
+
+        <div class="exercice" id="exo-20">
+            <h3>Exercice 20: Irrationalité générale de $\sqrt{p}$</h3>
+            Énoncé: Soit $p$ un nombre premier quelconque. Démontrer par l'absurde que $\sqrt{p}$ est un nombre \textbf{irrationnel}.
+            <div class="rappel">
+                Rappel: Si $p$ est premier et $p$ divise $a^2$, alors $p$ divise $a$. (Lemme d'Euclide).
+            </div>
+            <div class="button-container">
+                <button class="btn btn-demarche" onclick="toggleContent('demarche-20', this)">Afficher la Démarche Guidée</button>
+                <button class="btn btn-solution" onclick="toggleContent('solution-20', this)">Afficher la Solution Détaillée</button>
+            </div>
+            <div class="demarche-content" id="demarche-20">
+                Démarche Guidée:
+                <ol>
+                    <li>$\mathbf{Supposition\ par\ l'absurde:}$ $\sqrt{p} = \dfrac{a}{b}$ avec $\text{PGCD}(a, b) = 1$.</li>
+                    <li>Montrer $a^2 = p b^2$. Déduisez-en que $p$ divise $a$ ($a=pk$).</li>
+                    <li>Remplacer $a$ pour obtenir $p k^2 = b^2$. Déduisez-en que $p$ divise $b$.</li>
+                    <li>$p$ divise $a$ et $b$ contredit $\text{PGCD}(a, b) = 1$.</li>
+                </ol>
+            </div>
+            <div class="solution-content" id="solution-20">
+                Solution Détaillée (Absurde):
+                <div class="proofA">
+                    $\mathbf{1.\ Hypothèse:}$ Supposons $\sqrt{p} = \dfrac{a}{b}$ avec $\text{PGCD}(a, b) = 1$.<br>
+                    $\mathbf{2.\ Déductions:}$ $a^2 = p b^2$. $p$ divise $a^2$. Comme $p$ est premier, $p$ divise $a$. Posons $a=pk$.<br>
+                    $\mathbf{3.\ Contradiction:}$ $(pk)^2 = p b^2 \implies p^2 k^2 = p b^2 \implies p k^2 = b^2$.
+                    $p$ divise $b^2$. Comme $p$ est premier, $p$ divise $b$.<br>
+                    $p$ divise $a$ et $p$ divise $b$. $\text{PGCD}(a, b) \ge p$. Contradiction avec $\text{PGCD}(a, b) = 1$.
+                </div>
+                Conclusion: $\sqrt{p}$ est irrationnel pour tout nombre premier $p$.
+            </div>
+        </div>
+    </div>
+
+    
+    <div id="copyright-modal" class="modal">
+        <div class="modal-content">
+            <span class="close" onclick="closeModal()">&times;</span>
+            
+            <h3>⚖️ Droits d'Auteur et Licence</h3>
+            <p><strong>Auteur :</strong> Yann Merdy (yann.merdy@gmail.com)<br>
+            <strong>Date :</strong> Novembre 2025<br>
+            <strong>Licence d'Utilisation Non Commerciale</strong></p>
+
+            <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré sont la propriété intellectuelle exclusive de l'auteur.</p>
+
+            <h4>✅ Utilisation Privée et Éducative</h4>
+            <p>Vous êtes autorisé.e à utiliser, copier, modifier, et distribuer ce code à des fins personnelles, éducatives et non lucratives.</p>
+
+            <h4>🚫 Utilisation Commerciale</h4>
+            <p>Toute utilisation commerciale ou professionnelle est strictement interdite sans accord écrit.</p>
+
+            <h4>✍️ Attribution</h4>
+            <p>Toute reproduction doit conserver la mention de l'auteur original.</p>
+        </div>
+    </div>
+    
+    <script>
+        function toggleContent(id, button) {
+            const content = document.getElementById(id);
+            const isVisible = content.style.display === 'block';
+
+            // Trouver l'exercice parent pour ne cacher que les contenus de cet exercice
+            const parentExo = button.closest('.exercice');
+            const allContents = parentExo.querySelectorAll('.demarche-content, .solution-content');
+
+            // Masquer tous les autres contenus ouverts dans cet exercice
+            allContents.forEach(item => {
+                if (item.id !== id && item.style.display === 'block') {
+                    item.style.display = 'none';
+                    // Réinitialiser le texte du bouton correspondant
+                    const otherButton = parentExo.querySelector(`[onclick*="${item.id}"]`);
+                    if (otherButton) {
+                        otherButton.textContent = otherButton.textContent.replace('Masquer', 'Afficher');
+                    }
+                }
+            });
+
+            // Afficher/Masquer le contenu demandé
+            if (isVisible) {
+                content.style.display = 'none';
+                button.textContent = button.textContent.replace('Masquer', 'Afficher');
+            } else {
+                content.style.display = 'block';
+                button.textContent = button.textContent.replace('Afficher', 'Masquer');
+
+                // Redéclencher le rendu MathJax pour s'assurer que les nouvelles équations sont rendues
+                if (window.MathJax) {
+                    MathJax.typeset([content]);
+                }
+            }
+        }
+        
+        // Nouvelle fonction pour ouvrir le modal (remplace toggleCopyright)
+        function openModal() {
+            document.getElementById('copyright-modal').style.display = 'block';
+        }
+        
+        // Nouvelle fonction pour fermer le modal
+        function closeModal() {
+            document.getElementById('copyright-modal').style.display = 'none';
+        }
+
+        // Fermer le modal si l'utilisateur clique en dehors de la boîte
+        window.onclick = function(event) {
+            const modal = document.getElementById('copyright-modal');
+            if (event.target == modal) {
+                closeModal();
+            }
+        }
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h022","r04","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

@@ -1,0 +1,534 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercice : Sens de variation d'une suite</title>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f7f9;
+            color: #333;
+            line-height: 1.6;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 800px;
+            width: 100%;
+            position: relative;
+        }
+        h1 { color: #2c3e50; text-align: center; }
+        .enonce {
+            background-color: #e8f4fd;
+            padding: 20px;
+            border-left: 5px solid #3498db;
+            margin: 20px 0;
+            font-size: 1.2rem;
+        }
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+        }
+        button {
+            padding: 10px 20px;
+            font-size: 1rem;
+            cursor: pointer;
+            border: none;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+        .btn-new { background-color: #3498db; color: white; }
+        .btn-new:hover { background-color: #2980b9; }
+        .btn-check { background-color: #27ae60; color: white; }
+        .btn-check:hover { background-color: #219150; }
+        
+        .correction {
+            margin-top: 20px;
+            padding: 20px;
+            border: 2px solid #27ae60;
+            display: none;
+            background-color: #f9fffb;
+            border-radius: 8px;
+        }
+        .step { margin-bottom: 10px; }
+        .conclusion { font-weight: bold; color: #2c3e50; border-top: 1px solid #ddd; padding-top: 10px; }
+        
+        canvas {
+            border: 1px solid #ccc;
+            margin-top: 20px;
+            background: #fff;
+            max-width: 100%;
+            display: block;
+        }
+
+        /* --- STYLES DU POPUP (MODAL) --- */
+        .footer-controls {
+            text-align: center;
+            margin-top: 20px;
+            border-top: 1px solid #eee;
+            padding-top: 10px;
+        }
+        .btn-credits {
+            background: none;
+            color: #7f8c8d;
+            border: 1px solid #bdc3c7;
+            padding: 5px 15px;
+            font-size: 0.9rem;
+            border-radius: 15px;
+        }
+        .btn-credits:hover {
+            background: #ecf0f1;
+            color: #2c3e50;
+        }
+
+        .modal-overlay {
+            display: none;
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.5); 
+            animation: fadeIn 0.3s;
+        }
+
+        .modal-content {
+            background-color: #fefefe;
+            margin: 15% auto;
+            padding: 20px;
+            border: 1px solid #888;
+            width: 80%;
+            max-width: 500px;
+            border-radius: 10px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+            position: relative;
+        }
+
+        .close-modal {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close-modal:hover,
+        .close-modal:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        @keyframes fadeIn {
+            from {opacity: 0} 
+            to {opacity: 1}
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>Étude de variation d'une suite</h1>
+    
+    <div class="controls">
+        <button class="btn-new" onclick="genererExercice()">Nouvel exercice</button>
+        <button class="btn-check" onclick="toggleCorrection()">Afficher la solution détaillée</button>
+    </div>
+
+    <div id="enonce" class="enonce"></div>
+
+    <div id="correction" class="correction"></div>
+
+    <canvas id="suiteCanvas" width="600" height="300"></canvas>
+
+    <div class="footer-controls">
+        <button class="btn-credits" onclick="ouvrirCredits()">© Crédits & Droits</button>
+    </div>
+</div>
+
+<div id="creditModal" class="modal-overlay">
+    <div class="modal-content">
+        <span class="close-modal" onclick="fermerCredits()">&times;</span>
+        <h2 style="color: var(--primary); margin-top: 0;">⚖️ Droits d'Auteur et Licence</h2>
+            
+            <div style="background-color: #f1f5f9; padding: 15px; border-radius: 8px; border-left: 4px solid var(--accent); margin-bottom: 20px;">
+                <strong>Auteur :</strong> Yann Merdy (yann.merdy@gmail.com)<br>
+                <strong>Date :</strong> Janvier 2026
+            </div>
+
+            <h3 style="color: #475569;">Licence d'Utilisation Non Commerciale</h3>
+            <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré sont la propriété intellectuelle exclusive de l'auteur.</p>
+            
+            <ul style="text-align: left; line-height: 1.6;">
+                <li><strong>✅ Utilisation Privée et Éducative :</strong> Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code à des fins personnelles, éducatives et non lucratives.</li>
+                <li style="margin-top: 10px;"><strong>🚫 Utilisation Commerciale :</strong> Toute utilisation commerciale ou professionnelle est strictement interdite sans accord écrit.</li>
+                <li style="margin-top: 10px;"><strong>✍️ Attribution :</strong> Toute reproduction doit conserver la mention de l'auteur original.</li>
+            </ul>
+    </div>
+</div>
+
+<script>
+    let suiteActuelle = {};
+
+    function getRandomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    function fmtSign(val, isFirst = false) {
+        if (val === 0) return isFirst ? "0" : ""; 
+        if (val > 0) {
+            return isFirst ? `${val}` : ` + ${val}`;
+        } else {
+            return isFirst ? `${val}` : ` - ${Math.abs(val)}`;
+        }
+    }
+
+    function genererExercice() {
+        const types = ['poly1', 'poly2', 'rationnelle', 'racine'];
+        const type = types[getRandomInt(0, types.length - 1)];
+        const n0 = getRandomInt(0, 1);
+        let expressionTex = "";
+        let etapes = [];
+        let conclusion = "";
+        
+        let a = getRandomInt(-5, 5); if (a === 0) a = 1;
+        let b = getRandomInt(-10, 10);
+        let c = getRandomInt(1, 5);
+
+        switch(type) {
+            case 'poly1': 
+                expressionTex = `${a === 1 ? '' : a === -1 ? '-' : a}n${fmtSign(b)}`;
+                etapes.push(`1. On exprime \\(u_{n+1}\\) : \\(u_{n+1} = ${a}(n+1)${fmtSign(b)} = ${a}n${fmtSign(a)}${fmtSign(b)}\\).`);
+                etapes.push(`2. On calcule la différence : \\(u_{n+1} - u_n = (${a === 1 ? '' : a === -1 ? '-' : a}n${fmtSign(a+b)}) - (${a === 1 ? '' : a === -1 ? '-' : a}n${fmtSign(b)})\\).`);
+                etapes.push(`3. On simplifie : \\(u_{n+1} - u_n = ${a}\\).`);
+                conclusion = a > 0 ? "La différence est strictement positive, la suite est donc croissante." : (a < 0 ? "La différence est strictement négative, la suite est donc décroissante." : "La différence est nulle, la suite est constante.");
+                break;
+
+            case 'poly2': 
+                const a2 = getRandomInt(1, 2);
+                expressionTex = `${a2 === 1 ? '' : a2}n^2${fmtSign(b)}n${fmtSign(c)}`;
+                etapes.push(`1. On exprime \\(u_{n+1}\\) : \\( ${a2}(n+1)^2${fmtSign(b)}(n+1)${fmtSign(c)} \\).`);
+                etapes.push(`2. On développe : \\( ${a2}(n^2 + 2n + 1)${fmtSign(b)}n${fmtSign(b)}${fmtSign(c)} = ${a2}n^2${fmtSign(2*a2)}n${fmtSign(a2)}${fmtSign(b)}n${fmtSign(b+c)} \\).`);
+                
+                const coeffN = 2*a2;
+                const coeffConst = a2 + b;
+                
+                etapes.push(`3. On calcule \\(u_{n+1} - u_n\\). Après simplification : \\(u_{n+1} - u_n = ${coeffN}n${fmtSign(coeffConst)}\\).`);
+                
+                const valAtN0 = coeffN * n0 + coeffConst;
+                
+                // --- CORRECTION LOGIQUE POUR NON MONOTONE ---
+                if (coeffN > 0 && coeffConst < 0 && valAtN0 < 0) {
+                     const root = -coeffConst / coeffN;
+                     etapes.push(`4. Étude du signe : Le coefficient de \\(n\\) est positif (${coeffN}) mais le terme constant est négatif (${coeffConst}).`);
+                     etapes.push(`La différence s'annule pour \\(n = ${root % 1 === 0 ? root : root.toFixed(1)}\\). Elle change donc de signe.`);
+                     etapes.push(`Pour \\(n < ${root.toFixed(1)}\\), la différence est négative. Pour \\(n > ${root.toFixed(1)}\\), elle est positive.`);
+                     conclusion = "La suite n'est pas monotone (elle change de sens de variation).";
+                } else {
+                     etapes.push(`4. Étude du signe : Pour \\(n \\geq ${n0}\\), la valeur minimale est \\(${coeffN}\\times${n0}${fmtSign(coeffConst)} = ${valAtN0}\\).`);
+                     if (valAtN0 >= 0) {
+                         etapes.push(`La différence \\(u_{n+1} - u_n\\) est toujours positive ou nulle.`);
+                         conclusion = "La différence est positive, la suite est croissante.";
+                     } else {
+                         etapes.push(`La différence est négative.`);
+                         conclusion = "La suite est décroissante.";
+                     }
+                }
+                break;
+
+            case 'rationnelle': 
+                expressionTex = `\\dfrac{${a}n${fmtSign(b)}}{n${fmtSign(c)}}`;
+                const det = a * c - b;
+                etapes.push(`1. On exprime \\(u_{n+1} = \\dfrac{${a}(n+1)${fmtSign(b)}}{(n+1)${fmtSign(c)}} = \\dfrac{${a}n${fmtSign(a+b)}}{n${fmtSign(c+1)}}\\).`);
+                etapes.push(`2. On calcule la différence : \\(u_{n+1} - u_n = \\dfrac{${a}n${fmtSign(a+b)}}{n${fmtSign(c+1)}} - \\dfrac{${a}n${fmtSign(b)}}{n${fmtSign(c)}}\\).`);
+                etapes.push(`3. Après réduction au même dénominateur, on obtient : \\(u_{n+1} - u_n = \\dfrac{${det}}{(n${fmtSign(c+1)})(n${fmtSign(c)})}\\).`);
+                etapes.push(`4. Étude du signe : Le dénominateur est positif pour \\(n \\geq ${n0}\\). Le signe est celui du numérateur : \\(${det}\\).`);
+                conclusion = det > 0 ? "Le numérateur est positif, la suite est donc croissante." : (det < 0 ? "Le numérateur est négatif, la suite est donc décroissante." : "La suite est constante.");
+                break;
+
+            case 'racine': 
+                const coeff = getRandomInt(-10, 10) || 1;
+                const aPos = getRandomInt(1, 5);
+                const bPos = getRandomInt(0, 10);
+                const coeffTex = coeff === 1 ? "" : coeff === -1 ? "-" : coeff;
+                expressionTex = `${coeffTex}\\sqrt{${aPos}n${fmtSign(bPos)}}`;
+                etapes.push(`1. On pose la différence : \\(u_{n+1} - u_n = ${coeffTex}\\sqrt{${aPos}(n+1)${fmtSign(bPos)}} - ${coeffTex}\\sqrt{${aPos}n${fmtSign(bPos)}}\\).`);
+                etapes.push(`2. On factorise : \\(u_{n+1} - u_n = ${coeffTex === "" ? "" : coeff === -1 ? "- (" : coeff + "("}\\sqrt{${aPos}n${fmtSign(aPos+bPos)}} - \\sqrt{${aPos}n${fmtSign(bPos)}}${coeffTex === "" ? "" : ")"}\\).`);
+                etapes.push(`3. La fonction racine carrée est croissante sur \\([0;+\\infty[\\).`);
+                // --- CORRECTION SYNTAXIQUE ICI ---
+                etapes.push(`4. Or pour tout \\(n \\geq ${n0}\\), \\(${aPos}n${fmtSign(aPos+bPos)} \\geq ${aPos}n${fmtSign(bPos)}\\).`);
+                etapes.push(`5. Donc \\(\\sqrt{${aPos}n${fmtSign(aPos+bPos)}} - \\sqrt{${aPos}n${fmtSign(bPos)}} > 0\\).`);
+                const estCroissante = coeff > 0;
+                conclusion = estCroissante ? `Le coefficient ${coeff} est positif, la suite est donc croissante.` : `Le coefficient ${coeff} est négatif, la suite est donc décroissante.`;
+                
+                suiteActuelle.f = (n) => coeff * Math.sqrt(aPos * n + bPos);
+                break;
+        }
+
+        if (type !== 'racine') {
+            suiteActuelle.f = (n) => {
+                if(type === 'poly1') return a*n + b;
+                if(type === 'poly2') return (Math.abs(a)||1)*n*n + b*n + c;
+                if(type === 'rationnelle') return (a*n + b)/(n + c);
+                return 0;
+            };
+        }
+        
+        suiteActuelle.n0 = n0;
+        suiteActuelle.expr = expressionTex;
+
+        document.getElementById('enonce').innerHTML = `Soit la suite \\((u_n)\\) définie pour tout \\(n \\geq ${n0}\\) par : <br> <p style="text-align:center">\\[u_n = ${expressionTex}\\]</p> Étudiez le signe de \\(u_{n+1} - u_n\\) et déduisez-en le sens de variation de la suite.`;
+        
+        let htmlCorr = "<strong>Méthode étape par étape :</strong><br><br>";
+        etapes.forEach(e => {
+            htmlCorr += `<div class="step">${e}</div>`;
+        });
+        htmlCorr += `<div class="conclusion">Conclusion : ${conclusion}</div>`;
+        
+        document.getElementById('correction').innerHTML = htmlCorr;
+        document.getElementById('correction').style.display = 'none';
+
+        MathJax.typesetPromise();
+        dessinerSuite();
+    }
+
+    function dessinerGrille(ctx, width, height, margin) {
+        const step = 10;
+        const majorStep = 50;
+        ctx.beginPath();
+        ctx.strokeStyle = "#f0f0f0";
+        ctx.lineWidth = 0.5;
+        for (let x = 0; x <= width; x += step) {
+            ctx.moveTo(margin + x, margin);
+            ctx.lineTo(margin + x, margin + height);
+        }
+        for (let y = 0; y <= height; y += step) {
+            ctx.moveTo(margin, margin + y);
+            ctx.lineTo(margin + width, margin + y);
+        }
+        ctx.stroke();
+        ctx.beginPath();
+        ctx.strokeStyle = "#e0e0e0";
+        ctx.lineWidth = 1;
+        for (let x = 0; x <= width; x += majorStep) {
+            ctx.moveTo(margin + x, margin);
+            ctx.lineTo(margin + x, margin + height);
+        }
+        for (let y = 0; y <= height; y += majorStep) {
+            ctx.moveTo(margin, margin + y);
+            ctx.lineTo(margin + width, margin + y);
+        }
+        ctx.stroke();
+    }
+
+    function dessinerSuite() {
+        const canvas = document.getElementById('suiteCanvas');
+        const ctx = canvas.getContext('2d');
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        const margin = 40;
+        const w = canvas.width - 2 * margin;
+        const h = canvas.height - 2 * margin;
+        dessinerGrille(ctx, w, h, margin);
+        let points = [];
+        for (let n = 0; n <= 10; n++) {
+            points.push({n: suiteActuelle.n0 + n, val: suiteActuelle.f(suiteActuelle.n0 + n)});
+        }
+        const vals = points.map(p => p.val);
+        const minVal = Math.min(...vals, 0);
+        const maxVal = Math.max(...vals, 1);
+        const range = maxVal - minVal || 1;
+        
+        ctx.beginPath();
+        ctx.strokeStyle = "#333";
+        ctx.lineWidth = 2;
+        ctx.moveTo(margin, margin + h);
+        ctx.lineTo(margin + w, margin + h);
+        ctx.moveTo(margin, margin);
+        ctx.lineTo(margin, margin + h);
+        ctx.stroke();
+        
+        ctx.fillStyle = "#e74c3c";
+        points.forEach((p, i) => {
+            const x = margin + (i * (w / 10));
+            const y = (margin + h) - ((p.val - minVal) / range * h);
+            ctx.beginPath();
+            ctx.arc(x, y, 4, 0, Math.PI * 2);
+            ctx.fill();
+            if(i % 2 === 0) {
+                ctx.fillStyle = "#555";
+                ctx.font = "10px Arial";
+                ctx.fillText("n=" + p.n, x - 10, margin + h + 15);
+            }
+        });
+    }
+
+    function toggleCorrection() {
+        const div = document.getElementById('correction');
+        const btn = document.querySelector('.btn-check');
+        if (div.style.display === 'none' || div.style.display === '') {
+            div.style.display = 'block';
+            btn.textContent = "Masquer la solution";
+        } else {
+            div.style.display = 'none';
+            btn.textContent = "Afficher la solution détaillée";
+        }
+    }
+
+    function ouvrirCredits() {
+        document.getElementById("creditModal").style.display = "block";
+    }
+
+    function fermerCredits() {
+        document.getElementById("creditModal").style.display = "none";
+    }
+
+    window.onclick = function(event) {
+        const modal = document.getElementById("creditModal");
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+
+    window.onload = genererExercice;
+</script>
+
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h445","r27","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

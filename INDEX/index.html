@@ -1,0 +1,1662 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>PBL · Explorateur avec cache permanent</title>
+
+    <script>
+        MathJax = {
+            tex: { inlineMath: [
+                    ['$', '$'],
+                    ['\\(', '\\)']
+                ] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" async>
+    </script>
+
+    <style>
+        /* ----- RESET & GLOBAL ----- */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, system-ui, sans-serif;
+            background: #f5f7fc;
+            color: #1e293b;
+            min-height: 100vh;
+            padding: 2rem 1.5rem 4rem;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        #bgCanvas {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 0;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+        }
+
+        header {
+            text-align: center;
+            padding: 1.5rem 0 1.5rem;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.06);
+            margin-bottom: 2rem;
+        }
+
+        header h1 {
+            font-size: 2.6rem;
+            font-weight: 600;
+            letter-spacing: -0.5px;
+            color: #1e293b;
+        }
+
+        header h1 span {
+            background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        header p {
+            color: #475569;
+            font-size: 1.05rem;
+            margin-top: 0.2rem;
+        }
+
+        /* ----- BARRE D'INFORMATIONS ----- */
+        .info-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            gap: 0.8rem;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(4px);
+            border-radius: 60px;
+            padding: 0.6rem 1.5rem;
+            margin-bottom: 1.5rem;
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .info-bar .rate-limit {
+            font-size: 0.9rem;
+            color: #475569;
+            font-weight: 500;
+        }
+
+        .info-bar .rate-limit .remaining {
+            color: #16a34a;
+            font-weight: 700;
+        }
+        .info-bar .rate-limit .remaining.warning {
+            color: #dc2626;
+        }
+        .info-bar .cache-badge {
+            background: #e2e8f0;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            font-size: 0.8rem;
+            color: #475569;
+        }
+        .info-bar .refresh-btn {
+            background: #3b82f6;
+            border: none;
+            color: white;
+            padding: 0.3rem 1.2rem;
+            border-radius: 30px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        .info-bar .refresh-btn:hover {
+            background: #2563eb;
+            transform: scale(1.02);
+        }
+        .info-bar .refresh-btn:active {
+            transform: scale(0.95);
+        }
+
+        .breadcrumb {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-size: 0.9rem;
+            color: #64748b;
+            padding: 0.6rem 1rem;
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            border-radius: 40px;
+            margin-bottom: 2rem;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            flex-wrap: wrap;
+        }
+
+        .breadcrumb .current {
+            font-weight: 600;
+            color: #1e293b;
+            background: #e2e8f0;
+            padding: 0.1rem 0.8rem;
+            border-radius: 30px;
+        }
+
+        .tabs {
+            display: flex;
+            gap: 0.5rem;
+            margin-bottom: 1.5rem;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            padding: 0.6rem 1.6rem;
+            border-radius: 40px;
+            border: none;
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(0, 0, 0, 0.06);
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #475569;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.02);
+            max-width: 220px;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .tab-btn:hover {
+            background: #ffffff;
+            border-color: #b1c5e0;
+            transform: translateY(-1px);
+        }
+
+        .tab-btn.active {
+            background: #1e293b;
+            color: #f8fafc;
+            border-color: #1e293b;
+            box-shadow: 0 4px 12px rgba(30, 41, 59, 0.15);
+        }
+
+        .tab-btn .badge-tab {
+            display: inline-block;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 30px;
+            padding: 0 0.5rem;
+            font-size: 0.7rem;
+            margin-left: 0.4rem;
+            font-weight: 400;
+        }
+        .tab-btn.active .badge-tab {
+            background: rgba(255, 255, 255, 0.15);
+        }
+
+        .tab-btn .loading-spinner {
+            display: inline-block;
+            width: 12px;
+            height: 12px;
+            border: 2px solid rgba(0, 0, 0, 0.1);
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+            margin-left: 0.4rem;
+            vertical-align: middle;
+        }
+
+        @keyframes spin {
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .project-presentation {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(4px);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 20px;
+            padding: 1.2rem 1.8rem;
+            margin-bottom: 1.2rem;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .project-presentation h2 {
+            font-size: 1.3rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 0.3rem;
+        }
+
+        .project-presentation .subtitle {
+            font-size: 0.9rem;
+            color: #475569;
+            margin-bottom: 0.5rem;
+            font-weight: 500;
+        }
+
+        .project-presentation .desc {
+            font-size: 0.95rem;
+            line-height: 1.6;
+            color: #334155;
+        }
+
+        .project-presentation .tags {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.4rem;
+            margin-top: 0.6rem;
+        }
+
+        .project-presentation .tags span {
+            background: rgba(59, 130, 246, 0.08);
+            color: #3b82f6;
+            padding: 0.15rem 0.7rem;
+            border-radius: 40px;
+            font-size: 0.75rem;
+            font-weight: 500;
+            border: 1px solid rgba(59, 130, 246, 0.06);
+        }
+
+        /* ----- FILTRES ----- */
+        .filters-wrap {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.8rem 1.2rem;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 1.5rem;
+            background: rgba(255, 255, 255, 0.5);
+            backdrop-filter: blur(4px);
+            padding: 0.8rem 1.5rem;
+            border-radius: 60px;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+        }
+
+        .filters-wrap label {
+            font-size: 0.85rem;
+            font-weight: 500;
+            color: #475569;
+            display: flex;
+            align-items: center;
+            gap: 0.3rem;
+        }
+
+        .filters-wrap select,
+        .filters-wrap input[type="text"] {
+            padding: 0.4rem 0.8rem;
+            border-radius: 40px;
+            border: 1px solid rgba(0, 0, 0, 0.08);
+            background: rgba(255, 255, 255, 0.8);
+            font-size: 0.9rem;
+            color: #1e293b;
+            outline: none;
+            transition: 0.2s;
+            min-width: 120px;
+        }
+
+        .filters-wrap select:focus,
+        .filters-wrap input[type="text"]:focus {
+            border-color: #3b82f6;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.1);
+        }
+
+        .filters-wrap .search-input {
+            flex: 1;
+            min-width: 180px;
+            padding-left: 1.2rem;
+        }
+
+        .filters-wrap .reset-btn {
+            background: none;
+            border: none;
+            color: #94a3b8;
+            font-size: 0.8rem;
+            cursor: pointer;
+            padding: 0.2rem 0.8rem;
+            border-radius: 30px;
+            transition: 0.2s;
+        }
+        .filters-wrap .reset-btn:hover {
+            background: rgba(0, 0, 0, 0.04);
+            color: #1e293b;
+        }
+
+        .file-count-badge {
+            font-size: 0.8rem;
+            color: #64748b;
+            margin-left: 0.5rem;
+            font-weight: 400;
+        }
+
+        /* ----- GRILLE + GROUPES ----- */
+        .doc-grid {
+            display: flex;
+            flex-direction: column;
+            gap: 2rem;
+        }
+
+        .folder-group {
+            background: rgba(255, 255, 255, 0.4);
+            backdrop-filter: blur(4px);
+            border-radius: 24px;
+            padding: 1.2rem 1.5rem 1.5rem;
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .folder-group-header {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            font-size: 1.1rem;
+            font-weight: 600;
+            color: #0f172a;
+            margin-bottom: 1rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 2px solid rgba(59, 130, 246, 0.15);
+        }
+
+        .folder-group-header .folder-icon {
+            font-size: 1.2rem;
+        }
+
+        .folder-group-header .file-count {
+            font-size: 0.8rem;
+            font-weight: 400;
+            color: #64748b;
+            margin-left: 0.5rem;
+        }
+
+        .folder-group .cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1rem;
+        }
+
+        .doc-card {
+            background: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border: 1px solid rgba(0, 0, 0, 0.04);
+            border-radius: 16px;
+            padding: 1.2rem 1.4rem;
+            transition: 0.25s ease;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.02);
+        }
+
+        .doc-card:hover {
+            transform: translateY(-3px);
+            border-color: #b1c5e0;
+            background: rgba(255, 255, 255, 0.9);
+            box-shadow: 0 8px 24px rgba(0, 0, 0, 0.06);
+        }
+
+        .doc-card .doc-name {
+            font-size: 1rem;
+            font-weight: 600;
+            line-height: 1.3;
+            margin-bottom: 0.3rem;
+            word-break: break-word;
+            color: #0f172a;
+        }
+
+        .doc-card .doc-name a {
+            color: inherit;
+            text-decoration: none;
+            transition: 0.2s;
+        }
+
+        .doc-card .doc-name a:hover {
+            color: #3b82f6;
+        }
+
+        .doc-card .summary {
+            font-size: 0.88rem;
+            line-height: 1.5;
+            color: #334155;
+            flex: 1;
+            margin: 0.2rem 0 0.6rem;
+        }
+
+        .doc-card .summary .doc-type {
+            display: inline-block;
+            background: rgba(0, 0, 0, 0.04);
+            padding: 0.05rem 0.6rem;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 0.7rem;
+            color: #1e293b;
+            margin-right: 0.3rem;
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .doc-card .summary .desc {
+            display: block;
+            margin-top: 0.2rem;
+        }
+
+        .doc-card .meta {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 0.75rem;
+            color: #64748b;
+            border-top: 1px solid rgba(0, 0, 0, 0.04);
+            padding-top: 0.6rem;
+            margin-top: 0.1rem;
+        }
+
+        .doc-card .meta .size {
+            background: rgba(0, 0, 0, 0.02);
+            padding: 0.1rem 0.6rem;
+            border-radius: 30px;
+        }
+
+        .doc-card .meta .link-icon {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.3rem;
+            color: #475569;
+            text-decoration: none;
+            transition: 0.2s;
+            font-weight: 500;
+        }
+
+        .doc-card .meta .link-icon:hover {
+            color: #3b82f6;
+        }
+
+        .doc-card .meta .link-icon svg {
+            width: 15px;
+            height: 15px;
+            stroke: currentColor;
+            stroke-width: 2;
+            fill: none;
+        }
+
+        .status {
+            text-align: center;
+            padding: 4rem 1rem;
+            color: #64748b;
+            font-size: 1.05rem;
+            grid-column: 1 / -1;
+        }
+
+        .status .spinner {
+            display: inline-block;
+            width: 32px;
+            height: 32px;
+            border: 3px solid rgba(0, 0, 0, 0.06);
+            border-top-color: #3b82f6;
+            border-radius: 50%;
+            animation: spin 0.9s linear infinite;
+            margin-bottom: 1rem;
+        }
+
+        .status .error-icon {
+            font-size: 2.5rem;
+            margin-bottom: 0.5rem;
+        }
+
+        .status .rate-info {
+            background: #fef9c3;
+            padding: 1rem 1.5rem;
+            border-radius: 16px;
+            max-width: 500px;
+            margin: 1rem auto 0;
+            border: 1px solid #facc15;
+            color: #854d0e;
+            font-weight: 500;
+        }
+
+        .status .cache-status {
+            background: #dcfce7;
+            padding: 0.5rem 1rem;
+            border-radius: 30px;
+            display: inline-block;
+            margin-top: 0.5rem;
+            font-size: 0.9rem;
+            color: #166534;
+        }
+
+        @media (max-width: 640px) {
+            body {
+                padding: 1.2rem 0.8rem 3rem;
+            }
+            header h1 {
+                font-size: 2rem;
+            }
+            .doc-grid {
+                gap: 1.5rem;
+            }
+            .folder-group .cards {
+                grid-template-columns: 1fr;
+            }
+            .tabs {
+                justify-content: center;
+            }
+            .breadcrumb {
+                font-size: 0.8rem;
+                padding: 0.4rem 0.8rem;
+            }
+            .project-presentation {
+                padding: 1rem;
+            }
+            .filters-wrap {
+                flex-direction: column;
+                align-items: stretch;
+                border-radius: 30px;
+                padding: 1rem;
+            }
+            .filters-wrap .search-input {
+                min-width: auto;
+            }
+            .info-bar {
+                flex-direction: column;
+                align-items: stretch;
+                border-radius: 30px;
+                padding: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="bgCanvas"></canvas>
+
+    <div class="container">
+        <header>
+            <h1>📚 PBL · <span>Exploration complète</span></h1>
+            <p>Organisation <strong>ldv78100ym-hub</strong> — Cache permanent en local</p>
+            <p style="margin-top:0.5rem; color:#475569; font-size:0.95rem; max-width:600px; margin-left:auto; margin-right:auto;">
+                Les données sont stockées dans votre navigateur. Pas de requête inutile.
+            </p>
+        </header>
+
+        <!-- BARRE D'INFORMATIONS -->
+        <div class="info-bar" id="infoBar">
+            <span class="rate-limit">
+                📊 Requêtes restantes : <span class="remaining" id="rateRemaining">?</span>
+            </span>
+            <span class="cache-badge" id="cacheBadge">📦 Cache : 0 dépôt(s)</span>
+            <button class="refresh-btn" id="refreshBtn">🔄 Rafraîchir le cache</button>
+        </div>
+
+        <nav class="breadcrumb" id="breadcrumb">
+            <span class="current" id="currentFolder">Chargement des dépôts…</span>
+        </nav>
+
+        <div class="tabs" id="tabContainer"></div>
+
+        <div id="projectPresentation" class="project-presentation"></div>
+
+        <!-- FILTRES -->
+        <div class="filters-wrap" id="filtersWrap">
+            <label>
+                📁 Dossier
+                <select id="folderFilter">
+                    <option value="">Tous</option>
+                </select>
+            </label>
+            <label>
+                📄 Type
+                <select id="typeFilter">
+                    <option value="">Tous</option>
+                    <option value=".pdf">PDF</option>
+                    <option value=".html">HTML</option>
+                    <option value=".py">Python</option>
+                    <option value=".csv">CSV</option>
+                    <option value=".xlsx">Excel</option>
+                    <option value=".json">JSON</option>
+                    <option value=".xml">XML</option>
+                    <option value=".jpg">JPG</option>
+                    <option value=".png">PNG</option>
+                    <option value=".svg">SVG</option>
+                    <option value=".md">Markdown</option>
+                    <option value=".txt">Texte</option>
+                    <option value=".zip">Archive</option>
+                    <option value=".mp4">Vidéo</option>
+                </select>
+            </label>
+            <label>
+                🔀 Regrouper par
+                <select id="groupBySelect">
+                    <option value="full">Dossier (complet)</option>
+                    <option value="root">Dossier racine</option>
+                    <option value="parent">Dossier parent</option>
+                    <option value="type">Type de fichier</option>
+                    <option value="none">Aucun</option>
+                </select>
+            </label>
+            <label>
+                📊 Trier par
+                <select id="sortBySelect">
+                    <option value="dossier">Dossier</option>
+                    <option value="notions">Notions</option>
+                    <option value="chapitre">Chapitre</option>
+                    <option value="index">Index</option>
+                    <option value="resume">Résumé</option>
+                </select>
+            </label>
+            <input type="text" id="searchInput" class="search-input" placeholder="🔍 Recherche (nom, chemin, résumé…)" />
+            <button class="reset-btn" id="resetFilters">✕ Réinitialiser</button>
+        </div>
+
+        <div class="doc-grid" id="docGrid">
+            <div class="status">
+                <div class="spinner"></div>
+                <div>Chargement du cache ou des données…</div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        (function() {
+            'use strict';
+
+            // ----- CONFIGURATION -----
+            const GITHUB_USER = 'ldv78100ym-hub';
+            const API_USER_URL = `https://api.github.com/users/${GITHUB_USER}/repos?per_page=100`;
+            const API_TREE_URL = (repo) =>
+            `https://api.github.com/repos/${GITHUB_USER}/${repo}/git/trees/HEAD?recursive=1`;
+            const BASE_RAW_URL = `https://raw.githubusercontent.com/${GITHUB_USER}/`;
+            const BASE_PAGES_URL = `https://${GITHUB_USER}.github.io/`;
+
+            // Clés localStorage
+            const CACHE_REPOS_KEY = 'pbl_all_repos';
+            const CACHE_DOCS_PREFIX = 'pbl_docs_';
+
+            // ----- ÉLÉMENTS DOM -----
+            const grid = document.getElementById('docGrid');
+            const searchInput = document.getElementById('searchInput');
+            const folderFilter = document.getElementById('folderFilter');
+            const typeFilter = document.getElementById('typeFilter');
+            const groupBySelect = document.getElementById('groupBySelect');
+            const sortBySelect = document.getElementById('sortBySelect');
+            const resetBtn = document.getElementById('resetFilters');
+            const tabContainer = document.getElementById('tabContainer');
+            const currentFolderSpan = document.getElementById('currentFolder');
+            const projectPresentationDiv = document.getElementById('projectPresentation');
+            const rateRemainingSpan = document.getElementById('rateRemaining');
+            const cacheBadge = document.getElementById('cacheBadge');
+            const refreshBtn = document.getElementById('refreshBtn');
+
+            let allRepos = [];
+            let allDocs = {}; // { repoName: [files] }
+            let currentTab = null;
+
+            // ----- FONCTIONS DE CACHE -----
+            function saveReposToCache(repos) {
+                try {
+                    localStorage.setItem(CACHE_REPOS_KEY, JSON.stringify(repos));
+                } catch (e) {
+                    console.warn('Impossible de sauvegarder les dépôts dans localStorage', e);
+                }
+            }
+
+            function loadReposFromCache() {
+                try {
+                    const data = localStorage.getItem(CACHE_REPOS_KEY);
+                    return data ? JSON.parse(data) : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function saveDocsToCache(repoName, files) {
+                try {
+                    const key = CACHE_DOCS_PREFIX + repoName;
+                    localStorage.setItem(key, JSON.stringify(files));
+                } catch (e) {
+                    console.warn(`Impossible de sauvegarder les fichiers de ${repoName}`, e);
+                }
+            }
+
+            function loadDocsFromCache(repoName) {
+                try {
+                    const key = CACHE_DOCS_PREFIX + repoName;
+                    const data = localStorage.getItem(key);
+                    return data ? JSON.parse(data) : null;
+                } catch (e) {
+                    return null;
+                }
+            }
+
+            function clearCache() {
+                // Supprimer les dépôts
+                localStorage.removeItem(CACHE_REPOS_KEY);
+                // Supprimer tous les docs
+                const keys = Object.keys(localStorage);
+                for (const key of keys) {
+                    if (key.startsWith(CACHE_DOCS_PREFIX)) {
+                        localStorage.removeItem(key);
+                    }
+                }
+                // Vider la mémoire
+                allDocs = {};
+                allRepos = [];
+                currentTab = null;
+                updateCacheBadge();
+                // Recharger tout depuis l'API
+                loadAllData(true);
+            }
+
+            // ----- MISE À JOUR DE L'INTERFACE CACHE -----
+            function updateCacheBadge() {
+                const count = Object.keys(allDocs).length;
+                cacheBadge.textContent = `📦 Cache : ${count} dépôt(s)`;
+            }
+
+            // ----- FONCTIONS DE RATE LIMIT -----
+            let remainingRequests = 60;
+
+            function updateRateLimitInfo(headers) {
+                if (headers) {
+                    const remaining = headers.get('X-RateLimit-Remaining');
+                    if (remaining !== null) {
+                        remainingRequests = parseInt(remaining, 10);
+                        rateRemainingSpan.textContent = remainingRequests;
+                        rateRemainingSpan.className = 'remaining' + (remainingRequests < 10 ? ' warning' : '');
+                    }
+                } else {
+                    rateRemainingSpan.textContent = '?';
+                }
+            }
+
+            // ----- FETCH AVEC GESTION DES EN-TÊTES -----
+            async function fetchWithRateLimit(url, options = {}) {
+                const resp = await fetch(url, options);
+                updateRateLimitInfo(resp.headers);
+                if (resp.status === 403) {
+                    const remaining = resp.headers.get('X-RateLimit-Remaining');
+                    if (remaining === '0') {
+                        throw new Error(
+                            '⚠️ Limite de débit de l\'API atteinte (60 requêtes/heure). Utilisez le cache ou attendez.'
+                            );
+                    }
+                    throw new Error(`HTTP 403 — ${resp.statusText}`);
+                }
+                if (!resp.ok) {
+                    throw new Error(`HTTP ${resp.status} — ${resp.statusText}`);
+                }
+                return resp;
+            }
+
+            // ----- RÉCUPÉRATION DES DÉPÔTS (API) -----
+            async function fetchRepos() {
+                const resp = await fetchWithRateLimit(API_USER_URL);
+                const data = await resp.json();
+                return data.filter(repo => !repo.fork);
+            }
+
+            // ----- RÉCUPÉRATION ARBORESCENCE (API) -----
+            async function fetchRepoContentsRecursive(repoName) {
+                const url = API_TREE_URL(repoName);
+                const resp = await fetchWithRateLimit(url);
+                const data = await resp.json();
+                return data.tree
+                    .filter(item => item.type === 'blob')
+                    .map(item => {
+                        const fileName = item.path.split('/').pop();
+                        return {
+                            name: fileName,
+                            path: item.path,
+                            size: item.size,
+                            sha: item.sha,
+                            download_url: `${BASE_RAW_URL}${repoName}/main/${item.path}`,
+                            html_url: `${BASE_PAGES_URL}${repoName}/${item.path}`
+                        };
+                    });
+            }
+
+            // ----- GÉNÉRATION RÉSUMÉ -----
+            function generateVendorSummary(fileName, filePath, repoName) {
+                let cleanName = fileName.replace(/\.[^/.]+$/, "").replace(/_/g, " ");
+                let ext = fileName.split('.').pop().toLowerCase();
+                const lowerName = fileName.toLowerCase();
+                const lowerPath = filePath.toLowerCase();
+
+                let context = '';
+                const pathParts = filePath.split('/');
+                if (pathParts.length > 1) {
+                    const parentFolder = pathParts[pathParts.length - 2];
+                    if (parentFolder) context = ` (dossier \`${parentFolder}\`)`;
+                }
+
+                if (lowerName === "readme.md") {
+                    return `📖 Guide principal du projet${context}. Présente la vision pédagogique, les objectifs et l'organisation.`;
+                }
+                if (lowerName === "index.html" || lowerName === "index.htm") {
+                    return `🌐 Page d'accueil du projet${context}. Accédez à l'interface web, aux démonstrations et aux outils interactifs.`;
+                }
+                if (lowerName === "contribution.md" || lowerName === "contributing.md") {
+                    return `🤝 Guide de contribution${context}. Comment participer au projet, proposer des améliorations ou signaler des problèmes.`;
+                }
+                if (lowerName === "license" || lowerName === "license.md") {
+                    return `📄 Licence du projet${context}. Précise les conditions d'utilisation, de partage et de modification des ressources.`;
+                }
+
+                if (lowerPath.includes('/seance') || lowerPath.includes('/séance') || lowerPath.includes('/seances')) {
+                    if (ext === "pdf" || ext === "docx" || ext === "odt") {
+                        return `📝 Fiche séance détaillée pour « ${cleanName} »${context}. Prête à l'emploi, elle structure le cours et les activités des élèves.`;
+                    }
+                    if (ext === "html" || ext === "htm") {
+                        return `🌐 Activité interactive pour la séance « ${cleanName} »${context}. Une ressource numérique pour engager les élèves.`;
+                    }
+                }
+
+                if (lowerPath.includes('/bareme') || lowerPath.includes('/barème') || lowerPath.includes('/evaluation') ||
+                    lowerPath.includes('/évaluation')) {
+                    return `📊 Grille d'évaluation pour « ${cleanName} »${context}. Un outil clair pour une évaluation juste et transparente.`;
+                }
+
+                if (lowerPath.includes('/presentation') || lowerPath.includes('/présentation') || lowerPath.includes('/diapo')) {
+                    return `📽️ Présentation du projet « ${cleanName} »${context}. Idéale pour informer et convaincre vos collègues ou les parents.`;
+                }
+
+                if (lowerPath.includes('/ressource') || lowerPath.includes('/fiche') || lowerPath.includes('/cours')) {
+                    return `📚 Ressource pédagogique sur « ${cleanName} »${context}. Un support pour approfondir les notions clés.`;
+                }
+
+                if (lowerPath.includes('/outils') || lowerPath.includes('/tools')) {
+                    return `🛠️ Fiche outil pour « ${cleanName} »${context}. Facilite la prise en main des logiciels ou du matériel.`;
+                }
+
+                if (lowerPath.includes('/communication') || lowerPath.includes('/preparatoire')) {
+                    return `📬 Document de communication pour « ${cleanName} »${context}. Permet d'informer les familles ou les élèves.`;
+                }
+
+                if (lowerPath.includes('/images') || lowerPath.includes('/img') || lowerPath.includes('/assets')) {
+                    if (ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "gif" || ext === "svg") {
+                        return `🖼️ Ressource visuelle pour le projet${context}. Illustration, schéma ou photographie utilisée dans les supports.`;
+                    }
+                }
+
+                if (ext === "pdf") {
+                    return `📄 Document PDF : « ${cleanName} »${context}. Une ressource à consulter pour enrichir votre pratique.`;
+                }
+                if (ext === "html" || ext === "htm") {
+                    return `🌐 Page web interactive pour « ${cleanName} »${context}. Accédez aux simulations, démonstrations ou à l'interface du projet.`;
+                }
+                if (ext === "py") {
+                    return `🐍 Script Python pour « ${cleanName} »${context}. Automatise les calculs, traite les données ou simule des phénomènes.`;
+                }
+                if (ext === "xlsx" || ext === "xls" || ext === "csv") {
+                    return `📊 Fichier de données pour « ${cleanName} »${context}. Utilisez-le pour les activités de traitement de données et de statistiques.`;
+                }
+                if (ext === "json" || ext === "xml") {
+                    return `📁 Fichier de données structurées${context}. Contient les informations nécessaires au fonctionnement du projet.`;
+                }
+                if (ext === "jpg" || ext === "jpeg" || ext === "png" || ext === "gif" || ext === "svg") {
+                    return `🖼️ Image pour « ${cleanName} »${context}. Illustration, schéma ou photographie utilisée dans le projet.`;
+                }
+                if (ext === "mp4" || ext === "webm" || ext === "mov") {
+                    return `🎥 Vidéo pour « ${cleanName} »${context}. Un support audiovisuel pour enrichir les apprentissages.`;
+                }
+                if (ext === "zip" || ext === "rar" || ext === "7z") {
+                    return `📦 Archive compressée${context}. Contient l'ensemble des ressources du projet pour un téléchargement facilité.`;
+                }
+
+                return `📎 Fichier « ${cleanName} »${context}. Une ressource du projet ${repoName} à découvrir.`;
+            }
+
+            function formatSize(bytes) {
+                if (bytes === undefined || bytes === null) return '—';
+                if (bytes < 1024) return bytes + ' o';
+                if (bytes < 1048576) return (bytes / 1024).toFixed(1) + ' Ko';
+                return (bytes / 1048576).toFixed(1) + ' Mo';
+            }
+
+            function getFileType(fileName) {
+                const ext = fileName.split('.').pop().toLowerCase();
+                return ext ? '.' + ext : '';
+            }
+
+            // ----- FONCTIONS DE TRI -----
+            function sortFiles(files, sortBy) {
+                const sorted = [...files];
+                switch (sortBy) {
+                    case 'dossier':
+                        sorted.sort((a, b) => a.path.localeCompare(b.path));
+                        break;
+                    case 'notions': {
+                        const getNotion = (file) => {
+                            const parts = file.path.split('/');
+                            if (parts.length > 1) {
+                                return parts[parts.length - 2];
+                            }
+                            return '';
+                        };
+                        sorted.sort((a, b) => getNotion(a).localeCompare(getNotion(b)));
+                        break;
+                    }
+                    case 'chapitre': {
+                        const getChapter = (file) => {
+                            const match = file.path.match(/\/(?:chapitre|chap|ch)(\d+)/i);
+                            if (match) return parseInt(match[1], 10);
+                            return Infinity;
+                        };
+                        sorted.sort((a, b) => {
+                            const ca = getChapter(a);
+                            const cb = getChapter(b);
+                            if (ca === cb) return a.path.localeCompare(b.path);
+                            return ca - cb;
+                        });
+                        break;
+                    }
+                    case 'index': {
+                        const isIndex = (name) => {
+                            const lower = name.toLowerCase();
+                            return lower.startsWith('index') || lower.startsWith('readme');
+                        };
+                        sorted.sort((a, b) => {
+                            const ia = isIndex(a.name);
+                            const ib = isIndex(b.name);
+                            if (ia && !ib) return -1;
+                            if (!ia && ib) return 1;
+                            return a.name.localeCompare(b.name);
+                        });
+                        break;
+                    }
+                    case 'resume': {
+                        const summaries = new Map();
+                        for (const f of sorted) {
+                            summaries.set(f, generateVendorSummary(f.name, f.path, currentTab || ''));
+                        }
+                        sorted.sort((a, b) => {
+                            return summaries.get(a).localeCompare(summaries.get(b));
+                        });
+                        break;
+                    }
+                    default:
+                        break;
+                }
+                return sorted;
+            }
+
+            // ----- PRÉSENTATION -----
+            function renderPresentation(repo) {
+                if (!repo) {
+                    projectPresentationDiv.innerHTML =
+                    `<div class="desc">Sélectionnez un dépôt pour voir sa présentation.</div>`;
+                    return;
+                }
+                const topics = repo.topics || [];
+                const lang = repo.language ? [repo.language] : [];
+                const tags = [...topics, ...lang].slice(0, 6);
+                const tagsHtml = tags.map(t => `<span>${t}</span>`).join('');
+                const fileCount = allDocs[repo.name] ? allDocs[repo.name].length : 0;
+
+                const folders = new Set();
+                if (allDocs[repo.name]) {
+                    for (const f of allDocs[repo.name]) {
+                        const parts = f.path.split('/');
+                        if (parts.length > 1) {
+                            const folder = parts.slice(0, -1).join('/');
+                            folders.add(folder);
+                        } else {
+                            folders.add('Racine');
+                        }
+                    }
+                }
+
+                projectPresentationDiv.innerHTML = `
+                    <h2>📂 ${repo.name} <span class="file-count-badge">(${fileCount} fichiers, ${folders.size} dossiers)</span></h2>
+                    <div class="subtitle">${repo.description || 'Aucune description fournie.'}</div>
+                    ${repo.homepage ? `<div class="subtitle" style="color:#3b82f6;">🌐 <a href="${repo.homepage}" target="_blank">${repo.homepage}</a></div>` : ''}
+                    <div class="tags">${tagsHtml || '<span>📌 Aucun tag</span>'}</div>
+                `;
+            }
+
+            // ----- FONCTION DE GROUPEMENT -----
+            function groupFiles(files, groupBy) {
+                if (groupBy === 'none' || !files || files.length === 0) {
+                    return { 'Tous les fichiers': files };
+                }
+
+                const groups = {};
+                for (const file of files) {
+                    let key;
+                    const parts = file.path.split('/');
+                    switch (groupBy) {
+                        case 'root':
+                            if (parts.length > 1) {
+                                key = parts[0];
+                            } else {
+                                key = 'Racine';
+                            }
+                            break;
+                        case 'parent':
+                            if (parts.length > 1) {
+                                key = parts[parts.length - 2];
+                            } else {
+                                key = 'Racine';
+                            }
+                            break;
+                        case 'type':
+                            key = getFileType(file.name).toUpperCase() || 'Sans extension';
+                            break;
+                        case 'full':
+                        default:
+                            if (parts.length > 1) {
+                                key = parts.slice(0, -1).join('/');
+                            } else {
+                                key = 'Racine';
+                            }
+                            break;
+                    }
+                    if (!groups[key]) groups[key] = [];
+                    groups[key].push(file);
+                }
+                return groups;
+            }
+
+            // ----- RENDU DE LA GRILLE (avec tri et groupement) -----
+            function renderGrid(files, repoName) {
+                if (!files || files.length === 0) {
+                    grid.innerHTML = `
+                        <div class="status">
+                            <div style="font-size:2rem; margin-bottom:0.5rem;">📂</div>
+                            <div>Ce dépôt ne contient aucun fichier.</div>
+                            <div style="font-size:0.9rem; color:#94a3b8; margin-top:0.5rem;">L'arborescence est vide ou inaccessible.</div>
+                        </div>
+                    `;
+                    return;
+                }
+
+                const sortBy = sortBySelect.value;
+                const sortedFiles = sortFiles(files, sortBy);
+
+                const groupBy = groupBySelect.value;
+                const groups = groupFiles(sortedFiles, groupBy);
+
+                let sortedKeys = Object.keys(groups);
+                if (groupBy === 'type') {
+                    sortedKeys.sort((a, b) => {
+                        if (a === 'SANS EXTENSION') return -1;
+                        if (b === 'SANS EXTENSION') return 1;
+                        return a.localeCompare(b);
+                    });
+                } else {
+                    sortedKeys.sort((a, b) => {
+                        if (a === 'Racine') return -1;
+                        if (b === 'Racine') return 1;
+                        return a.localeCompare(b);
+                    });
+                }
+
+                let html = '';
+                for (const key of sortedKeys) {
+                    const fileList = groups[key];
+                    if (!fileList || fileList.length === 0) continue;
+                    let displayName = key;
+                    if (groupBy === 'type') {
+                        displayName = `📄 ${key}`;
+                    } else if (key === 'Racine') {
+                        displayName = '📁 Racine';
+                    } else {
+                        displayName = `📁 ${key}`;
+                    }
+                    const count = fileList.length;
+
+                    html += `<div class="folder-group">`;
+                    html += `<div class="folder-group-header">
+                                <span class="folder-icon">📂</span>
+                                ${displayName}
+                                <span class="file-count">(${count} fichier${count > 1 ? 's' : ''})</span>
+                             </div>`;
+                    html += `<div class="cards">`;
+
+                    for (const file of fileList) {
+                        const summary = generateVendorSummary(file.name, file.path, repoName);
+                        const safeName = file.name.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+                        const safeSummary = summary.replace(/</g, '&lt;').replace(/>/g, '&gt;');
+
+                        let type = 'Fichier';
+                        const lowerName = file.name.toLowerCase();
+                        if (lowerName === 'readme.md') type = 'README';
+                        else if (lowerName === 'index.html' || lowerName === 'index.htm') type = 'Accueil';
+                        else if (file.name.endsWith('.pdf')) type = 'PDF';
+                        else if (file.name.endsWith('.py')) type = 'Python';
+                        else if (file.name.endsWith('.html') || file.name.endsWith('.htm')) type = 'HTML';
+                        else if (file.name.endsWith('.csv') || file.name.endsWith('.xlsx')) type = 'Données';
+                        else if (file.name.endsWith('.jpg') || file.name.endsWith('.png') || file.name.endsWith('.svg'))
+                            type = 'Image';
+                        else if (file.name.endsWith('.mp4') || file.name.endsWith('.webm')) type = 'Vidéo';
+                        else if (file.name.endsWith('.json') || file.name.endsWith('.xml')) type = 'Données';
+                        else if (file.name.endsWith('.zip') || file.name.endsWith('.rar')) type = 'Archive';
+                        else {
+                            const ext = file.name.split('.').pop().toUpperCase();
+                            if (ext.length < 6) type = ext;
+                        }
+
+                        let fileUrl;
+                        if (file.name.endsWith('.html') || file.name.endsWith('.htm')) {
+                            fileUrl = file.html_url;
+                        } else {
+                            fileUrl = file.download_url;
+                        }
+
+                        html += `
+                            <div class="doc-card">
+                                <div class="doc-name">
+                                    <a href="${fileUrl}" target="_blank" rel="noopener">${safeName}</a>
+                                </div>
+                                <div class="summary">
+                                    <span class="doc-type">${type}</span>
+                                    <span class="desc">${safeSummary}</span>
+                                </div>
+                                <div class="meta">
+                                    <span class="size">${formatSize(file.size)}</span>
+                                    <a href="${fileUrl}" target="_blank" rel="noopener" class="link-icon">
+                                        <svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round">
+                                            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6" />
+                                            <polyline points="15 3 21 3 21 9" />
+                                            <line x1="10" y1="14" x2="21" y2="3" />
+                                        </svg>
+                                        Ouvrir
+                                    </a>
+                                </div>
+                            </div>
+                        `;
+                    }
+
+                    html += `</div></div>`;
+                }
+
+                grid.innerHTML = html;
+            }
+
+            // ----- FILTRAGE ET APPLICATION -----
+            function applyFilters() {
+                if (!currentTab) return;
+                const files = allDocs[currentTab] || [];
+                const search = searchInput.value.toLowerCase().trim();
+                const folder = folderFilter.value;
+                const type = typeFilter.value;
+
+                let filtered = files;
+
+                if (folder) {
+                    filtered = filtered.filter(f => {
+                        const parts = f.path.split('/');
+                        if (folder === 'Racine') return parts.length === 1;
+                        return f.path.startsWith(folder + '/');
+                    });
+                }
+
+                if (type) {
+                    filtered = filtered.filter(f => f.name.toLowerCase().endsWith(type));
+                }
+
+                if (search) {
+                    filtered = filtered.filter(f => {
+                        const summary = generateVendorSummary(f.name, f.path, currentTab);
+                        return f.name.toLowerCase().includes(search) ||
+                            f.path.toLowerCase().includes(search) ||
+                            summary.toLowerCase().includes(search);
+                    });
+                }
+
+                renderGrid(filtered, currentTab);
+                const repo = allRepos.find(r => r.name === currentTab);
+                if (repo) renderPresentation(repo);
+            }
+
+            // ----- Remplir le sélecteur de dossiers -----
+            function populateFolderFilter(files) {
+                const folders = new Set();
+                folders.add('Racine');
+                for (const f of files) {
+                    const parts = f.path.split('/');
+                    if (parts.length > 1) {
+                        const folder = parts.slice(0, -1).join('/');
+                        folders.add(folder);
+                    }
+                }
+                const currentVal = folderFilter.value;
+                folderFilter.innerHTML = '<option value="">Tous</option>';
+                const sorted = Array.from(folders).sort((a, b) => {
+                    if (a === 'Racine') return -1;
+                    if (b === 'Racine') return 1;
+                    return a.localeCompare(b);
+                });
+                for (const f of sorted) {
+                    const opt = document.createElement('option');
+                    opt.value = f;
+                    opt.textContent = f === 'Racine' ? '📁 Racine' : `📁 ${f}`;
+                    if (f === currentVal) opt.selected = true;
+                    folderFilter.appendChild(opt);
+                }
+            }
+
+            // ----- CHARGEMENT D'UN DÉPÔT (depuis cache ou API) -----
+            async function loadRepo(repoName, forceRefresh = false) {
+                if (currentTab === repoName && allDocs[repoName] && !forceRefresh) {
+                    applyFilters();
+                    return;
+                }
+
+                currentTab = repoName;
+                // Mise à jour des onglets
+                const tabs = document.querySelectorAll('.tab-btn');
+                tabs.forEach(btn => {
+                    btn.classList.toggle('active', btn.dataset.repo === repoName);
+                    if (btn.dataset.repo === repoName && !allDocs[repoName]) {
+                        btn.innerHTML = `📂 ${repoName} <span class="loading-spinner"></span>`;
+                    } else if (btn.dataset.repo === repoName) {
+                        btn.innerHTML = `📂 ${repoName}`;
+                    }
+                });
+                currentFolderSpan.textContent = repoName;
+
+                // Si déjà en cache et pas de refresh forcé, on affiche
+                if (!forceRefresh && allDocs[repoName]) {
+                    const repo = allRepos.find(r => r.name === repoName);
+                    renderPresentation(repo);
+                    populateFolderFilter(allDocs[repoName]);
+                    applyFilters();
+                    return;
+                }
+
+                // Sinon, on charge depuis le localStorage ou l'API
+                let files = null;
+                if (!forceRefresh) {
+                    files = loadDocsFromCache(repoName);
+                }
+                if (files) {
+                    allDocs[repoName] = files;
+                    updateCacheBadge();
+                    const repo = allRepos.find(r => r.name === repoName);
+                    renderPresentation(repo);
+                    populateFolderFilter(files);
+                    searchInput.value = '';
+                    typeFilter.value = '';
+                    folderFilter.value = '';
+                    applyFilters();
+                    // Enlever le spinner
+                    const btn = document.querySelector(`.tab-btn[data-repo="${repoName}"]`);
+                    if (btn) btn.innerHTML = `📂 ${repoName}`;
+                    return;
+                }
+
+                // Pas de cache, on appelle l'API
+                grid.innerHTML = `
+                    <div class="status">
+                        <div class="spinner"></div>
+                        <div>Chargement de l'arborescence de ${repoName} (via API)…</div>
+                    </div>
+                `;
+
+                try {
+                    files = await fetchRepoContentsRecursive(repoName);
+                    allDocs[repoName] = files;
+                    saveDocsToCache(repoName, files);
+                    updateCacheBadge();
+
+                    const repo = allRepos.find(r => r.name === repoName);
+                    renderPresentation(repo);
+                    populateFolderFilter(files);
+                    searchInput.value = '';
+                    typeFilter.value = '';
+                    folderFilter.value = '';
+                    applyFilters();
+
+                    const btn = document.querySelector(`.tab-btn[data-repo="${repoName}"]`);
+                    if (btn) btn.innerHTML = `📂 ${repoName}`;
+
+                } catch (err) {
+                    let errorMsg = err.message;
+                    let suggestion = '';
+                    if (errorMsg.includes('limite de débit') || errorMsg.includes('rate limit')) {
+                        suggestion =
+                            `<div class="rate-info">⏳ <strong>Limite de débit atteinte</strong><br>Utilisez les données en cache ou attendez la réinitialisation.</div>`;
+                    }
+                    grid.innerHTML = `
+                        <div class="status">
+                            <div class="error-icon">⚠️</div>
+                            <div style="font-weight:600; color:#b91c1c;">Impossible de charger ${repoName}</div>
+                            <div style="font-size:0.9rem; color:#64748b; margin-top:0.5rem;">${errorMsg}</div>
+                            ${suggestion}
+                        </div>
+                    `;
+                    const btn = document.querySelector(`.tab-btn[data-repo="${repoName}"]`);
+                    if (btn) btn.innerHTML = `📂 ${repoName}`;
+                }
+            }
+
+            // ----- CHARGEMENT DE TOUTES LES DONNÉES (dépôts + premier dépôt) -----
+            async function loadAllData(forceRefresh = false) {
+                try {
+                    grid.innerHTML = `
+                        <div class="status">
+                            <div class="spinner"></div>
+                            <div>${forceRefresh ? 'Rafraîchissement des données…' : 'Chargement des dépôts…'}</div>
+                        </div>
+                    `;
+
+                    let repos = null;
+                    if (!forceRefresh) {
+                        repos = loadReposFromCache();
+                    }
+                    if (repos) {
+                        allRepos = repos;
+                    } else {
+                        // Appel API
+                        repos = await fetchRepos();
+                        allRepos = repos;
+                        saveReposToCache(repos);
+                    }
+
+                    if (!allRepos || allRepos.length === 0) {
+                        grid.innerHTML = `
+                            <div class="status">
+                                <div class="error-icon">📭</div>
+                                <div>Aucun dépôt trouvé pour l'utilisateur ${GITHUB_USER}.</div>
+                            </div>
+                        `;
+                        return;
+                    }
+                    allRepos.sort((a, b) => a.name.localeCompare(b.name));
+
+                    // Construire les onglets
+                    let tabsHtml = '';
+                    allRepos.forEach((repo) => {
+                        const isActive = (allRepos.indexOf(repo) === 0) ? 'active' : '';
+                        tabsHtml += `
+                            <button class="tab-btn ${isActive}" data-repo="${repo.name}">
+                                📂 ${repo.name}
+                            </button>
+                        `;
+                    });
+                    tabContainer.innerHTML = tabsHtml;
+
+                    // Gestion des clics
+                    document.querySelectorAll('.tab-btn').forEach(btn => {
+                        btn.addEventListener('click', function() {
+                            const repoName = this.dataset.repo;
+                            if (repoName !== currentTab || forceRefresh) {
+                                loadRepo(repoName, forceRefresh);
+                            } else {
+                                applyFilters();
+                            }
+                        });
+                    });
+
+                    // Charger le premier dépôt
+                    const firstRepo = allRepos[0];
+                    await loadRepo(firstRepo.name, forceRefresh);
+
+                    updateCacheBadge();
+
+                    // Écouteurs de filtres
+                    searchInput.addEventListener('input', applyFilters);
+                    folderFilter.addEventListener('change', applyFilters);
+                    typeFilter.addEventListener('change', applyFilters);
+                    groupBySelect.addEventListener('change', applyFilters);
+                    sortBySelect.addEventListener('change', applyFilters);
+                    resetBtn.addEventListener('click', function() {
+                        searchInput.value = '';
+                        folderFilter.value = '';
+                        typeFilter.value = '';
+                        groupBySelect.value = 'full';
+                        sortBySelect.value = 'dossier';
+                        applyFilters();
+                    });
+
+                    // Bouton de rafraîchissement
+                    refreshBtn.addEventListener('click', function() {
+                        if (confirm('Voulez-vous vider le cache et recharger toutes les données depuis GitHub ?')) {
+                            clearCache();
+                        }
+                    });
+
+                } catch (err) {
+                    let errorMsg = err.message;
+                    let suggestion = '';
+                    if (errorMsg.includes('limite de débit') || errorMsg.includes('rate limit')) {
+                        suggestion =
+                            `<div class="rate-info">⏳ <strong>Limite de débit atteinte</strong><br>Utilisez le cache existant ou attendez la réinitialisation.</div>`;
+                    }
+                    grid.innerHTML = `
+                        <div class="status">
+                            <div class="error-icon">⚠️</div>
+                            <div style="font-weight:600; color:#b91c1c;">Erreur de chargement des dépôts</div>
+                            <div style="font-size:0.9rem; color:#64748b; margin-top:0.5rem;">${errorMsg}</div>
+                            ${suggestion}
+                        </div>
+                    `;
+                }
+            }
+
+            // ----- INIT -----
+            loadAllData(false);
+
+            // ----- CANVAS (particules) -----
+            function initCanvas() {
+                const canvas = document.getElementById('bgCanvas');
+                const ctx = canvas.getContext('2d');
+                let w, h;
+                let particles = [];
+                const COUNT = 50;
+                const MAX_SPEED = 0.2;
+
+                function resize() {
+                    w = canvas.width = window.innerWidth;
+                    h = canvas.height = window.innerHeight;
+                }
+
+                function createParticles() {
+                    particles = [];
+                    for (let i = 0; i < COUNT; i++) {
+                        particles.push({
+                            x: Math.random() * w,
+                            y: Math.random() * h,
+                            vx: (Math.random() - 0.5) * MAX_SPEED * 2,
+                            vy: (Math.random() - 0.5) * MAX_SPEED * 2,
+                            r: 1.5 + Math.random() * 2.5,
+                            a: 0.10 + Math.random() * 0.15
+                        });
+                    }
+                }
+
+                function draw() {
+                    ctx.clearRect(0, 0, w, h);
+
+                    for (const p of particles) {
+                        p.x += p.vx;
+                        p.y += p.vy;
+
+                        if (p.x < 0 || p.x > w) p.vx *= -1;
+                        if (p.y < 0 || p.y > h) p.vy *= -1;
+
+                        ctx.beginPath();
+                        ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+                        ctx.fillStyle = `rgba(59, 130, 246, ${p.a})`;
+                        ctx.fill();
+                    }
+
+                    for (let i = 0; i < particles.length; i++) {
+                        for (let j = i + 1; j < particles.length; j++) {
+                            const dx = particles[i].x - particles[j].x;
+                            const dy = particles[i].y - particles[j].y;
+                            const dist = Math.sqrt(dx * dx + dy * dy);
+                            if (dist < 120) {
+                                const alpha = (1 - dist / 120) * 0.08;
+                                ctx.beginPath();
+                                ctx.moveTo(particles[i].x, particles[i].y);
+                                ctx.lineTo(particles[j].x, particles[j].y);
+                                ctx.strokeStyle = `rgba(59, 130, 246, ${alpha})`;
+                                ctx.lineWidth = 0.5;
+                                ctx.stroke();
+                            }
+                        }
+                    }
+
+                    requestAnimationFrame(draw);
+                }
+
+                window.addEventListener('resize', () => {
+                    resize();
+                    createParticles();
+                });
+
+                resize();
+                createParticles();
+                draw();
+            }
+
+            initCanvas();
+
+        })();
+    </script>
+
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h059","r13","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

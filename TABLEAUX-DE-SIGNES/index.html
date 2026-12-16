@@ -1,0 +1,1972 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"> <title>Générateur Ultime : Tableaux de Signe</title>
+    
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['\\(', '\\)']], 
+                displayMath: [['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <style>
+        :root {
+            --primary-color: #007bff; 
+            --secondary-color: #6c757d;
+            --success-color: #28a745;
+            --danger-color: #dc3545; 
+            --info-color: #17a2b8;
+            --bg-color: #f8f9fa;
+            --card-bg: #ffffff;
+            --copyright-color: #ffc107; 
+            --rules-color: #17a2b8; 
+            --accessibility-color: #3dbe92; 
+            --speak-color: #ff7f50; 
+            --graph-color: #6f42c1; 
+            --anim-color: #ff5722; 
+            --detail-color: #e83e8c; 
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-color);
+            padding: 20px;
+            color: #343a40;
+            line-height: 1.6;
+            margin: 0; 
+        }
+
+        .container { max-width: 1100px; margin: auto; padding: 0 10px; }
+
+        header { text-align: center; margin-bottom: 30px; }
+        h1 { 
+            color: var(--primary-color); 
+            border-bottom: 3px solid var(--primary-color); 
+            padding-bottom: 10px; 
+            display: inline-block; 
+            font-size: 2rem; 
+        }
+
+        /* --- NOUVEAU STYLE POUR LE BOUTON DATE --- */
+        #date-btn {
+            background-color: #d1ecf1; /* Fond bleu clair */
+            color: #0c5460; /* Texte foncé pour lisibilité */
+            border: 1px solid #bee5eb;
+            cursor: default; /* Pas de main au survol */
+            font-size: 0.9rem;
+            padding: 8px 20px;
+            margin-top: 10px;
+            box-shadow: none;
+            width: auto;
+            display: inline-block;
+        }
+        #date-btn:active { transform: none; } /* Pas d'effet d'enfoncement */
+
+        .card {
+            background-color: var(--card-bg);
+            border-radius: 8px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+            padding: 25px;
+            margin-bottom: 20px;
+        }
+
+        .controls { 
+            display: flex; 
+            gap: 15px; 
+            margin-bottom: 20px; 
+            align-items: center; 
+            flex-wrap: wrap; 
+            justify-content: center; 
+        }
+
+        select { 
+            padding: 12px; 
+            border-radius: 50px; 
+            border: 1px solid #ced4da; 
+            font-size: 1em;
+            background-color: white;
+            max-width: 100%;
+        }
+
+        button {
+            padding: 12px 24px; border: none; border-radius: 50px;
+            cursor: pointer; font-weight: bold; color: white; font-size: 1em;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.2);
+            white-space: nowrap; 
+        }
+        button:active { transform: scale(0.98); }
+        
+        #generate-btn { background-color: var(--success-color); }
+        #show-solution-btn { background-color: var(--primary-color); }
+        #rules-btn { background-color: var(--rules-color); } 
+        #print-btn { background-color: var(--secondary-color); } 
+        
+        /* Style boutons Graphique */
+        .graph-btn { 
+            background-color: var(--graph-color); 
+            margin-top: 10px;
+            font-size: 0.9em;
+            padding: 8px 16px;
+        }
+        
+        /* Petit bouton graphique dans la solution */
+        .mini-graph-btn {
+            background-color: #6610f2;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            margin-top: 5px;
+        }
+
+        /* BOUTON DÉTAILS */
+        .detail-btn {
+            background-color: var(--detail-color);
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            margin-top: 5px;
+            margin-left: 5px;
+        }
+        
+        /* BOUTON ANIMATION */
+        .anim-btn {
+            background-color: var(--anim-color);
+            margin-top: 20px;
+            font-size: 1.1em;
+        }
+
+        /* CONTENEUR POUR LES BOUTONS DU BAS */
+        .bottom-buttons { 
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin: 30px auto 10px auto; 
+            flex-wrap: wrap; 
+        }
+
+        #copyright-btn { 
+            background-color: var(--copyright-color); 
+            color: #343a40; 
+            width: fit-content; 
+            max-width: 100%;
+        }
+
+        #exercise-output {
+            font-size: 1.2em; padding: 20px;
+            border: 2px dashed var(--primary-color);
+            background-color: #f0f8ff;
+            border-radius: 10px; min-height: 60px; margin-bottom: 20px; text-align: center;
+            word-wrap: break-word; 
+        }
+
+        #solution-output {
+            margin-top: 20px; border-left: 5px solid var(--success-color);
+            padding: 20px; background-color: #fff;
+            border: 1px solid #dee2e6;
+            border-radius: 5px; display: none; 
+        }
+        
+        /* --- ZONE GRAPHIQUE GLOBALE --- */
+        #graph-container {
+            display: none;
+            margin-top: 15px;
+            text-align: center;
+            animation: fadeIn 0.5s;
+        }
+        
+        /* --- ZONES GRAPHIQUES FACTEURS --- */
+        .factor-graph-container {
+            display: none;
+            margin-top: 10px;
+            text-align: center;
+            border: 1px solid #eee;
+            padding: 10px;
+            background: #fafafa;
+            border-radius: 5px;
+        }
+        
+        /* --- NOUVELLE ZONE ANIMATION --- */
+        #animation-container {
+            display: none;
+            margin-top: 25px;
+            text-align: center;
+            border-top: 2px dashed var(--anim-color);
+            padding-top: 20px;
+            animation: fadeIn 0.5s;
+        }
+
+        canvas {
+            border: 1px solid #dee2e6;
+            border-radius: 4px;
+            background-color: white;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            max-width: 100%;
+            height: auto;
+        }
+
+        .math-container {
+            margin: 15px 0; padding: 10px; background-color: #f8f9fa;
+            border-radius: 5px; 
+            overflow-x: auto; 
+            -webkit-overflow-scrolling: touch; 
+            text-align: center; 
+            border: 1px solid #e9ecef;
+        }
+
+        .reminder {
+            background-color: #fff3cd; border-left: 5px solid #ffc107;
+            padding: 15px; border-radius: 4px; margin-top: 20px;
+        }
+        
+        /* TABLEAU DE SIGNE styles */
+        .sign-table {
+            border-collapse: collapse; width: 100%; font-size: 1.1em;
+            min-width: 600px; 
+            margin-top: 15px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+        .sign-table th, .sign-table td {
+            border: 1px solid #dee2e6; padding: 10px 5px; text-align: center;
+            min-width: 45px; 
+        }
+        .sign-table th:first-child, .sign-table td:first-child {
+            text-align: left; width: 20%; padding-left: 15px; font-weight: bold; background-color: #e9ecef;
+            position: sticky; 
+            left: 0;
+        }
+        .sign-table tr:last-child { background-color: #d1ecf1; font-weight: bold; }
+        .sign-table .root-row th { background-color: #f8f9fa; }
+        
+        .sign-table .double-bar {
+            color: var(--danger-color); font-weight: 900; font-size: 1.3em; letter-spacing: -3px;
+        }
+        .sign-table .simple-bar { color: #adb5bd; font-weight: lighter; }
+        .interval-header { width: 10%; }
+        
+        /* --- Styles pour les signes colorés dans le tableau --- */
+        .sign-plus {
+            color: var(--danger-color);
+            font-weight: bold;
+        }
+        .sign-minus {
+            color: var(--primary-color);
+            font-weight: bold;
+        }
+
+
+        /* --- NOUVEAU STYLE POUR LES RÈGLES DANS LA SOLUTION --- */
+        #solution-output ul {
+            list-style: none;
+            padding-left: 0;
+        }
+        #solution-output li {
+            background-color: #f0f9ff;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 6px;
+            border: 1px solid #e0f2ff;
+        }
+        .rule-controls {
+            display: flex; 
+            gap: 10px; 
+            margin-top: 5px; 
+            margin-bottom: 10px;
+            align-items: center;
+            flex-wrap: wrap; 
+        }
+        .rule-controls button {
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.8em;
+            box-shadow: none;
+            transition: none;
+            margin: 0;
+        }
+        .rule-controls button:active { transform: none; }
+        
+        .rule-math-display, .rule-french-display {
+            margin-top: 10px;
+            padding: 10px;
+            border: 1px dashed #ced4da;
+            border-radius: 5px;
+            background-color: #ffffff;
+            display: none;
+            text-align: center;
+            font-style: italic;
+        }
+        .rule-french-display {
+            text-align: left;
+            font-style: normal;
+        }
+        .rule-math-display .mjx-container {
+            margin: 5px auto !important;
+        }
+        
+        /* --- MODAL (Général) --- */
+        .modal {
+            display: none; 
+            position: fixed; z-index: 1000; 
+            left: 0; top: 0; width: 100%; height: 100%;
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.6); 
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 5% auto; 
+            padding: 20px;
+            border: 1px solid #888;
+            width: 90%; 
+            max-width: 800px;
+            border-radius: 8px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+            animation: fadeIn 0.3s;
+        }
+        .close-btn {
+            color: #aaa; float: right; font-size: 28px; font-weight: bold;
+        }
+        .close-btn:hover, .close-btn:focus {
+            color: #000; text-decoration: none; cursor: pointer;
+        }
+        
+        /* --- STYLES SPÉCIFIQUES POUR LA RÉSOLUTION PAS À PAS --- */
+        .step-container {
+            margin-top: 20px;
+            text-align: left;
+        }
+        .step-row {
+            margin-bottom: 25px;
+            padding: 10px;
+            border-left: 4px solid #ddd;
+            background: #fff;
+            transition: opacity 0.5s ease-in-out;
+        }
+        .step-hidden {
+            opacity: 0;
+            display: none;
+        }
+        .step-visible {
+            opacity: 1;
+            display: block;
+            animation: slideIn 0.5s ease-out;
+        }
+        .step-instruction {
+            font-weight: bold;
+            color: #555;
+            margin-bottom: 5px;
+            font-size: 0.95em;
+        }
+        .step-math {
+            text-align: center;
+            font-size: 1.2em;
+            background-color: #f9f9f9;
+            padding: 10px;
+            border-radius: 5px;
+            border: 1px dashed #ccc;
+        }
+        
+        /* Checkbox switch style */
+        .sync-control {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            background: #f1f3f5;
+            padding: 10px;
+            border-radius: 50px;
+            margin-bottom: 15px;
+            width: fit-content;
+        }
+        .sync-control label {
+            cursor: pointer;
+            font-weight: 600;
+            color: #495057;
+            user-select: none;
+        }
+        .sync-control input[type="checkbox"] {
+            transform: scale(1.5);
+            margin-right: 5px;
+            cursor: pointer;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* --- Style spécifique pour les règles --- */
+        .rules-actions {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 15px;
+            flex-wrap: wrap;
+        }
+        #toggle-lang-btn {
+            background-color: var(--accessibility-color);
+            flex-grow: 1;
+        }
+        #speak-btn {
+            background-color: var(--speak-color);
+        }
+
+        .rules-list {
+            list-style: none;
+            padding-left: 0;
+        }
+        .rules-list li {
+            background-color: #e6f7ff;
+            border: 1px solid #b3e6ff;
+            padding: 10px 15px;
+            margin-bottom: 10px;
+            border-radius: 5px;
+        }
+        .danger-text {
+            color: var(--danger-color); 
+            font-weight: bold;
+        }
+        .french-rule {
+            display: none; 
+            font-style: italic;
+        }
+        /* Pour le MathJax dans la modale */
+        .math-rule .mjx-container {
+            margin: 10px 0; 
+        }
+        .rules-content {
+            clear: both; 
+        }
+
+        /* --- CSS RESPONSIVE (Mobile & Tablettes) --- */
+        @media (max-width: 768px) {
+            body { padding: 10px; }
+            h1 { font-size: 1.5rem; }
+            
+            .card { padding: 15px; }
+            
+            /* Empiler les contrôles verticalement */
+            .controls { 
+                flex-direction: column; 
+                align-items: stretch; 
+                gap: 10px;
+            }
+            
+            .controls label { display: none; }
+            
+            select, button { width: 100%; margin: 0; text-align: center; }
+            
+            /* Ajustement des nouveaux boutons du bas */
+            .bottom-buttons {
+                flex-direction: column; 
+                align-items: stretch; 
+                gap: 10px;
+                margin: 20px 0 10px 0;
+            }
+            
+            #copyright-btn, #print-btn {
+                width: 100%;
+                margin: 0;
+                text-align: center;
+            }
+            /* Ajustement des contrôles de règle dans la solution */
+            .rule-controls {
+                flex-direction: column; 
+                align-items: flex-start; 
+            }
+            .rule-controls button {
+                width: 100%; 
+            }
+
+            /* Ajustement modale sur mobile */
+            .modal-content {
+                margin: 2% auto;
+                width: 95%;
+                padding: 10px;
+            }
+            .rules-actions {
+                flex-direction: column;
+            }
+        }
+        /* MEDIA PRINT styles */
+        @media print {
+            @page {
+                margin: 1cm;
+                size: A4;
+            }
+
+            body {
+                background-color: white;
+                padding: 0;
+                font-size: 10pt;
+                color: #000;
+            }
+
+            .container {
+                max-width: 100%;
+                margin: 0;
+                width: 100%;
+                padding: 0;
+            }
+
+            header {
+                margin-bottom: 10px;
+                border-bottom: 1px solid #000;
+            }
+
+            header h1 {
+                font-size: 1.4em;
+                margin: 0;
+                padding-bottom: 5px;
+                border: none;
+            }
+
+            header p, header center {
+                display: none;
+            }
+
+            /* Cacher tous les éléments interactifs inutiles */
+            .controls, .reminder, #generate-btn, #show-solution-btn, 
+            #print-btn, #copyright-btn, #rules-btn, .modal, 
+            .bottom-buttons, .rule-controls, .graph-btn, 
+            .mini-graph-btn, .anim-btn, #animation-container, 
+            .factor-graph-container, .detail-btn, #date-btn { 
+                display: none !important; 
+            }
+
+            /* Style de la boite principale */
+            .card {
+                box-shadow: none;
+                border: none;
+                padding: 0;
+                margin: 0;
+            }
+
+            /* Enoncé */
+            #exercise-output {
+                border: 1px solid #000;
+                padding: 10px;
+                margin-bottom: 10px;
+                font-size: 1.1em;
+                background-color: #fff;
+                min-height: auto;
+            }
+
+            /* Zone Solution */
+            #solution-output {
+                display: block !important;
+                border: none;
+                padding: 0;
+                margin-top: 10px;
+            }
+
+            #solution-output h3 {
+                font-size: 1.1em;
+                margin: 10px 0 5px 0;
+                border-bottom: 1px solid #ccc;
+            }
+
+            #solution-output ul {
+                display: block;
+                column-count: 2; /* Magie : affiche les facteurs sur 2 colonnes */
+                column-gap: 15px;
+                padding: 0;
+                margin: 0;
+            }
+
+            #solution-output li {
+                break-inside: avoid; /* Empêche de couper un bloc en deux */
+                page-break-inside: avoid;
+                background-color: #fff;
+                border: 1px solid #ccc;
+                padding: 8px;
+                margin-bottom: 8px;
+                font-size: 0.95em;
+            }
+
+            /* Règles */
+            .rule-french-display, .rule-math-display {
+                display: none !important; 
+            }
+
+            /* Conteneurs Maths compacts */
+            .math-container {
+                padding: 5px;
+                margin: 5px 0;
+                border: none;
+                background: none;
+            }
+            
+            mjx-container {
+                font-size: 90% !important;
+            }
+
+            /* --- TABLEAU DE SIGNE COMPACT --- */
+            .sign-table {
+                border: 1px solid #000;
+                font-size: 0.9em;
+                width: 100%;
+                margin-top: 10px;
+                page-break-inside: avoid;
+            }
+
+            .sign-table th, .sign-table td {
+                border: 1px solid #000;
+                padding: 4px 2px;
+            }
+
+            .sign-plus { color: #000 !important; font-weight: bold; } 
+            .sign-minus { color: #000 !important; font-weight: bold; }
+            .double-bar { color: #000 !important; }
+
+            /* Graphique Global : Réduit en hauteur */
+            #graph-container {
+                display: block !important;
+                page-break-inside: avoid;
+                margin-top: 10px;
+                text-align: left;
+                border: 1px solid #eee;
+                padding: 5px;
+            }
+            
+            #graph-container h4 {
+                margin: 0;
+                font-size: 1em;
+            }
+
+            #graph-canvas {
+                max-height: 150px;
+                width: auto;
+                max-width: 100%;
+            }
+        }
+		/* STYLE DU BOUTON AJOUTÉ */
+        .btn-retour-ressources {
+            display: inline-block;
+            padding: 10px 15px;
+            background-color: #f8f9fa; /* Fond clair pour le contraste */
+            color: #333; /* Texte sombre */
+            text-decoration: none; /* Enlève le soulignement */
+            border-radius: 5px;
+            font-weight: bold;
+            margin-top: 10px;
+            border: 1px solid #ced4da;
+            transition: background-color 0.3s;
+            font-size: 1em;
+        }
+
+        .btn-retour-ressources:hover {
+            background-color: #e2e6ea;
+        }
+        /* FIN STYLE BOUTON AJOUTÉ */
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🔢 Générateur de Tableaux de Signe</h1>
+            <p>Du niveau débutant.e au niveau Expert.e</p>
+	        <p><b>Auteur : Yann Merdy (yann.merdy@gmail.com)</b></p>
+			<a href="https://ldv78100ym-hub.github.io/HOME/" class="btn-retour-ressources">
+            ⬅️ Retour ressources
+        </a>
+			<center>
+			   
+			</center>
+            
+            <div style="text-align: center;">
+                <button id="date-btn">MAJ : 23 novembre 2025</button>
+            </div>
+        </header>
+
+        <div class="card">
+            <div class="controls">
+                <label for="complexity"><b>Niveau :</b></label>
+                <select id="complexity">
+                    <option value="1">1. Expression simple (ax+b)</option>
+                    <option value="2">2. Produit (2 facteurs)</option>
+                    <option value="3">3. Quotient (Valeur interdite)</option>
+                    <option value="4">4. Produit complexe (3 facteurs)</option>
+                    <option value="5">5. Factorisation (A² - B²)</option>
+                    <option value="6">6. Expert (Quotients & Factorisation)</option>
+                </select>
+                <button id="generate-btn">🔄 Nouveau</button>
+                <button id="show-solution-btn">💡 Solution</button>
+                <button id="rules-btn">📚 Rappels Opérations</button>
+            </div>
+
+            <div id="exercise-output">
+                <p>Cliquez sur "Nouveau" pour commencer.</p>
+            </div>
+            
+            <div id="graph-container">
+                <h4>Allure de la courbe globale \( y = E(x) \)</h4>
+                <canvas id="graph-canvas" width="400" height="250"></canvas>
+                <p style="font-size:0.8em; color:#666;"><i>Note : Il n'y a pas d'échelle, l'objectif est de visualiser le signe.</i></p>
+            </div>
+            
+            <div id="solution-output"></div>
+            
+            <div id="animation-container">
+                <h4>Animation : La roue sur la courbe</h4>
+                <p>Observez la "trace" colorée laissée par la roue.</p>
+                <canvas id="animation-canvas" width="400" height="250"></canvas>
+                <p style="font-size:0.9em;">
+                    <span style="color: var(--danger-color); font-weight: bold;">Rouge : Au-dessus (+)</span> | 
+                    <span style="color: black; font-weight: bold;">Noir : Nul (0)</span> | 
+                    <span style="color: var(--primary-color); font-weight: bold;">Bleu : En-dessous (-)</span>
+                </p>
+            </div>
+            
+            <div class="bottom-buttons">
+                <button id="copyright-btn">⚖️ Droits d'Auteur</button>
+                <button id="print-btn" onclick="window.print()">🖨️ Imprimer / PDF</button>
+            </div>
+        </div>
+
+        <div class="reminder">
+            <h3>⚠️ Méthode & Rappels</h3>
+            <ul>
+                <li><b>Quotient :</b> Les facteurs du dénominateur créent des valeurs interdites (Double barre ||).</li>
+                <li><b>Factorisation :</b> Si vous voyez un carré moins un nombre, pensez à \( A^2 - B^2 = (A-B)(A+B) \).</li>
+                <li><b>Signes :</b> Résoudre \( \text{Facteur} \geq 0 \) pour trouver la zone des \(+\).</li>
+            </ul>
+        </div>
+    </div>
+    
+    <div id="rulesModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn rules-close-btn">&times;</span>
+            <h2>📚 Rappels : Règle des Opérations</h2>
+            <hr>
+            
+            <div class="rules-actions">
+                <button id="toggle-lang-btn" data-lang="math">🇫🇷 Version Texte</button>
+                <button id="speak-btn">🔊 Lire à haute voix</button>
+            </div>
+            
+            <div class="rules-content">
+                <ul class="rules-list">
+                    <li>
+                        <b>Addition et Soustraction :</b>
+                        <div class="math-rule">
+                            <p>Si \( a = b \) et \( c \) est un réel, alors :<br>
+                            \[\color{#007bff}{a + c = b + c} \quad \text{et} \quad \color{#007bff}{a - c = b - c}\]
+                            (L'égalité est conservée.)</p>
+                            <p>Si \( a < b \) et \( c \) est un réel, alors :<br>
+                            \[\color{#28a745}{a + c < b + c} \quad \text{et} \quad \color{#28a745}{a - c < b - c}\]
+                            (L'inégalité est conservée.)</p>
+                        </div>
+                        <div class="french-rule">
+                            <p>On peut <b>ajouter ou soustraire</b> un même nombre des deux côtés d'une équation ou d'une inéquation <b>sans changer le sens</b> de l'opération.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <b>Multiplication et Division (Par un réel positif) :</b>
+                        <div class="math-rule">
+                            <p>Si \( a = b \) et \( c \) est un réel <b>non nul</b>, alors :<br>
+                            \[\color{#007bff}{a \times c = b \times c} \quad \text{et} \quad \color{#007bff}{\dfrac{a}{c} = \dfrac{b}{c}}\]
+                            (L'égalité est conservée.)</p>
+                            <p>Si \( a < b \) et \( c > 0 \), alors :<br>
+                            \[\color{#28a745}{a \times c < b \times c} \quad \text{et} \quad \color{#28a745}{\dfrac{a}{c} < \dfrac{b}{c}}\]
+                            (L'inégalité est conservée.)</p>
+                        </div>
+                         <div class="french-rule">
+                            <p>On peut <b>multiplier ou diviser</b> par un nombre <b>strictement positif</b> des deux côtés d'une équation ou d'une inéquation <b>sans changer le sens</b> de l'opération.</p>
+                        </div>
+                    </li>
+                    <li>
+                        <b>Multiplication et Division (Par un réel négatif) :</b>
+                        <div class="math-rule">
+                            <p>Si \( a < b \) et \( c < 0 \), alors :</p>
+                            <p class="danger-text">
+                                <b>ATTENTION : Inversion du Sens !</b>
+                            </p>
+                            \[\color{#dc3545}{a \times c > b \times c} \quad \text{et} \quad \color{#dc3545}{\dfrac{a}{c} > \dfrac{b}{c}}\]
+                            (Le sens de l'inégalité est <b>inversé</b>.)
+                        </div>
+                         <div class="french-rule">
+                            <p>Si l'on <b>multiplie ou divise</b> des deux côtés d'une inéquation par un nombre <b>strictement négatif</b>, il faut <b>obligatoirement inverser le sens</b> de l'inégalité. Ceci est la règle la plus importante lors de la résolution d'inéquations !</p>
+                        </div>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+    
+    <div id="detailedStepModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn step-close-btn">&times;</span>
+            <h2 style="color: var(--detail-color);">🔍 Résolution Détaillée Pas à Pas</h2>
+            
+            <div class="sync-control">
+                <label>
+                    <input type="checkbox" id="sync-read-cb"> 🔊 Lecture audio synchronisée
+                </label>
+                <button id="replay-steps-btn" style="background-color: var(--secondary-color); font-size: 0.8em; padding: 6px 12px; margin-left: 10px;">🔄 Rejouer</button>
+            </div>
+            
+            <p>Observez bien les priorités opératoires et les changements de signes.</p>
+            <hr>
+            <div id="detailed-steps-content"></div>
+        </div>
+    </div>
+
+    <div id="copyrightModal" class="modal">
+        <div class="modal-content">
+            <span class="close-btn copyright-close-btn">&times;</span>
+            <h2>⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
+            <p><b>Auteur : Yann Merdy (yann.merdy@gmail.com)</b> - Novembre 2025</p>
+            <hr>
+            <h3>Licence d'Utilisation Non Commerciale</h3>
+            <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ("Générateur de Tableaux de Signe") sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
+            
+            <h4>Conditions :</h4>
+            <ul>
+                <li><b>Utilisation Privée et Éducative (Autorisée) :</b> Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu <b>uniquement</b> à des fins <b>personnelles, éducatives et non lucratives</b>.</li>
+                <li><b>Utilisation Commerciale (Interdite) :</b> Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins <b>commerciales, lucratives ou professionnelles</b> est <b>strictement interdite</b> sans un accord écrit préalable et explicite de l'auteur.</li>
+                <li><b>Attribution :</b> Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</li>
+            </ul>
+            <p style="margin-top: 20px; font-style: italic;">Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
+        </div>
+    </div>
+
+    <script>
+        // Déclaration des variables globales
+        let isMathMode = true;
+        const speechSynthesis = window.speechSynthesis;
+        let utterance = null; 
+        let animationReqId = null;
+        let animationPath = [];
+        let currentFrame = 0;
+        let persistentArtifacts = [];
+        let stepAnimationTimeouts = [];
+        
+        let currentDetailedStepsData = [];
+        let voices = [];
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const generateBtn = document.getElementById('generate-btn');
+            const showSolutionBtn = document.getElementById('show-solution-btn');
+            const complexitySelect = document.getElementById('complexity');
+            const exerciseOutput = document.getElementById('exercise-output');
+            const solutionOutput = document.getElementById('solution-output');
+            
+            const graphContainer = document.getElementById('graph-container');
+            const graphCanvas = document.getElementById('graph-canvas');
+            const animationContainer = document.getElementById('animation-container');
+            const animationCanvas = document.getElementById('animation-canvas');
+
+            const copyrightBtn = document.getElementById('copyright-btn');
+            const copyrightModal = document.getElementById('copyrightModal');
+            const rulesBtn = document.getElementById('rules-btn'); 
+            const rulesModal = document.getElementById('rulesModal');
+            
+            // Nouvelle Modale Détails
+            const detailedStepModal = document.getElementById('detailedStepModal');
+            const detailedStepsContent = document.getElementById('detailed-steps-content');
+            const syncReadCheckbox = document.getElementById('sync-read-cb');
+            const replayStepsBtn = document.getElementById('replay-steps-btn');
+            
+            const closeBtns = document.querySelectorAll('.close-btn');
+            const toggleLangBtn = document.getElementById('toggle-lang-btn');
+            const speakBtn = document.getElementById('speak-btn');
+            const mathRules = rulesModal.querySelectorAll('.math-rule');
+            const frenchRules = rulesModal.querySelectorAll('.french-rule');
+
+            let currentExercise = null;
+            const tolerance = 0.0001; 
+            
+            // --- GESTION DES VOIX ---
+            function loadVoices() {
+                voices = speechSynthesis.getVoices();
+            }
+            if (speechSynthesis.onvoiceschanged !== undefined) {
+                speechSynthesis.onvoiceschanged = loadVoices;
+            }
+            loadVoices(); // Tentative immédiate
+
+            function getFrenchVoice() {
+                // Priorité : Google Français (souvent meilleure qualité), puis fr-FR, puis n'importe quel fr
+                return voices.find(v => v.name.includes('Google') && v.lang.includes('fr')) 
+                    || voices.find(v => v.lang === 'fr-FR')
+                    || voices.find(v => v.lang.startsWith('fr'));
+            }
+
+            // --- Fonctions des Modales principales ---
+            function openModal(modalElement) {
+                modalElement.style.display = "block";
+                if (modalElement.id === 'rulesModal' && isMathMode && window.MathJax) {
+                    MathJax.typesetPromise([modalElement]).catch((err) => console.log('MathJax Error in Modal:', err));
+                }
+            }
+
+            function closeModal(modalElement) {
+                modalElement.style.display = "none";
+                if (speechSynthesis.speaking) {
+                    speechSynthesis.cancel();
+                    if (speakBtn && speakBtn.textContent !== '🔊 Lire à haute voix') {
+                         speakBtn.textContent = '🔊 Lire à haute voix'; 
+                    }
+                }
+                // Si on ferme la modale détails, on nettoie tout
+                if (modalElement.id === 'detailedStepModal') {
+                    stepAnimationTimeouts.forEach(t => clearTimeout(t));
+                    stepAnimationTimeouts = [];
+                    currentDetailedStepsData = [];
+                }
+            }
+            
+            copyrightBtn.onclick = () => closeModal(rulesModal) || openModal(copyrightModal);
+            rulesBtn.onclick = () => closeModal(copyrightModal) || openModal(rulesModal); 
+
+            closeBtns.forEach(btn => {
+                btn.onclick = function() {
+                    closeModal(this.closest('.modal')); 
+                }
+            });
+
+            window.onclick = function(event) {
+                if (event.target == copyrightModal) closeModal(copyrightModal);
+                else if (event.target == rulesModal) closeModal(rulesModal);
+                else if (event.target == detailedStepModal) closeModal(detailedStepModal);
+            }
+
+            function toggleLanguage() {
+                isMathMode = !isMathMode;
+                if (isMathMode) {
+                    toggleLangBtn.textContent = '🇫🇷 Version Texte';
+                    mathRules.forEach(el => el.style.display = 'block');
+                    frenchRules.forEach(el => el.style.display = 'none');
+                    if (window.MathJax) MathJax.typesetPromise([rulesModal]).catch((err) => console.log('MathJax Error after toggle:', err));
+                } else {
+                    toggleLangBtn.textContent = '📐 Version Math';
+                    mathRules.forEach(el => el.style.display = 'none');
+                    frenchRules.forEach(el => el.style.display = 'block');
+                }
+            }
+            toggleLangBtn.addEventListener('click', toggleLanguage);
+            
+            function speakText() {
+                if (!speechSynthesis) { alert("Navigateur incompatible."); return; }
+                if (speechSynthesis.speaking) {
+                    speechSynthesis.cancel();
+                    speakBtn.textContent = '🔊 Lire à haute voix';
+                    return;
+                }
+                
+                const ruleListItems = rulesModal.querySelectorAll('.rules-list li');
+                const utterances = [];
+                
+                // On récupère la voix française une fois pour toutes
+                const frVoice = getFrenchVoice();
+
+                ruleListItems.forEach((li, index) => {
+                    const titleElement = li.querySelector('b:first-of-type');
+                    let titleText = titleElement ? titleElement.textContent.replace(':', '').trim() : `Règle numéro ${index + 1}`;
+                    const frenchRuleElement = li.querySelector('.french-rule p');
+                    let ruleBodyText = frenchRuleElement ? frenchRuleElement.innerText || frenchRuleElement.textContent : "";
+                    ruleBodyText = ruleBodyText.replace(/\*/g, '').replace(/\s+/g, ' ').trim();
+
+                    if (ruleBodyText) {
+                        const titleUtterance = new SpeechSynthesisUtterance(titleText);
+                        titleUtterance.lang = 'fr-FR'; 
+                        if(frVoice) titleUtterance.voice = frVoice; // Force voice
+                        utterances.push(titleUtterance);
+                        
+                        const bodyUtterance = new SpeechSynthesisUtterance(ruleBodyText);
+                        bodyUtterance.lang = 'fr-FR'; bodyUtterance.rate = 0.95; 
+                        if(frVoice) bodyUtterance.voice = frVoice; // Force voice
+                        utterances.push(bodyUtterance);
+                    }
+                });
+
+                if (utterances.length > 0) {
+                    speakBtn.textContent = '🛑 Arrêter la lecture';
+                    utterances[utterances.length - 1].onend = function() { speakBtn.textContent = '🔊 Lire à haute voix'; };
+                    utterances.forEach(u => speechSynthesis.speak(u));
+                }
+            }
+            speakBtn.addEventListener('click', speakText);
+            
+            // --- GESTION REJOUER DÉTAILS ---
+            replayStepsBtn.addEventListener('click', function() {
+                if(currentDetailedStepsData.length > 0) {
+                    launchStepSequence(currentDetailedStepsData);
+                }
+            });
+            
+            function getRandomInt(min, max) {
+                let num; do { num = Math.floor(Math.random() * (max - min + 1)) + min; } while (num === 0);
+                return num;
+            }
+
+            function simplifyFraction(numerator, denominator) {
+                if (typeof denominator === 'undefined') {
+                    if (Number.isInteger(numerator)) return numerator.toString();
+                    return numerator.toFixed(2);
+                }
+                if (numerator === 0) return "0";
+                if (denominator === 0) return "Non défini";
+                
+                let sign = Math.sign(numerator) * Math.sign(denominator);
+                let num = Math.abs(numerator);
+                let den = Math.abs(denominator);
+                
+                const gcd = (a, b) => b === 0 ? a : gcd(b, a % b);
+                const common = gcd(num, den);
+                
+                num /= common; den /= common;
+                
+                if (den === 1) return (sign * num).toString();
+                const finalSign = sign === -1 ? "-" : "";
+                return `${finalSign}\\dfrac{${num}}{${den}}`;
+            }
+
+            function generateFactor(minA = -4, maxA = 4, minB = -8, maxB = 8) {
+                const a = getRandomInt(minA, maxA);
+                const b = getRandomInt(minB, maxB);
+                
+                let factorStr = "";
+                if (a === 1) factorStr += "x"; else if (a === -1) factorStr += "-x"; else factorStr += a + "x";
+                if (b > 0) factorStr += " + " + b; else if (b < 0) factorStr += " - " + Math.abs(b);
+                
+                const root = -b / a;
+                return { a: a, b: b, str: factorStr, root: root, rootFraction: a === 0 ? "Non défini" : simplifyFraction(-b, a) };
+            }
+            
+            function getFactorSignValue(factor, x) {
+                const value = factor.a * x + factor.b;
+                if (Math.abs(value) < tolerance) return 0;
+                return Math.sign(value);
+            }
+            
+            function evaluateExpression(factors, x) {
+                let numerator = 1; let denominator = 1;
+                for (let f of factors) {
+                    let val = f.a * x + f.b;
+                    if (f.isQuotient) {
+                        if (Math.abs(val) < 0.0000001) return Infinity * Math.sign(numerator) * Math.sign(val); 
+                        denominator *= val;
+                    } else numerator *= val;
+                }
+                if (denominator === 0) return Infinity;
+                return numerator / denominator;
+            }
+
+            // --- ANIMATION & GRAPHS ---
+            window.toggleAnimation = function() {
+                if (animationReqId) { cancelAnimationFrame(animationReqId); animationReqId = null; }
+                if (animationContainer.style.display === 'block') {
+                    animationContainer.style.display = 'none';
+                } else {
+                    animationContainer.style.display = 'block';
+                    startAnimation();
+                    animationContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+
+            function startAnimation() {
+                if (!currentExercise || !currentExercise.factors) return;
+                const ctx = animationCanvas.getContext('2d');
+                const width = animationCanvas.width;
+                const height = animationCanvas.height;
+                
+                const roots = currentExercise.factors.map(f => f.root);
+                let minRoot = Math.min(...roots); let maxRoot = Math.max(...roots);
+                if (roots.length === 0) { minRoot = -5; maxRoot = 5; }
+                const marginX = Math.max(2, (maxRoot - minRoot) * 0.2);
+                const xMin = minRoot - marginX; const xMax = maxRoot + marginX;
+                const xScale = width / (xMax - xMin);
+                const toPixelY = (val) => {
+                     return height/2 - val * (height/20);
+                };
+
+                 let yMin = Infinity, yMax = -Infinity;
+                 const steps = 200;
+                 for (let i = 0; i <= steps; i++) {
+                    const x = xMin + (i / steps) * (xMax - xMin);
+                    const y = evaluateExpression(currentExercise.factors, x);
+                    if (isFinite(y) && Math.abs(y) < 10000) { if (y < yMin) yMin = y; if (y > yMax) yMax = y; }
+                }
+                if (yMax === yMin) { yMax += 5; yMin -= 5; }
+                if (yMin > 0) yMin = -yMax * 0.1; if (yMax < 0) yMax = -yMin * 0.1; 
+                const rangeY = yMax - yMin; yMin -= rangeY * 0.1; yMax += rangeY * 0.1;
+                if (yMin > 0) yMin = -1; if (yMax < 0) yMax = 1;
+                const yScale = height / (yMax - yMin);
+                const toPixelY_Final = (val) => height - (val - yMin) * yScale;
+
+                animationPath = []; persistentArtifacts = [];
+                for (let px = 0; px < width; px++) {
+                    const logicalX = xMin + (px / width) * (xMax - xMin);
+                    const logicalY = evaluateExpression(currentExercise.factors, logicalX);
+                    if (isFinite(logicalY) && Math.abs(logicalY) < 50000) {
+                         let point = { px: px, py: toPixelY_Final(logicalY), logicalX: logicalX, logicalY: logicalY, pauseFrames: 0, isRoot: false, rootText: "" };
+                        if (animationPath.length > 0) {
+                            let prevPoint = animationPath[animationPath.length - 1];
+                            let s1 = Math.sign(prevPoint.logicalY); let s2 = Math.sign(logicalY);
+                            if (s1 !== s2 && Math.abs(prevPoint.py - point.py) < height/2) {
+                                point.pauseFrames = 80; point.isRoot = true;
+                                let nearestRootVal = roots.reduce((prev, curr) => Math.abs(curr - logicalX) < Math.abs(prev - logicalX) ? curr : prev);
+                                point.rootText = simplifyFraction(nearestRootVal).replace('\\dfrac{', '').replace('}{', '/').replace('}', '');
+                            }
+                        }
+                        animationPath.push(point);
+                    }
+                }
+                currentFrame = 0;
+                runAnimationLoop(ctx, width, height, toPixelY_Final);
+            }
+
+            function runAnimationLoop(ctx, width, height, toPixelY) {
+                ctx.clearRect(0, 0, width, height);
+                ctx.beginPath(); ctx.strokeStyle = '#ccc'; ctx.lineWidth = 1;
+                const y0 = toPixelY(0); if (y0 >= 0 && y0 <= height) { ctx.moveTo(0, y0); ctx.lineTo(width, y0); } ctx.stroke();
+                
+                ctx.beginPath(); ctx.strokeStyle = '#eee'; ctx.lineWidth = 2;
+                let startedFuture = false;
+                for(let i = currentFrame; i < animationPath.length; i++) {
+                     const pt = animationPath[i];
+                     if (!startedFuture) { ctx.moveTo(pt.px, pt.py); startedFuture = true; }
+                     else if (i > 0 && Math.abs(pt.py - animationPath[i-1].py) > height/2) { ctx.moveTo(pt.px, pt.py); }
+                     else { ctx.lineTo(pt.px, pt.py); }
+                }
+                ctx.stroke();
+
+                if (currentFrame > 0) {
+                    ctx.lineWidth = 3;
+                    for(let i = 1; i <= Math.min(currentFrame, animationPath.length - 1); i++) {
+                        const pt = animationPath[i]; const prevPt = animationPath[i-1];
+                        if (Math.abs(pt.py - prevPt.py) > height/2) continue;
+                        ctx.beginPath(); ctx.moveTo(prevPt.px, prevPt.py); ctx.lineTo(pt.px, pt.py);
+                        ctx.strokeStyle = pt.logicalY > 0 ? '#dc3545' : '#007bff';
+                        ctx.stroke();
+                    }
+                }
+                
+                if (currentFrame > 0 && y0 >= 0 && y0 <= height) {
+                    ctx.beginPath(); ctx.strokeStyle = 'black'; ctx.lineWidth = 2;
+                    ctx.moveTo(0, y0); ctx.lineTo(animationPath[Math.min(currentFrame, animationPath.length-1)].px, y0); ctx.stroke();
+                }
+
+                ctx.setLineDash([5, 5]); ctx.strokeStyle = '#333'; ctx.lineWidth = 1; ctx.fillStyle = 'black'; ctx.textAlign = "center";
+                for (let art of persistentArtifacts) {
+                    ctx.beginPath(); ctx.moveTo(art.px, 0); ctx.lineTo(art.px, height); ctx.stroke();
+                    let textY = y0 + 30; if (textY > height - 30) textY = height - 10; if (textY < 40) textY = 40;
+                    ctx.font = "24px serif"; ctx.fillText("(", art.px - 12, textY); ctx.fillText(")", art.px + 12, textY);
+                    ctx.font = "12px Arial"; ctx.fillText(art.text, art.px, textY - 8); ctx.fillText("0", art.px, textY + 10);
+                }
+                ctx.setLineDash([]);
+
+                if (currentFrame < animationPath.length) {
+                    const point = animationPath[currentFrame];
+                    let wheelColor = 'black'; let signText = "";
+                    if (point.pauseFrames <= 0) {
+                        if (point.logicalY > 0.05) { wheelColor = '#dc3545'; signText = "+"; }
+                        else if (point.logicalY < -0.05) { wheelColor = '#007bff'; signText = "-"; }
+                    }
+
+                    if (y0 >= 0 && y0 <= height) { ctx.beginPath(); ctx.arc(point.px, y0, 5, 0, 2 * Math.PI); ctx.fillStyle = 'black'; ctx.fill(); }
+
+                    ctx.beginPath(); ctx.arc(point.px, point.py, 10, 0, 2 * Math.PI); 
+                    ctx.fillStyle = wheelColor; ctx.fill(); ctx.strokeStyle = 'white'; ctx.lineWidth = 2; ctx.stroke(); 
+                    
+                    if (signText !== "") { ctx.font = "bold 24px Arial"; ctx.fillStyle = wheelColor; ctx.textAlign = "center"; ctx.fillText(signText, point.px, point.py - 20); }
+
+                    if (point.pauseFrames > 0) {
+                        if (!persistentArtifacts.some(a => Math.abs(a.px - point.px) < 2)) persistentArtifacts.push({ px: point.px, text: point.rootText });
+                        point.pauseFrames--;
+                    } else { currentFrame++; }
+                    animationReqId = requestAnimationFrame(() => runAnimationLoop(ctx, width, height, toPixelY));
+                } else { animationReqId = null; }
+            }
+
+            function drawGlobalGraph() {
+                if (!currentExercise || !currentExercise.factors) return;
+                const ctx = graphCanvas.getContext('2d');
+                const width = graphCanvas.width; const height = graphCanvas.height;
+                ctx.clearRect(0, 0, width, height);
+                const roots = currentExercise.factors.map(f => f.root);
+                let minRoot = Math.min(...roots); let maxRoot = Math.max(...roots);
+                if (roots.length === 0) { minRoot = -5; maxRoot = 5; }
+                const marginX = Math.max(2, (maxRoot - minRoot) * 0.2);
+                const xMin = minRoot - marginX; const xMax = maxRoot + marginX;
+                const xScale = width / (xMax - xMin);
+                const toPixelX = (val) => (val - xMin) * xScale;
+                
+                let yMin = Infinity, yMax = -Infinity;
+                const steps = 100; 
+                for (let i = 0; i <= steps; i++) {
+                    const x = xMin + (i / steps) * (xMax - xMin);
+                    const y = evaluateExpression(currentExercise.factors, x);
+                    if (isFinite(y) && Math.abs(y) < 10000) { if (y < yMin) yMin = y; if (y > yMax) yMax = y; }
+                }
+                if (yMax === yMin) { yMax += 5; yMin -= 5; }
+                if (yMin > 0) yMin = -yMax * 0.1; if (yMax < 0) yMax = -yMin * 0.1; 
+                const rangeY = yMax - yMin; yMin -= rangeY * 0.1; yMax += rangeY * 0.1;
+                if (yMin > 0) yMin = -1; if (yMax < 0) yMax = 1;
+                const yScale = height / (yMax - yMin);
+                const toPixelY = (val) => height - (val - yMin) * yScale;
+                
+                ctx.beginPath(); ctx.strokeStyle = '#aaa'; ctx.lineWidth = 1;
+                const y0 = toPixelY(0); if (y0 >= 0 && y0 <= height) { ctx.moveTo(0, y0); ctx.lineTo(width, y0); }
+                const x0 = toPixelX(0); if (x0 >= 0 && x0 <= width) { ctx.moveTo(x0, 0); ctx.lineTo(x0, height); }
+                ctx.stroke();
+                
+                ctx.beginPath(); ctx.strokeStyle = '#6f42c1'; ctx.lineWidth = 2;
+                let started = false;
+                for (let px = 0; px < width; px++) {
+                    const logicalX = xMin + (px / width) * (xMax - xMin);
+                    const logicalY = evaluateExpression(currentExercise.factors, logicalX);
+                    const py = toPixelY(logicalY); const isOut = Math.abs(logicalY) > 100000; 
+                    if (isOut) { started = false; continue; }
+                    if (!started) { ctx.moveTo(px, py); started = true; } 
+                    else {
+                        const prevPy = toPixelY(evaluateExpression(currentExercise.factors, xMin + ((px - 1) / width) * (xMax - xMin)));
+                        if (Math.abs(py - prevPy) > height) { ctx.moveTo(px, py); } else { ctx.lineTo(px, py); }
+                    }
+                }
+                ctx.stroke();
+            }
+            
+            function toggleGraph() {
+                if (graphContainer.style.display === 'block') {
+                    graphContainer.style.display = 'none';
+                } else {
+                    graphContainer.style.display = 'block';
+                    drawGlobalGraph();
+                    graphContainer.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                }
+            }
+            
+            window.toggleFactorGraph = function(containerId, factorIndex) {
+                const container = document.getElementById(containerId);
+                const canvas = container.querySelector('canvas');
+                if (container.style.display === 'block') { container.style.display = 'none'; } 
+                else { container.style.display = 'block'; drawFactorGraph(canvas, factorIndex); }
+            };
+            
+            function drawCurlyBrace(ctx, x1, x2, y, color, text) {
+                const w = x2 - x1; if (w < 10) return;
+                const h = 10; const cx = x1 + w / 2; const cy = y + h;
+                ctx.beginPath(); ctx.strokeStyle = color; ctx.fillStyle = color; ctx.lineWidth = 2;
+                ctx.moveTo(x1, y); ctx.bezierCurveTo(x1, y + 5, cx - w/4, cy, cx, cy); ctx.bezierCurveTo(cx + w/4, cy, x2, y + 5, x2, y);
+                ctx.stroke(); ctx.font = "bold 14px Arial"; ctx.textAlign = "center"; ctx.fillText(text, cx, cy + 18);
+            }
+
+            function drawFactorGraph(canvas, factorIndex) {
+                const factor = currentExercise.factors[factorIndex];
+                const ctx = canvas.getContext('2d');
+                const width = canvas.width; const height = canvas.height;
+                ctx.clearRect(0, 0, width, height);
+                const xMin = factor.root - 4; const xMax = factor.root + 4;
+                const absA = Math.abs(factor.a) || 1; const yLimit = 4 * absA;
+                const yMin = -yLimit; const yMax = yLimit;
+                const xScale = width / (xMax - xMin); const yScale = height / (yMax - yMin);
+                const toPixelX = (val) => (val - xMin) * xScale; const toPixelY = (val) => height - (val - yMin) * yScale;
+                
+                ctx.beginPath(); ctx.strokeStyle = '#aaa'; ctx.lineWidth = 1;
+                const py0 = toPixelY(0); ctx.moveTo(0, py0); ctx.lineTo(width, py0);
+                const px0 = toPixelX(0); if (px0 >= 0 && px0 <= width) { ctx.moveTo(px0, 0); ctx.lineTo(px0, height); }
+                ctx.stroke();
+                
+                const pRootX = toPixelX(factor.root); const pRootY = toPixelY(0);
+                const pMinY = toPixelY(factor.a * xMin + factor.b); const pMaxY = toPixelY(factor.a * xMax + factor.b);
+                ctx.lineWidth = 3;
+                
+                ctx.beginPath(); ctx.moveTo(0, pMinY); ctx.lineTo(pRootX, pRootY);
+                const leftColor = factor.a > 0 ? '#007bff' : '#dc3545'; ctx.strokeStyle = leftColor; ctx.stroke();
+                
+                ctx.beginPath(); ctx.moveTo(pRootX, pRootY); ctx.lineTo(width, pMaxY);
+                const rightColor = factor.a > 0 ? '#dc3545' : '#007bff'; ctx.strokeStyle = rightColor; ctx.stroke();
+                
+                ctx.beginPath(); ctx.arc(pRootX, pRootY, 6, 0, 2 * Math.PI); ctx.fillStyle = 'black'; ctx.fill();
+                
+                ctx.fillStyle = 'black'; ctx.font = "16px Arial"; ctx.textAlign = "center";
+                const textX = pRootX + 15; const textY = pRootY + 30;
+                let textVal = factor.rootFraction.replace('\\dfrac{', '').replace('}{', '/').replace('}', '');
+                ctx.font = "30px serif"; ctx.fillText("(", textX - 15, textY + 5); ctx.fillText(")", textX + 15, textY + 5);
+                ctx.font = "12px Arial"; ctx.fillText(textVal, textX, textY - 8); ctx.fillText("0", textX, textY + 12);
+                
+                const braceY = pRootY + 55; 
+                drawCurlyBrace(ctx, 0, pRootX, braceY, leftColor, "x < " + textVal);
+                drawCurlyBrace(ctx, pRootX, width, braceY, rightColor, "x > " + textVal);
+            }
+
+            function generateSignTableHTML(factors) {
+                const allRoots = factors.map(f => f.root);
+                const uniqueSortedRoots = [...new Set(allRoots.map(r => r.toFixed(5)))].map(r => parseFloat(r)).sort((a, b) => a - b); 
+                let tableHTML = `<table class="sign-table"><thead>`;
+                tableHTML += `<tr class="root-row"><th>\\(x\\)</th><th>\\(-\\infty\\)</th>`;
+                const displayRoots = uniqueSortedRoots.map(r => factors.find(f => Math.abs(f.root - r) < tolerance)?.rootFraction || simplifyFraction(r));
+                displayRoots.forEach(rootDisplay => { tableHTML += `<th class="interval-header"></th><th class="root-cell">\\(${rootDisplay}\\)</th>`; });
+                tableHTML += `<th class="interval-header"></th><th>\\(+\\infty\\)</th></tr></thead><tbody>`;
+
+                factors.forEach((factor) => {
+                    tableHTML += `<tr><td>\\(${factor.str}\\)</td><td></td>`; 
+                    for (let i = 0; i < uniqueSortedRoots.length; i++) {
+                        const r_current = uniqueSortedRoots[i];
+                        const r_prev = (i === 0) ? -Infinity : uniqueSortedRoots[i - 1];
+                        let testPointInterval = (r_prev === -Infinity) ? r_current - 1 : (r_prev + r_current) / 2;
+                        const intervalSign = getFactorSignValue(factor, testPointInterval) >= 0 ? `<span class="sign-plus">+</span>` : `<span class="sign-minus">-</span>`;
+                        tableHTML += `<td>${intervalSign}</td>`;
+                        const isZero = Math.abs(factor.root - r_current) < tolerance;
+                        const isDenominatorRoot = factor.isQuotient && isZero; 
+                        if (isDenominatorRoot) tableHTML += `<td class="double-bar">\\(\\parallel\\)</td>`;
+                        else if (isZero) tableHTML += `<td style="font-weight: bold;">0</td>`;
+                        else tableHTML += `<td class="simple-bar">|</td>`;
+                    }
+                    const r_last = uniqueSortedRoots[uniqueSortedRoots.length - 1];
+                    const testPointLast = r_last + 1;
+                    const lastIntervalSign = getFactorSignValue(factor, testPointLast) >= 0 ? `<span class="sign-plus">+</span>` : `<span class="sign-minus">-</span>`;
+                    tableHTML += `<td>${lastIntervalSign}</td><td></td></tr>`;
+                });
+                
+                tableHTML += `<tr style="font-weight: bold;"><td>\\(E(x)\\)</td><td></td>`; 
+                for (let i = 0; i < uniqueSortedRoots.length; i++) {
+                    const r_current = uniqueSortedRoots[i];
+                    const r_prev = (i === 0) ? -Infinity : uniqueSortedRoots[i - 1];
+                    let testPoint = (r_prev === -Infinity) ? r_current - 1 : (r_prev + r_current) / 2;
+                    let productSign = 1; factors.forEach(factor => productSign *= getFactorSignValue(factor, testPoint));
+                    tableHTML += `<td>${productSign >= 0 ? `<span class="sign-plus">+</span>` : `<span class="sign-minus">-</span>`}</td>`;
+                    const isValueInterdite = factors.some(f => f.isQuotient && Math.abs(f.root - r_current) < tolerance); 
+                    if (isValueInterdite) tableHTML += `<td class="double-bar">\\(\\parallel\\)</td>`; else tableHTML += `<td>0</td>`;
+                }
+                const r_last = uniqueSortedRoots[uniqueSortedRoots.length - 1];
+                const testPointLast = r_last + 1;
+                let productSignLast = 1; factors.forEach(factor => productSignLast *= getFactorSignValue(factor, testPointLast));
+                tableHTML += `<td>${productSignLast >= 0 ? `<span class="sign-plus">+</span>` : `<span class="sign-minus">-</span>`}</td><td></td></tr></tbody></table>`; 
+                return tableHTML;
+            }
+
+            function generateExercise() {
+                solutionOutput.style.display = 'none';
+                graphContainer.style.display = 'none'; 
+                animationContainer.style.display = 'none';
+                if (animationReqId) { cancelAnimationFrame(animationReqId); animationReqId = null; }
+                
+                let factors = []; let displayExpression = ""; let factorizationStep = null; 
+                let complexity = parseInt(complexitySelect.value);
+                const minA = -4, maxA = 4; const minB = -6, maxB = 6;
+
+                if (complexity <= 4) {
+                    if (complexity === 1) { factors.push(generateFactor(minA, maxA, minB, maxB)); displayExpression = factors[0].str; }
+                    else if (complexity === 2) {
+                        factors.push(generateFactor(minA, maxA, minB, maxB)); factors.push(generateFactor(minA, maxA, minB, maxB));
+                        displayExpression = `(${factors[0].str})(${factors[1].str})`;
+                    } else if (complexity === 3) {
+                        factors.push(generateFactor(minA, maxA, minB, maxB)); factors.push(generateFactor(minA, maxA, minB, maxB));
+                        factors[1].isQuotient = true; displayExpression = `\\dfrac{${factors[0].str}}{${factors[1].str}}`;
+                    } else if (complexity === 4) {
+                        factors.push(generateFactor(minA, maxA, minB, maxB)); factors.push(generateFactor(minA, maxA, minB, maxB)); factors.push(generateFactor(minA, maxA, minB, maxB));
+                        displayExpression = `(${factors[0].str})(${factors[1].str})(${factors[2].str})`;
+                    }
+                } 
+                else if (complexity === 5) {
+                    const k_base = getRandomInt(2, 6); const k_squared = k_base * k_base;
+                    const baseFactor = generateFactor(minA, maxA, minB, maxB);
+                    displayExpression = `(${baseFactor.str})^2 - ${k_squared}`;
+                    const f1 = { a: baseFactor.a, b: baseFactor.b - k_base, str: "", root: 0, rootFraction: "" };
+                    const f2 = { a: baseFactor.a, b: baseFactor.b + k_base, str: "", root: 0, rootFraction: "" };
+                    [f1, f2].forEach(f => {
+                        f.str = (f.a === 1 ? "x" : (f.a === -1 ? "-x" : f.a+"x")) + (f.b>=0 ? "+"+f.b : f.b);
+                        f.root = -f.b/f.a; f.rootFraction = simplifyFraction(-f.b, f.a);
+                    });
+                    factors.push(f1, f2);
+                    // AJOUT: stockage de rawA et rawB pour l'animation
+                    factorizationStep = {
+                        initial: displayExpression, identity: `A^2 - B^2 = (A-B)(A+B)`,
+                        step1: `A = (${baseFactor.str}) \\quad \\text{et} \\quad B = ${k_base}`, 
+                        final: `E(x) = (${f1.str})(${f2.str})`,
+                        rawA: `(${baseFactor.str})`,
+                        rawB: `${k_base}`
+                    };
+                }
+                else if (complexity === 6) {
+                    const variant = Math.random() < 0.5 ? 'fact_quotient' : 'multi_quotient';
+                    if (variant === 'fact_quotient') {
+                        const k_base = getRandomInt(2, 6); const k_squared = k_base * k_base;
+                        const baseFactor = generateFactor(minA, maxA, minB, maxB);
+                        const denomFactor = generateFactor(minA, maxA, minB, maxB); denomFactor.isQuotient = true;
+                        displayExpression = `\\dfrac{(${baseFactor.str})^2 - ${k_squared}}{${denomFactor.str}}`;
+                        const f1 = { a: baseFactor.a, b: baseFactor.b - k_base, str: "", root: 0, rootFraction: "" };
+                        const f2 = { a: baseFactor.a, b: baseFactor.b + k_base, str: "", root: 0, rootFraction: "" };
+                         [f1, f2].forEach(f => {
+                            f.str = (f.a === 1 ? "x" : (f.a === -1 ? "-x" : f.a+"x")) + (f.b>=0 ? "+"+f.b : f.b);
+                            f.root = -f.b/f.a; f.rootFraction = simplifyFraction(-f.b, f.a);
+                        });
+                        factors.push(f1, f2, denomFactor);
+                        // AJOUT: stockage de rawA et rawB pour l'animation
+                        factorizationStep = {
+                            initial: `(${baseFactor.str})^2 - ${k_squared}`, identity: `A^2 - B^2 = (A-B)(A+B)`,
+                            step1: `\\text{Numérateur : } A = (${baseFactor.str}), B = ${k_base}`, 
+                            final: `E(x) = \\dfrac{(${f1.str})(${f2.str})}{${denomFactor.str}}`,
+                            rawA: `(${baseFactor.str})`,
+                            rawB: `${k_base}`
+                        };
+                    } else {
+                        const f1 = generateFactor(minA, maxA, minB, maxB); const f2 = generateFactor(minA, maxA, minB, maxB); const f3 = generateFactor(minA, maxA, minB, maxB);
+                        if (Math.random() < 0.5) { f3.isQuotient = true; displayExpression = `\\dfrac{(${f1.str})(${f2.str})}{${f3.str}}`; } 
+                        else { f2.isQuotient = true; f3.isQuotient = true; displayExpression = `\\dfrac{${f1.str}}{(${f2.str})(${f3.str})}`; }
+                        factors.push(f1, f2, f3);
+                    }
+                }
+
+                currentExercise = { expressionDisplay: displayExpression, factors: factors, complexity: complexity, factorizationStep: factorizationStep };
+                let énoncé = `Dresser le <b>tableau de signe</b> de :`;
+                if (complexity >= 3 && complexity !== 5) énoncé += ` (<span style="color:var(--danger-color); font-weight:bold;">Attention aux valeurs interdites !</span>)`;
+                if (complexity === 5 || complexity === 6) énoncé += ` <p><i><b>Regardez</b> bien si une <b><u>factorisation</u></b> est nécessaire</i></p>`;
+
+                exerciseOutput.innerHTML = `
+                    <p>${énoncé}</p>
+                    <div class="math-container">\\[ E(x) = ${displayExpression} \\]</div>
+                    <button id="graph-trigger-btn" class="graph-btn">📈 Graphique Global</button>
+                `;
+                document.getElementById('graph-trigger-btn').addEventListener('click', toggleGraph);
+                if (window.MathJax) MathJax.typesetPromise([exerciseOutput]).catch((err) => console.log('MathJax Error:', err));
+            }
+
+            // -------------------------------------------------------------
+            // --- NOUVELLE FONCTIONNALITÉ : DÉTAILS PAS À PAS ANIMÉS ---
+            // -------------------------------------------------------------
+            
+            // Helper function to manage logic sequence
+            function launchStepSequence(stepsData) {
+                 // Clear any existing animation or speech
+                stepAnimationTimeouts.forEach(t => clearTimeout(t));
+                stepAnimationTimeouts = [];
+                if (speechSynthesis.speaking) speechSynthesis.cancel();
+                
+                // Hide all steps initially
+                stepsData.forEach((_, i) => {
+                    const el = document.getElementById(`step-row-${i}`);
+                    if (el) {
+                        el.classList.remove('step-visible');
+                        el.classList.add('step-hidden');
+                    }
+                });
+
+                const useAudio = syncReadCheckbox.checked;
+
+                if (!useAudio) {
+                    // MODE VISUEL RAPIDE (Sans Audio)
+                    stepsData.forEach((_, i) => {
+                        const timeoutId = setTimeout(() => {
+                            const el = document.getElementById(`step-row-${i}`);
+                            if(el) {
+                                el.classList.remove('step-hidden');
+                                el.classList.add('step-visible');
+                                if(i > 1) el.scrollIntoView({behavior: "smooth", block: "center"});
+                            }
+                        }, i * 1500); 
+                        stepAnimationTimeouts.push(timeoutId);
+                    });
+                } else {
+                    // MODE SYNCHRONISÉ (Audio guide l'affichage)
+                    let currentStepIndex = 0;
+                    
+                    // On récupère la voix française
+                    const frVoice = getFrenchVoice();
+
+                    function playNextStep() {
+                        if (currentStepIndex >= stepsData.length) return; // Fini
+
+                        const i = currentStepIndex;
+                        const el = document.getElementById(`step-row-${i}`);
+                        
+                        // 1. Afficher l'étape
+                        if(el) {
+                            el.classList.remove('step-hidden');
+                            el.classList.add('step-visible');
+                            if(i > 1) el.scrollIntoView({behavior: "smooth", block: "center"});
+                        }
+
+                        // 2. Préparer la voix
+                        const utterance = new SpeechSynthesisUtterance(stepsData[i].text);
+                        utterance.lang = 'fr-FR';
+                        utterance.rate = 0.95;
+                        if(frVoice) utterance.voice = frVoice; // Force voice
+
+                        // 3. Quand fini de parler -> Etape suivante
+                        utterance.onend = function() {
+                            currentStepIndex++;
+                            // Petit délai naturel avant la suite
+                            const tId = setTimeout(playNextStep, 500);
+                            stepAnimationTimeouts.push(tId);
+                        };
+
+                        // 4. Parler
+                        speechSynthesis.speak(utterance);
+                    }
+
+                    // Démarrage
+                    playNextStep();
+                }
+            }
+            
+            // --- NOUVELLE FONCTION FACTORISATION ---
+            window.openFactorizationDetails = function() {
+                const stepData = currentExercise.factorizationStep;
+                
+                // Reset content
+                detailedStepsContent.innerHTML = '';
+                openModal(detailedStepModal);
+                
+                const stepsData = [
+                    {
+                        text: "On part de l'expression initiale.",
+                        math: stepData.initial
+                    },
+                    {
+                        text: "On reconnait l'identité remarquable : A carré moins B carré égale A moins B facteur de A plus B.",
+                        math: "A^2 - B^2 = (A-B)(A+B)"
+                    },
+                    {
+                        text: "On identifie les termes A et B.",
+                        math: stepData.step1
+                    },
+                    {
+                        text: "On applique la formule en remplaçant A et B. Cela donne : (A - B) facteur de (A + B).",
+                        math: `(${stepData.rawA} - ${stepData.rawB})(${stepData.rawA} + ${stepData.rawB})`
+                    },
+                    {
+                        text: "Enfin, on simplifie l'intérieur des parenthèses pour obtenir la forme factorisée finale.",
+                        math: stepData.final
+                    }
+                ];
+                
+                // Save for replay
+                currentDetailedStepsData = stepsData;
+                
+                // Génération HTML
+                stepsData.forEach((step, i) => {
+                    const row = document.createElement('div');
+                    row.className = 'step-row step-hidden';
+                    row.id = `step-row-${i}`;
+                    row.innerHTML = `
+                        <div class="step-instruction">${step.text}</div>
+                        <div class="step-math">\\[ ${step.math} \\]</div>
+                    `;
+                    detailedStepsContent.appendChild(row);
+                });
+
+                // Rendu MathJax initial (caché) -> Puis lancement sequence
+                MathJax.typesetPromise([detailedStepsContent]).then(() => {
+                    launchStepSequence(stepsData);
+                });
+            }
+
+            window.openDetailedResolution = function(factorIndex) {
+                const f = currentExercise.factors[factorIndex];
+                
+                // Reset content
+                detailedStepsContent.innerHTML = '';
+                openModal(detailedStepModal);
+                
+                // Variables pour l'affichage
+                const a = f.a;
+                const b = f.b;
+                const oppositeB = -b;
+                
+                // Formatting Helpers
+                const colRed = "\\color{#dc3545}";
+                const colBlue = "\\color{#007bff}";
+                const colBlack = "\\color{black}";
+                
+                // Step 1: Identification (Ax + B > 0)
+                let signB_Str = b >= 0 ? "+" : ""; 
+                let step1_Eq = `${a} ${colRed}\\times${colBlack} x ${colBlue}${signB_Str}${b}${colBlack} > 0`;
+                
+                // Step 2: Opération Additive (On enlève B des deux cotés)
+                let opAddVal = oppositeB >= 0 ? `+${oppositeB}` : `${oppositeB}`;
+                let step2_Eq = `${a} ${colRed}\\times${colBlack} x ${colBlue}${signB_Str}${b} \\underbrace{${colBlue}${opAddVal}${colBlack}} > 0 \\underbrace{${colBlue}${opAddVal}${colBlack}}`;
+                
+                // Step 3: Réduction Additive
+                let step3_Eq = `${a} ${colRed}\\times${colBlack} x ${colBlack} > ${oppositeB}`;
+
+                // Step 4 & 5: Opération Multiplicative
+                let isInverse = a < 0;
+                let invA = `\\dfrac{1}{${a}}`;
+                
+                // CORRECTION VISUELLE : \bbox et espace \quad
+                let inverseSymbol = isInverse 
+                    ? "\\bbox[#fff3cd, 5px, border: 2px solid #dc3545]{\\color{#dc3545}\\mathbf{<}}" 
+                    : ">";
+                
+                let step4_Eq, step5_Eq, step4_Title;
+                
+                if (isInverse) {
+                    // CHANGEMENT : (4') -> (4) et 1/${a} -> 1 sur ${a}
+                    step4_Title = `(4) Multiplier par l'inverse de ${a} (négatif), c'est-à-dire 1 sur ${a} : On inverse l'ordre !`;
+                    // On met le multiplicateur devant en rouge + espace \quad
+                    step4_Eq = `\\underbrace{${colRed}-\\dfrac{1}{${Math.abs(a)}}\\times${colBlack}}(${a}) ${colRed}\\times${colBlack} x \\quad ${inverseSymbol} \\underbrace{${colRed}-\\dfrac{1}{${Math.abs(a)}}\\times${colBlack}}(${oppositeB})`;
+                    step5_Eq = `x ${colBlack} < ${f.rootFraction}`;
+                } else {
+                    // CHANGEMENT : 1/${a} -> 1 sur ${a}
+                    step4_Title = `(4) Multiplier par l'inverse de ${a} (positif), c'est-à-dire 1 sur ${a} : On garde l'ordre.`;
+                    step4_Eq = `\\underbrace{${colRed}\\dfrac{1}{${a}}\\times${colBlack}}${a} ${colRed}\\times${colBlack} x ${colBlack} > \\underbrace{${colRed}\\dfrac{1}{${a}}\\times${colBlack}}(${oppositeB})`;
+                    step5_Eq = `x ${colBlack} > ${f.rootFraction}`;
+                }
+
+                // Construction des données des étapes
+                const stepsData = [
+                    {
+                        text: "(1) Mettre en évidence les signes opératoires. Rouge pour les multiplications, Bleu pour les additions et soustractions.",
+                        math: step1_Eq
+                    },
+                    {
+                        text: `(2) Annuler le terme constant : Additionner ${opAddVal} de chaque côté`,
+                        math: step2_Eq
+                    },
+                    {
+                        text: "(3) Réduire l'expression",
+                        math: step3_Eq
+                    },
+                    {
+                        text: step4_Title,
+                        math: step4_Eq
+                    },
+                    {
+                        // CHANGEMENT : (5') -> (5)
+                        text: isInverse ? "(5) Résultat final. Attention au sens de l'inégalité !" : "(5) Résultat final",
+                        math: step5_Eq
+                    }
+                ];
+                
+                // Save for replay
+                currentDetailedStepsData = stepsData;
+
+                // Génération HTML
+                stepsData.forEach((step, i) => {
+                    const row = document.createElement('div');
+                    row.className = 'step-row step-hidden';
+                    row.id = `step-row-${i}`;
+                    row.innerHTML = `
+                        <div class="step-instruction">${step.text}</div>
+                        <div class="step-math">\\[ ${step.math} \\]</div>
+                    `;
+                    detailedStepsContent.appendChild(row);
+                });
+
+                // Rendu MathJax initial (caché) -> Puis lancement sequence
+                MathJax.typesetPromise([detailedStepsContent]).then(() => {
+                    launchStepSequence(stepsData);
+                });
+            };
+
+            function setupRuleControls() {
+                speechSynthesis.cancel();
+                document.querySelectorAll('.rule-speak-btn').forEach(btn => btn.textContent = '🔊 Voix');
+
+                document.querySelectorAll('.rule-toggle-btn').forEach(button => {
+                    button.onclick = function() {
+                        const factorId = this.dataset.factorId;
+                        const targetMode = this.dataset.target;
+                        const targetDisplay = document.querySelector(`.rule-display[data-factor-id="${factorId}"][data-mode="${targetMode}"]`);
+                        document.querySelectorAll(`.rule-display[data-factor-id="${factorId}"]`).forEach(el => {
+                            if (el !== targetDisplay) {
+                                el.style.display = 'none';
+                            }
+                        });
+                        speechSynthesis.cancel();
+                        document.querySelectorAll('.rule-speak-btn').forEach(btn => btn.textContent = '🔊 Voix');
+
+                        if (targetDisplay.style.display === 'block') {
+                            targetDisplay.style.display = 'none';
+                        } else {
+                            targetDisplay.style.display = 'block';
+                            if (targetMode === 'math' && window.MathJax) {
+                                MathJax.typesetPromise([targetDisplay]).catch((err) => console.log('MathJax Error in rule display:', err));
+                            }
+                        }
+                    };
+                });
+
+                document.querySelectorAll('.rule-speak-btn').forEach(button => {
+                    button.onclick = function() {
+                        const textToSpeak = this.dataset.text;
+                        speechSynthesis.cancel();
+                        document.querySelectorAll('.rule-speak-btn').forEach(btn => {
+                            if (btn !== this) { btn.textContent = '🔊 Voix'; }
+                        });
+                        if (document.getElementById('speak-btn').textContent !== '🔊 Lire à haute voix') {
+                             document.getElementById('speak-btn').textContent = '🔊 Lire à haute voix'; 
+                        }
+
+                        if (this.textContent === '🛑 Arrêter') {
+                            this.textContent = '🔊 Voix';
+                            return;
+                        }
+
+                        const frVoice = getFrenchVoice();
+                        utterance = new SpeechSynthesisUtterance(textToSpeak);
+                        utterance.lang = 'fr-FR'; utterance.rate = 0.95; 
+                        if(frVoice) utterance.voice = frVoice; // Force voice
+
+                        const btn = this; btn.textContent = '🛑 Arrêter';
+                        utterance.onend = function() { btn.textContent = '🔊 Voix'; };
+                        speechSynthesis.speak(utterance);
+                    };
+                });
+            }
+
+            function showSolution() {
+                if (!currentExercise) { alert("Générez un exercice d'abord."); return; }
+                if (animationReqId) { cancelAnimationFrame(animationReqId); animationReqId = null; }
+                animationContainer.style.display = 'none';
+
+                const { expressionDisplay, factors, factorizationStep } = currentExercise;
+                const animH4 = document.querySelector('#animation-container h4');
+                animH4.innerHTML = `Animation : La roue sur la courbe \\( y = ${expressionDisplay} \\)`;
+
+                let roots = factors.map(f => f.root);
+                let solutionHTML = `<p>Étude de : \\( E(x) = ${expressionDisplay} \\)</p>`;
+
+                if (factorizationStep) {
+                    solutionHTML += `
+                        <h3>Étape 0 : Factorisation</h3>
+                        <p>On reconnaît une identité remarquable \\( A^2 - B^2 \\).</p>
+                        <div class="math-container">
+                            \\[ ${factorizationStep.initial} \\]
+                            \\[ ${factorizationStep.step1} \\]
+                            \\[ \\mathbf{${factorizationStep.final}} \\]
+                        </div>
+                        <button class="detail-btn" onclick="openFactorizationDetails()">🔍 Détails Factorisation</button>
+                    `;
+                }
+
+                solutionHTML += `<h3>Étape 1 : Résolution des inéquations</h3><ul>`;
+                
+                factors.forEach((f, index) => {
+                    const isPositiveDivisor = f.a > 0;
+                    const inequalitySymbol = isPositiveDivisor ? "\\geq" : "\\leq"; 
+                    const inequalityText = isPositiveDivisor 
+                        ? "\\text{(On conserve l'ordre)}" 
+                        : "\\text{(On inverse l'ordre car division par un nombre négatif)}";
+                    
+                    let note = "";
+                    if (f.isQuotient) note = "<br><span style='color:var(--danger-color)'><b>Attention : Racine du dénominateur = Valeur Interdite (||).</b></span>";
+
+                    const ruleMath = isPositiveDivisor 
+                        ? `\\dfrac{A}{c} < \\dfrac{B}{c} \\quad \\text{si} \\quad c > 0` 
+                        : `\\dfrac{A}{c} > \\dfrac{B}{c} \\quad \\text{si} \\quad c < 0 \\text{ (Inversion !)}`
+                    const ruleFrench = isPositiveDivisor 
+                        ? "Règle : Pour isoler x, on divise par le coefficient A = " + f.a + ". Puisque A est positif, l'ordre de l'inégalité est conservé." 
+                        : "Règle : Pour isoler x, on divise par le coefficient A = " + f.a + ". Puisque A est négatif, il faut obligatoirement inverser le sens de l'inégalité."
+                    
+                    const comparisonTextColored = isPositiveDivisor 
+                        ? `<span style="color:var(--danger-color); font-weight:bold;">supérieur</span>` 
+                        : `<span style="color:var(--primary-color); font-weight:bold;">inférieur</span>`;
+                        
+                    const plusSignColored = `<span style="color:var(--danger-color);"><b>+</b></span>`;
+                    const finalConclusion = `Conclusion : Le <strong>signe</strong> de \\(${f.str}\\) est ${plusSignColored} si \\( x \\) est ${comparisonTextColored} à \\( ${f.rootFraction} \\). ${note}`;
+                    const encodedRuleFrench = ruleFrench.replace(/"/g, '&quot;');
+                    const canvasId = `canvas-factor-${index}`;
+                    const containerId = `container-factor-${index}`;
+
+                    solutionHTML += `
+                        <li id="factor-${index}">
+                            <b>Facteur \\( ${f.str} \\) :</b>
+                            
+                            <div class="rule-controls">
+                                <span style="font-size: 0.9em; font-weight: 600;">Règle :</span>
+                                <button class="rule-toggle-btn" data-target="math" data-factor-id="${index}" style="background-color: var(--primary-color);">📐 Math</button>
+                                <button class="rule-toggle-btn" data-target="french" data-factor-id="${index}" style="background-color: var(--accessibility-color);">🇫🇷 Texte</button>
+                                <button class="rule-speak-btn" data-factor-id="${index}" data-text="${encodedRuleFrench}" style="background-color: var(--speak-color);">🔊 Voix</button>
+                            </div>
+                            
+                            <div class="rule-math-display rule-display" data-factor-id="${index}" data-mode="math">
+                                \\[ ${ruleMath} \\]
+                            </div>
+                            <div class="rule-french-display rule-display" data-factor-id="${index}" data-mode="french">
+                                <p>${ruleFrench}</p>
+                            </div>
+
+                            <div class="math-container">
+                                \\[ ${f.str} \\geq 0 \\implies x ${inequalitySymbol} ${f.rootFraction} \\]
+                            </div>
+                            
+                            <button class="detail-btn" onclick="openDetailedResolution(${index})">🔍 Détails Pas à Pas</button>
+                            <button class="mini-graph-btn" onclick="toggleFactorGraph('${containerId}', ${index})">📈 Voir la Droite</button>
+                            
+                            <div id="${containerId}" class="factor-graph-container">
+                                <canvas id="${canvasId}" width="300" height="200"></canvas>
+                                <p style="font-size:0.8em; color:#666;">Rouge : Positif (Dessus) | Bleu : Négatif (Dessous)</p>
+                            </div>
+                            <br><br>
+
+                            ${finalConclusion}
+                        </li>
+                    `;
+                });
+                solutionHTML += `</ul>`;
+
+                const uniqueSortedRoots = [...new Set(roots.map(r => r.toFixed(5)))].map(r => parseFloat(r)).sort((a, b) => a - b);
+                solutionHTML += `<h3>Étape 2 : Tableau de Signe</h3>
+                                 <p>Racines ordonnées : ${uniqueSortedRoots.map(r => `\\( ${factors.find(f => Math.abs(f.root - r) < tolerance).rootFraction} \\)`).join(' < ')}.</p>
+                                 <div class="math-container">${generateSignTableHTML(factors)}</div>`;
+                solutionHTML += `<button class="anim-btn" onclick="toggleAnimation()">🎬 Lancer l'Animation de la Roue</button>`;
+
+                solutionOutput.innerHTML = solutionHTML;
+                solutionOutput.style.display = 'block';
+
+                if (window.MathJax) {
+                    MathJax.typesetPromise([solutionOutput, document.getElementById('animation-container')])
+                        .then(setupRuleControls)
+                        .catch((err) => console.log('MathJax Error:', err));
+                } else {
+                    setupRuleControls();
+                }
+            }
+
+            generateBtn.addEventListener('click', generateExercise);
+            showSolutionBtn.addEventListener('click', showSolution);
+        });
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h446","r28","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>
+
+
+
+
+
+
+
+
+
+
+

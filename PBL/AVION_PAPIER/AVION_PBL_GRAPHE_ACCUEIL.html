@@ -1,0 +1,626 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Graphe des liens – PBL Avion en papier (cliquable)</title>
+    <style>
+        body, html {
+            margin: 0;
+            padding: 0;
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            font-family: 'Segoe UI', 'Helvetica Neue', sans-serif;
+        }
+        /* conteneur 3D d'attente */
+        #canvas3d {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 10;
+            background: #0a1a2a;
+            transition: opacity 1s ease;
+        }
+        /* conteneur du graphe – occupe TOUT l'écran */
+        #graph-container {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 20;
+            background: #fdfbf7;
+            display: none;
+            opacity: 0;
+            transition: opacity 0.9s ease;
+        }
+        .transition-message {
+            position: fixed;
+            bottom: 30px;
+            left: 0;
+            right: 0;
+            text-align: center;
+            z-index: 25;
+            color: white;
+            background: rgba(0,0,0,0.65);
+            padding: 12px 20px;
+            font-size: 1.3rem;
+            font-weight: bold;
+            backdrop-filter: blur(8px);
+            border-radius: 60px;
+            width: fit-content;
+            margin: 0 auto;
+            pointer-events: none;
+            font-family: monospace;
+            letter-spacing: 1px;
+        }
+        .controls-info {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: rgba(0,0,0,0.7);
+            color: #f0f0f0;
+            padding: 10px 18px;
+            border-radius: 40px;
+            font-size: 1rem;
+            z-index: 30;
+            font-family: monospace;
+            backdrop-filter: blur(4px);
+            pointer-events: none;
+            font-weight: bold;
+        }
+        button {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 35;
+            background: #1565c0;
+            color: white;
+            border: none;
+            border-radius: 50px;
+            padding: 12px 24px;
+            font-size: 1.1rem;
+            font-weight: bold;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            transition: 0.2s;
+            font-family: inherit;
+        }
+        button:hover {
+            background: #0d47a1;
+            transform: scale(1.02);
+        }
+        @media (max-width: 800px) {
+            .controls-info { font-size: 0.75rem; bottom: 15px; right: 15px; padding: 6px 12px; }
+            button { top: 12px; right: 12px; padding: 8px 16px; font-size: 0.9rem; }
+            .transition-message { font-size: 1rem; bottom: 20px; }
+        }
+    </style>
+    <!-- three.js + vis-network -->
+    <script type="importmap">
+        {
+            "imports": {
+                "three": "https://unpkg.com/three@0.128.0/build/three.module.js",
+                "three/addons/": "https://unpkg.com/three@0.128.0/examples/jsm/"
+            }
+        }
+    </script>
+    <script src="https://unpkg.com/vis-network@9.1.6/dist/vis-network.min.js"></script>
+</head>
+<body>
+
+<div id="canvas3d"></div>
+<div id="graph-container"></div>
+<div class="transition-message" id="transitionMsg">✈️ Préparation du projet… Animation 3D – Accès au graphe des liens</div>
+<div class="controls-info">🖱️ Cliquez sur un nœud → ouvre le fichier correspondant</div>
+<button id="resetGraphBtn">⟳ Recentrer le graphe</button>
+
+<script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { CSS2DRenderer, CSS2DObject } from 'three/addons/renderers/CSS2DRenderer.js';
+
+    // ----- Animation 3D d'attente (avion stylisé) -----
+    const scene3d = new THREE.Scene();
+    scene3d.background = new THREE.Color(0x0a1a2a);
+    scene3d.fog = new THREE.FogExp2(0x0a1a2a, 0.008);
+
+    const camera = new THREE.PerspectiveCamera(45, window.innerWidth / window.innerHeight, 0.1, 1000);
+    camera.position.set(3, 2, 5);
+    camera.lookAt(0, 0, 0);
+
+    const renderer = new THREE.WebGLRenderer({ antialias: true });
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.shadowMap.enabled = true;
+    document.getElementById('canvas3d').appendChild(renderer.domElement);
+
+    const labelRenderer = new CSS2DRenderer();
+    labelRenderer.setSize(window.innerWidth, window.innerHeight);
+    labelRenderer.domElement.style.position = 'absolute';
+    labelRenderer.domElement.style.top = '0px';
+    labelRenderer.domElement.style.left = '0px';
+    labelRenderer.domElement.style.pointerEvents = 'none';
+    document.getElementById('canvas3d').appendChild(labelRenderer.domElement);
+
+    // lumières
+    const ambientLight = new THREE.AmbientLight(0x404060);
+    scene3d.add(ambientLight);
+    const dirLight = new THREE.DirectionalLight(0xffffff, 1);
+    dirLight.position.set(2, 5, 3);
+    dirLight.castShadow = true;
+    scene3d.add(dirLight);
+    const backLight = new THREE.PointLight(0x4466cc, 0.6);
+    backLight.position.set(-1, 1, -2);
+    scene3d.add(backLight);
+    const fillLight = new THREE.PointLight(0xffaa66, 0.5);
+    fillLight.position.set(1, 1, 2);
+    scene3d.add(fillLight);
+
+    // groupe avion
+    const planeGroup = new THREE.Group();
+    
+    const fuselageGeo = new THREE.ConeGeometry(0.25, 1.2, 16);
+    const fuselageMat = new THREE.MeshStandardMaterial({ color: 0xe8eef4, metalness: 0.3, roughness: 0.4 });
+    const fuselage = new THREE.Mesh(fuselageGeo, fuselageMat);
+    fuselage.rotation.x = Math.PI / 2;
+    fuselage.position.z = -0.2;
+    planeGroup.add(fuselage);
+    
+    const wingGeo = new THREE.BoxGeometry(1.6, 0.05, 0.6);
+    const wingMat = new THREE.MeshStandardMaterial({ color: 0xc0d0e0, metalness: 0.2 });
+    const wings = new THREE.Mesh(wingGeo, wingMat);
+    wings.position.y = 0.1;
+    wings.position.z = -0.1;
+    planeGroup.add(wings);
+    
+    const tailGeo = new THREE.BoxGeometry(0.6, 0.05, 0.4);
+    const tail = new THREE.Mesh(tailGeo, wingMat);
+    tail.position.y = 0.15;
+    tail.position.z = -0.7;
+    planeGroup.add(tail);
+    
+    const finGeo = new THREE.ConeGeometry(0.15, 0.4, 4);
+    const finMat = new THREE.MeshStandardMaterial({ color: 0x9fb6d0 });
+    const fin = new THREE.Mesh(finGeo, finMat);
+    fin.position.y = 0.35;
+    fin.position.z = -0.65;
+    planeGroup.add(fin);
+    
+    const glowMat = new THREE.MeshStandardMaterial({ color: 0x88aaff, emissive: 0x2266aa });
+    const glow = new THREE.Mesh(new THREE.SphereGeometry(0.08, 8, 8), glowMat);
+    glow.position.z = -1.1;
+    planeGroup.add(glow);
+    
+    scene3d.add(planeGroup);
+    
+    // étiquette CSS2D
+    const titleDiv = document.createElement('div');
+    titleDiv.textContent = '✈️ PROJET PBL AVION EN PAPIER';
+    titleDiv.style.color = '#ffdd99';
+    titleDiv.style.fontSize = '24px';
+    titleDiv.style.fontWeight = 'bold';
+    titleDiv.style.textShadow = '2px 2px 4px #000';
+    titleDiv.style.backgroundColor = 'rgba(0,0,0,0.5)';
+    titleDiv.style.padding = '8px 18px';
+    titleDiv.style.borderRadius = '40px';
+    titleDiv.style.border = '1px solid #ffaa44';
+    titleDiv.style.backdropFilter = 'blur(6px)';
+    const titleLabel = new CSS2DObject(titleDiv);
+    titleLabel.position.set(0, 1.2, 0.5);
+    planeGroup.add(titleLabel);
+    
+    // étoiles
+    const starGeometry = new THREE.BufferGeometry();
+    const starCount = 900;
+    const starPositions = new Float32Array(starCount * 3);
+    for (let i = 0; i < starCount; i++) {
+        starPositions[i*3] = (Math.random() - 0.5) * 220;
+        starPositions[i*3+1] = (Math.random() - 0.5) * 120;
+        starPositions[i*3+2] = (Math.random() - 0.5) * 90 - 45;
+    }
+    starGeometry.setAttribute('position', new THREE.BufferAttribute(starPositions, 3));
+    const starMaterial = new THREE.PointsMaterial({ color: 0xffffff, size: 0.15, transparent: true, opacity: 0.7 });
+    const stars = new THREE.Points(starGeometry, starMaterial);
+    scene3d.add(stars);
+    
+    const ringGeo = new THREE.TorusGeometry(1.2, 0.03, 64, 200);
+    const ringMat = new THREE.MeshStandardMaterial({ color: 0x88aaff, emissive: 0x2255aa });
+    const ring = new THREE.Mesh(ringGeo, ringMat);
+    ring.rotation.x = Math.PI / 2;
+    scene3d.add(ring);
+    
+    let time = 0;
+    function animate3d() {
+        requestAnimationFrame(animate3d);
+        time += 0.012;
+        planeGroup.position.y = Math.sin(time * 1.2) * 0.08;
+        planeGroup.rotation.y = Math.sin(time * 0.5) * 0.3;
+        planeGroup.rotation.z = Math.sin(time * 0.8) * 0.1;
+        ring.rotation.z = time * 0.3;
+        ring.rotation.x = Math.PI / 2 + Math.sin(time * 0.2) * 0.1;
+        stars.rotation.y += 0.0005;
+        stars.rotation.x += 0.0003;
+        camera.position.x = 4 * Math.sin(time * 0.1);
+        camera.position.z = 5 + Math.sin(time * 0.2) * 0.3;
+        camera.lookAt(0, 0.2, 0);
+        
+        renderer.render(scene3d, camera);
+        labelRenderer.render(scene3d, camera);
+    }
+    animate3d();
+    
+    window.addEventListener('resize', () => {
+        camera.aspect = window.innerWidth / window.innerHeight;
+        camera.updateProjectionMatrix();
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        labelRenderer.setSize(window.innerWidth, window.innerHeight);
+    });
+    
+    // ----- DONNÉES DU GRAPHE (plein écran, étalé) -----
+    // Chaque nœud a un champ "file" correspondant au nom exact du fichier HTML
+    const nodes = [
+        { id: "INTRODUCTION", label: "📘 AVION_PBL_INTRODUCTION.html", file: "AVION_PBL_INTRODUCTION.html", group: "presentation", title: "Présentation générale – 6 faces 3D, sommaire du projet" },
+        { id: "COMPORTEMENT", label: "📊 AVION_PBL_COMPORTEMENT_EN_VOL.html", file: "AVION_PBL_COMPORTEMENT_EN_VOL.html", group: "outil", title: "Analyseur de vol : direction, tangage, conseils précis" },
+        { id: "FICHE_REFLEXIVE", label: "📓 AVION_PBL_FICHE_REFLEXIVE.html", file: "AVION_PBL_FICHE_REFLEXIVE.html", group: "eleve", title: "Fiche réflexive 3D – 6 faces, suivi des 4 étapes" },
+        { id: "GUIDE_ENSEIGNANT", label: "👩‍🏫 AVION_PBL_GUIDE_ENSEIGNANT.html", file: "AVION_PBL_GUIDE_ENSEIGNANT.html", group: "guide", title: "Guide enseignant enrichi – 10 faces, tout le dispositif" },
+        { id: "METHODE_EULER", label: "🧮 AVION_PBL_METHODE_EULER.html", file: "AVION_PBL_METHODE_EULER.html", group: "simulation", title: "Simulation chute libre / méthode d'Euler interactive" },
+        { id: "PLUS_VALUES", label: "✨ AVION_PBL_PLUS_VALUES_A_ENVISAGER.html", file: "AVION_PBL_PLUS_VALUES_A_ENVISAGER.html", group: "ressource", title: "Plus-values pédagogiques – 10 faces, version projecteur" },
+        { id: "PORTANCE", label: "✈️ AVION_PBL_PORTANCE.html", file: "AVION_PBL_PORTANCE.html", group: "theorie", title: "Calcul de la portance – Avion The Bird, 10 diapos" },
+        { id: "QCM", label: "❓ AVION_PBL_QCM.html", file: "AVION_PBL_QCM.html", group: "quiz", title: "QCM stabilité / centrage – avec dictionnaire interactif" },
+        { id: "QUIZ_PORTANCE", label: "📝 AVION_PBL_QUIZ_PORTANCE.html", file: "AVION_PBL_QUIZ_PORTANCE.html", group: "quiz", title: "Quiz portance (5 questions, correction automatique)" },
+        { id: "RELEVE", label: "📋 AVION_PBL_RELEVE_DES_VALEURS.html", file: "AVION_PBL_RELEVE_DES_VALEURS.html", group: "outil", title: "Feuille relevés – 20 lancers, IQR, export CSV" }
+    ];
+    
+    const edges = [
+        { from: "INTRODUCTION", to: "COMPORTEMENT", title: "Lien direct vers l'analyseur de vol" },
+        { from: "INTRODUCTION", to: "QCM", title: "Lien direct vers QCM stabilité" },
+        { from: "INTRODUCTION", to: "RELEVE", title: "Lien direct vers feuille de relevés" },
+        { from: "INTRODUCTION", to: "PORTANCE", title: "Lien vers présentation portance" },
+        { from: "INTRODUCTION", to: "QUIZ_PORTANCE", title: "Lien vers quiz portance" },
+        { from: "INTRODUCTION", to: "METHODE_EULER", title: "Lien vers simulateur Euler" },
+        { from: "GUIDE_ENSEIGNANT", to: "INTRODUCTION", title: "Découvre la présentation générale" },
+        { from: "GUIDE_ENSEIGNANT", to: "COMPORTEMENT", title: "Outil diagnostic vol" },
+        { from: "GUIDE_ENSEIGNANT", to: "RELEVE", title: "Accès relevés terrain" },
+        { from: "GUIDE_ENSEIGNANT", to: "PORTANCE", title: "Calcul portance" },
+        { from: "GUIDE_ENSEIGNANT", to: "METHODE_EULER", title: "Méthode Euler" },
+        { from: "GUIDE_ENSEIGNANT", to: "QCM", title: "QCM stabilité" },
+        { from: "GUIDE_ENSEIGNANT", to: "QUIZ_PORTANCE", title: "Quiz portance" },
+        { from: "GUIDE_ENSEIGNANT", to: "PLUS_VALUES", title: "Plus-values à envisager" },
+        { from: "PORTANCE", to: "METHODE_EULER", title: "Découvrir la simulation Euler" },
+        { from: "METHODE_EULER", to: "PORTANCE", title: "Retour à la portance" },
+        { from: "FICHE_REFLEXIVE", to: "COMPORTEMENT", title: "Peut importer les résultats analyseur" },
+        { from: "FICHE_REFLEXIVE", to: "RELEVE", title: "Export CSV -> réflexion" }
+    ];
+    
+    // Options optimisées pour un étalement maximal sur large écran
+    const options = {
+        nodes: {
+            shape: 'box',
+            margin: 14,
+            widthConstraint: { minimum: 160, maximum: 280 },
+            font: { size: 20, face: 'Segoe UI', color: '#1a2a3a', strokeWidth: 0, bold: true },
+            borderWidth: 3,
+            shadow: { enabled: true, size: 10, x: 4, y: 4 },
+            color: {
+                background: '#fef9e6',
+                border: '#1565c0',
+                highlight: { background: '#ffe0b5', border: '#b71c1c' }
+            }
+        },
+        edges: {
+            arrows: { to: { enabled: true, scaleFactor: 1.3 } },
+            color: { color: '#3e5a7a', highlight: '#e67e22', hover: '#e67e22' },
+            font: { size: 15, align: 'middle', background: '#fff8e0', strokeWidth: 1, strokeColor: '#ffffff' },
+            smooth: { type: 'curvedCW', roundness: 0.25 },
+            width: 3,
+            hoverWidth: 4,
+            label: false,
+            title: true
+        },
+        physics: {
+            enabled: true,
+            stabilization: { iterations: 180, fit: true },
+            solver: 'forceAtlas2Based',
+            forceAtlas2Based: {
+                gravitationalConstant: -45,
+                centralGravity: 0.002,
+                springLength: 280,
+                springConstant: 0.06,
+                damping: 0.9,
+                avoidOverlap: 0.6
+            },
+            maxVelocity: 35,
+            timestep: 0.35
+        },
+        interaction: {
+            hover: true,
+            tooltipDelay: 200,
+            zoomView: true,
+            dragView: true,
+            navigationButtons: false,
+            multiselect: false
+        },
+        layout: { improvedLayout: true },
+        groups: {
+            presentation: { color: { background: '#c8e6e0', border: '#00796b' }, shape: 'ellipse' },
+            outil: { color: { background: '#e3f2fd', border: '#1565c0' }, shape: 'box' },
+            eleve: { color: { background: '#f3e5f5', border: '#8e24aa' }, shape: 'diamond' },
+            guide: { color: { background: '#ffecb3', border: '#ff8f00' }, shape: 'star' },
+            simulation: { color: { background: '#e8f5e9', border: '#2e7d32' }, shape: 'hexagon' },
+            ressource: { color: { background: '#fbe9e7', border: '#d84315' }, shape: 'box' },
+            theorie: { color: { background: '#d1c4e9', border: '#5e35b1' }, shape: 'triangle' },
+            quiz: { color: { background: '#ffccbc', border: '#e65100' }, shape: 'dot' }
+        }
+    };
+    
+    let network = null;
+    const container = document.getElementById('graph-container');
+    
+    function initGraph() {
+        if (network) network.destroy();
+        const data = { nodes: new vis.DataSet(nodes), edges: new vis.DataSet(edges) };
+        network = new vis.Network(container, data, options);
+        
+        // Une fois stabilisé, ajuster le zoom pour que tout le graphe tienne dans l'écran
+        network.once('stabilizationIterationsDone', () => {
+            network.fit({ animation: true, duration: 800 });
+            // Légère mise à l'échelle supplémentaire si nécessaire
+            const scale = network.getScale();
+            if (scale < 0.7) network.moveTo({ scale: 0.85 });
+        });
+        
+        // Gestion du clic sur un nœud : ouverture du fichier HTML associé
+        network.on("click", function(params) {
+            if (params.nodes && params.nodes.length > 0) {
+                const nodeId = params.nodes[0];
+                const node = nodes.find(n => n.id === nodeId);
+                if (node && node.file) {
+                    // Ouverture dans un nouvel onglet
+                    window.open(node.file, '_blank');
+                }
+            }
+        });
+        
+        // Assurer que le conteneur utilise tout l'espace et que le graphe se recalcule au redimensionnement
+        window.addEventListener('resize', () => {
+            if (network) {
+                network.fit({ animation: true, duration: 300 });
+            }
+        });
+        
+        // Personnalisation des tooltips (très lisibles)
+        network.on("hoverNode", function(params) {
+            const node = nodes.find(n => n.id === params.node);
+            if (node) {
+                const tooltipDiv = document.querySelector('.vis-tooltip');
+                if (tooltipDiv) tooltipDiv.style.fontSize = '18px';
+            }
+        });
+    }
+    
+    // Gestion de la transition depuis la 3D
+    const canvas3dDiv = document.getElementById('canvas3d');
+    const graphDiv = document.getElementById('graph-container');
+    const transitionMsgDiv = document.getElementById('transitionMsg');
+    
+    // Attendre 3.8 secondes puis basculer sur le graphe
+    setTimeout(() => {
+        canvas3dDiv.style.opacity = '0';
+        setTimeout(() => {
+            canvas3dDiv.style.display = 'none';
+            graphDiv.style.display = 'block';
+            graphDiv.style.opacity = '1';
+            initGraph();
+            transitionMsgDiv.textContent = '📡 Cliquez sur un nœud pour ouvrir le fichier correspondant';
+            setTimeout(() => {
+                transitionMsgDiv.style.opacity = '0';
+                setTimeout(() => transitionMsgDiv.style.display = 'none', 1000);
+            }, 4000);
+        }, 800);
+    }, 3800);
+    
+    // Bouton recentrage
+    document.getElementById('resetGraphBtn').addEventListener('click', () => {
+        if (network) {
+            network.fit({ animation: true, duration: 500 });
+            setTimeout(() => {
+                const scale = network.getScale();
+                if (scale < 0.7) network.moveTo({ scale: 0.85 });
+            }, 520);
+        }
+    });
+    
+    // Si l'utilisateur clique sur la scène 3D, on accélère la transition (optionnel)
+    canvas3dDiv.addEventListener('click', () => {
+        if (canvas3dDiv.style.display !== 'none') {
+            canvas3dDiv.style.opacity = '0';
+            setTimeout(() => {
+                canvas3dDiv.style.display = 'none';
+                graphDiv.style.display = 'block';
+                graphDiv.style.opacity = '1';
+                if (!network) initGraph();
+                transitionMsgDiv.style.opacity = '0';
+                setTimeout(() => transitionMsgDiv.style.display = 'none', 500);
+            }, 200);
+        }
+    });
+    
+    // Injection CSS globale pour que le tooltip soit énorme et lisible de loin
+    const style = document.createElement('style');
+    style.textContent = `
+        .vis-network div.vis-tooltip {
+            background-color: #1e2a2e !important;
+            color: #ffecb3 !important;
+            font-size: 20px !important;
+            padding: 12px 20px !important;
+            border-radius: 40px !important;
+            border-left: 8px solid #ffaa44 !important;
+            font-weight: bold !important;
+            max-width: 500px !important;
+            pointer-events: none !important;
+            font-family: 'Segoe UI', monospace !important;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.5) !important;
+            line-height: 1.4 !important;
+        }
+        .vis-network .vis-label {
+            font-weight: 700;
+            text-shadow: 1px 1px 0 rgba(255,255,200,0.5);
+            font-size: 1.1rem !important;
+        }
+        #graph-container {
+            background: radial-gradient(circle at 20% 30%, #fef9e6, #fff3e0);
+            width: 100%;
+            height: 100%;
+        }
+        .vis-network {
+            width: 100%;
+            height: 100%;
+        }
+        button {
+            font-family: inherit;
+            letter-spacing: 0.5px;
+        }
+    `;
+    document.head.appendChild(style);
+    
+    // Forcer le redimensionnement après l'affichage pour s'assurer que le conteneur prend bien toute la place
+    window.addEventListener('load', () => {
+        if (graphDiv.style.display === 'block') {
+            setTimeout(() => {
+                if (network) network.fit({ animation: false });
+            }, 100);
+        }
+    });
+</script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h117","r20","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

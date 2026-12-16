@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Quiz – Portance de l’avion en papier</title>
+    <style>
+        * {
+            box-sizing: border-box;
+        }
+        body {
+            background: linear-gradient(145deg, #cfd8dc 0%, #b0bec5 100%);
+            font-family: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .quiz-container {
+            max-width: 800px;
+            width: 100%;
+            background: #fdfbf7;
+            border-radius: 40px;
+            box-shadow: 0 20px 35px rgba(0,0,0,0.3);
+            border: 2px solid #3e2723;
+            padding: 25px 30px;
+        }
+        h1 {
+            text-align: center;
+            color: #1565c0;
+            border-bottom: 3px double #1565c0;
+            padding-bottom: 12px;
+            margin-top: 0;
+            font-size: 1.9rem;
+        }
+        .sub {
+            text-align: center;
+            color: #5d4037;
+            margin-top: -5px;
+            margin-bottom: 25px;
+            font-style: italic;
+        }
+        .question {
+            background: #fff3e0;
+            border-radius: 28px;
+            padding: 18px 20px;
+            margin-bottom: 25px;
+            border-left: 8px solid #e67e22;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+        }
+        .question-text {
+            font-weight: bold;
+            font-size: 1.2rem;
+            margin-bottom: 12px;
+            color: #1e2a2e;
+        }
+        .options {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            margin-left: 15px;
+            margin-bottom: 12px;
+        }
+        .options label {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            cursor: pointer;
+            font-size: 1rem;
+            padding: 5px 0;
+        }
+        .options input {
+            width: 18px;
+            height: 18px;
+            margin: 0;
+            cursor: pointer;
+        }
+        .feedback {
+            background: #e8f5e9;
+            border-radius: 20px;
+            padding: 10px 15px;
+            margin-top: 12px;
+            display: none;
+            font-size: 0.9rem;
+            border-left: 4px solid #2e7d32;
+        }
+        .feedback.visible {
+            display: block;
+        }
+        .score-area {
+            background: #e3f2fd;
+            border-radius: 40px;
+            padding: 15px;
+            text-align: center;
+            margin: 20px 0;
+            font-weight: bold;
+            font-size: 1.3rem;
+            color: #0d3c5e;
+            border: 1px solid #1565c0;
+        }
+        .buttons {
+            display: flex;
+            gap: 20px;
+            justify-content: center;
+            flex-wrap: wrap;
+            margin-top: 15px;
+        }
+        button {
+            background-color: #1565c0;
+            color: white;
+            border: none;
+            border-radius: 60px;
+            padding: 12px 28px;
+            font-size: 1rem;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+        button:hover {
+            background-color: #0d47a1;
+            transform: scale(1.02);
+        }
+        .reset-btn {
+            background-color: #e67e22;
+        }
+        .reset-btn:hover {
+            background-color: #b45f1b;
+        }
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            font-size: 0.75rem;
+            color: #6c6c6c;
+            border-top: 1px solid #ddd;
+            padding-top: 15px;
+        }
+        @media (max-width: 600px) {
+            .quiz-container { padding: 20px; }
+            .question-text { font-size: 1rem; }
+            .options label { font-size: 0.9rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container">
+    <h1>✈️ Quiz – Portance de l’avion en papier</h1>
+    <div class="sub">« The Bird » – Vérifie ta compréhension</div>
+
+    <!-- Question 1 -->
+    <div class="question" id="q1">
+        <div class="question-text">1. Que se passe-t-il si on double la vitesse de l’avion ?</div>
+        <div class="options">
+            <label><input type="radio" name="q1" value="0"> La portance double</label>
+            <label><input type="radio" name="q1" value="1"> La portance est multipliée par 4</label>
+            <label><input type="radio" name="q1" value="2"> La portance ne change pas</label>
+            <label><input type="radio" name="q1" value="3"> La portance est divisée par 2</label>
+        </div>
+        <div id="fb1" class="feedback"></div>
+    </div>
+
+    <!-- Question 2 -->
+    <div class="question" id="q2">
+        <div class="question-text">2. Quelle est la vitesse minimale théorique de l’avion « The Bird » (masse 5 g, surface 0,016 m², CL=0,4) pour que la portance équilibre son poids ?</div>
+        <div class="options">
+            <label><input type="radio" name="q2" value="0"> 1,5 m/s</label>
+            <label><input type="radio" name="q2" value="1"> 3,5 m/s</label>
+            <label><input type="radio" name="q2" value="2"> 5,0 m/s</label>
+            <label><input type="radio" name="q2" value="3"> 7,2 m/s</label>
+        </div>
+        <div id="fb2" class="feedback"></div>
+    </div>
+
+    <!-- Question 3 -->
+    <div class="question" id="q3">
+        <div class="question-text">3. Pourquoi a-t-on besoin d’une hauteur de lâcher plus grande que 64 cm en réalité ?</div>
+        <div class="options">
+            <label><input type="radio" name="q3" value="0"> Parce que le poids est plus grand</label>
+            <label><input type="radio" name="q3" value="1"> À cause de la traînée de l’air qui freine l’avion</label>
+            <label><input type="radio" name="q3" value="2"> Parce que la portance est nulle au début</label>
+            <label><input type="radio" name="q3" value="3"> Parce que l’avion est trop léger</label>
+        </div>
+        <div id="fb3" class="feedback"></div>
+    </div>
+
+    <!-- Question 4 -->
+    <div class="question" id="q4">
+        <div class="question-text">4. Quel paramètre n’apparaît PAS dans la formule de la portance \( F = \frac{1}{2} \rho V^2 S C_L \) ?</div>
+        <div class="options">
+            <label><input type="radio" name="q4" value="0"> La densité de l’air ρ</label>
+            <label><input type="radio" name="q4" value="1"> La masse m de l’avion</label>
+            <label><input type="radio" name="q4" value="2"> La surface alaire S</label>
+            <label><input type="radio" name="q4" value="3"> Le coefficient de portance CL</label>
+        </div>
+        <div id="fb4" class="feedback"></div>
+    </div>
+
+    <!-- Question 5 -->
+    <div class="question" id="q5">
+        <div class="question-text">5. Comment peut-on améliorer la portance à vitesse égale ?</div>
+        <div class="options">
+            <label><input type="radio" name="q5" value="0"> En augmentant la masse</label>
+            <label><input type="radio" name="q5" value="1"> En réduisant la surface des ailes</label>
+            <label><input type="radio" name="q5" value="2"> En augmentant la surface des ailes</label>
+            <label><input type="radio" name="q5" value="3"> En diminuant la densité de l’air</label>
+        </div>
+        <div id="fb5" class="feedback"></div>
+    </div>
+
+    <div id="scoreArea" class="score-area" style="display: none;"></div>
+
+    <div class="buttons">
+        <button id="submitBtn">✅ Valider le quiz</button>
+        <button id="resetBtn" class="reset-btn">🔄 Recommencer</button>
+    </div>
+
+    <footer>
+        📚 D’après la présentation « Calcul de la portance – Avion The Bird »<br>
+        Chaque réponse est accompagnée d’une explication détaillée.
+    </footer>
+</div>
+
+<script>
+    // Réponses correctes (index 0..3)
+    const correctAnswers = [1, 1, 1, 1, 2];  // q1: indice 1 (multipliée par 4), q2: 1 (3,5 m/s), q3: 1 (traînée), q4: 1 (masse), q5: 2 (augmenter surface)
+    const explanations = [
+        "La portance est proportionnelle au carré de la vitesse : F ∝ V². Donc si V double, F est multipliée par 4.",
+        "Calcul : V = √(2P/(ρ S CL)) avec P = mg = 0,049 N → V ≈ 3,54 m/s.",
+        "La traînée de l’air (force de frottement) ralentit l’accélération, donc il faut plus de distance pour atteindre la vitesse critique.",
+        "La masse n’apparaît pas dans la formule de la portance. Elle intervient dans le poids (P = mg) à équilibrer.",
+        "Une plus grande surface alaire (S) augmente la portance à vitesse constante (formule F = ½ ρ V² S CL)."
+    ];
+
+    // Références
+    const submitBtn = document.getElementById('submitBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    const scoreDiv = document.getElementById('scoreArea');
+
+    function evaluateQuiz() {
+        let score = 0;
+        // Parcours des 5 questions
+        for (let i = 1; i <= 5; i++) {
+            const radios = document.querySelectorAll(`input[name="q${i}"]`);
+            let selectedValue = null;
+            for (let radio of radios) {
+                if (radio.checked) {
+                    selectedValue = parseInt(radio.value);
+                    break;
+                }
+            }
+            const fbDiv = document.getElementById(`fb${i}`);
+            if (selectedValue === null) {
+                fbDiv.innerHTML = "❓ Aucune réponse sélectionnée. Choisis une option.";
+                fbDiv.style.background = "#fff3cd";
+                fbDiv.style.borderLeftColor = "#e67e22";
+                fbDiv.classList.add('visible');
+            } else if (selectedValue === correctAnswers[i-1]) {
+                score++;
+                fbDiv.innerHTML = `✅ Correct ! ${explanations[i-1]}`;
+                fbDiv.style.background = "#e8f5e9";
+                fbDiv.style.borderLeftColor = "#2e7d32";
+                fbDiv.classList.add('visible');
+            } else {
+                // Trouver le texte de la bonne réponse
+                let correctText = "";
+                const correctIdx = correctAnswers[i-1];
+                const allLabels = document.querySelectorAll(`input[name="q${i}"]`);
+                for (let idx = 0; idx < allLabels.length; idx++) {
+                    if (idx === correctIdx) {
+                        correctText = allLabels[idx].parentElement.textContent.trim();
+                        break;
+                    }
+                }
+                fbDiv.innerHTML = `❌ Incorrect. La bonne réponse était : "${correctText}". ${explanations[i-1]}`;
+                fbDiv.style.background = "#ffcdd2";
+                fbDiv.style.borderLeftColor = "#b71c1c";
+                fbDiv.classList.add('visible');
+            }
+        }
+        const total = 5;
+        const percent = (score / total) * 100;
+        scoreDiv.style.display = 'block';
+        let message = `🎯 Score : ${score} / ${total} (${percent}%) – `;
+        if (percent >= 80) message += "Félicitations ! Tu maîtrises la portance.";
+        else if (percent >= 50) message += "Bon travail, relis les explications pour progresser.";
+        else message += "Revois la présentation et réessaie le quiz.";
+        scoreDiv.innerHTML = message;
+        // Remonter en haut de page pour voir le score (optionnel)
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    function resetQuiz() {
+        // Décocher tous les boutons radio
+        for (let i = 1; i <= 5; i++) {
+            const radios = document.querySelectorAll(`input[name="q${i}"]`);
+            radios.forEach(radio => radio.checked = false);
+            const fbDiv = document.getElementById(`fb${i}`);
+            fbDiv.classList.remove('visible');
+            fbDiv.innerHTML = '';
+        }
+        scoreDiv.style.display = 'none';
+    }
+
+    submitBtn.addEventListener('click', evaluateQuiz);
+    resetBtn.addEventListener('click', resetQuiz);
+</script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h124","r20","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

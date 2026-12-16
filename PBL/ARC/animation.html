@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PBL : Optimisation d'un Arc Mécanique & Boîte à Outils</title>
+    
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap');
+        
+        :root {
+            --primary: #1e40af;
+            --primary-dark: #1e3a8a;
+            --primary-light: #3b82f6;
+            --secondary: #ea580c;
+            --secondary-light: #fb923c;
+            --accent: #0891b2;
+            
+            --success: #059669;
+            --warning: #d97706;
+            --danger: #dc2626;
+            --info: #0284c7;
+            
+            --bg-color: #f1f5f9;
+            --surface: #ffffff;
+            --text-primary: #0f172a;
+            --text-secondary: #334155; 
+            --text-muted: #475569; 
+            --border-light: #cbd5e1;
+            --border-medium: #94a3b8;
+            
+            --font-main: 'Inter', system-ui, -apple-system, sans-serif;
+            --font-mono: 'JetBrains Mono', monospace;
+            
+            --radius-sm: 6px;
+            --radius-md: 12px;
+            --radius-lg: 16px;
+            --shadow-sm: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+            --shadow-md: 0 4px 6px -1px rgb(0 0 0 / 0.1), 0 2px 4px -2px rgb(0 0 0 / 0.1);
+            --shadow-lg: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            font-family: var(--font-main);
+            font-size: 1.05rem; 
+            line-height: 1.6;
+            letter-spacing: 0.02em; 
+            color: var(--text-primary);
+            background: linear-gradient(135deg, #f8fafc 0%, #e2e8f0 100%);
+            margin: 0;
+            padding: 0;
+            min-height: 100vh;
+        }
+
+        .hero-header {
+            background: linear-gradient(135deg, var(--primary-dark) 0%, var(--primary) 100%);
+            color: white;
+            padding: 3rem 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .hero-title-container {
+            display: flex;
+            justify-content: space-between;
+            align-items: flex-start;
+            flex-wrap: wrap;
+            gap: 1.5rem;
+            margin-bottom: 1rem;
+        }
+
+        .hero-header h1 {
+            font-size: 2.25rem;
+            font-weight: 700;
+            margin: 0;
+            line-height: 1.2;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .hero-header p {
+            font-size: 1.125rem;
+            max-width: 800px;
+            margin: 0;
+            font-weight: 400; 
+            color: #fef08a; 
+        }
+
+        .btn-3d-retour {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            color: #ffffff;
+            background-color: var(--secondary);
+            padding: 0.75rem 1.5rem;
+            font-weight: 700;
+            font-size: 1.1rem;
+            border-radius: var(--radius-md);
+            border: none;
+            box-shadow: 0 6px 0 #c2410c, 0 10px 10px rgba(0,0,0,0.25);
+            transition: all 0.1s ease;
+            white-space: nowrap;
+            cursor: pointer;
+            margin-top: 0.2rem;
+        }
+
+        .btn-3d-retour:hover {
+            background-color: var(--secondary-light);
+            color: #ffffff;
+        }
+
+        .btn-3d-retour:active {
+            transform: translateY(6px);
+            box-shadow: 0 0px 0 #c2410c, 0 4px 4px rgba(0,0,0,0.2);
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; padding: 0 1.5rem 3rem; }
+
+        .exercice-box {
+            background: var(--surface);
+            border-radius: var(--radius-lg);
+            padding: 2.5rem;
+            margin-bottom: 2.5rem;
+            box-shadow: var(--shadow-md);
+            border: 1px solid var(--border-light);
+            position: relative;
+        }
+
+        .exercice-box.danger-zone::before {
+            content: ''; position: absolute; top: 0; left: 0; width: 6px; height: 100%;
+            background: linear-gradient(to bottom, var(--danger), var(--secondary));
+        }
+
+        h2, h3, h4 { color: var(--primary-dark); }
+        h2 { font-size: 1.875rem; border-bottom: 2px solid var(--border-light); padding-bottom: 0.5rem; }
+        h3 { margin-top: 2rem; margin-bottom: 1rem; }
+
+        canvas {
+            display: block; margin: 0 auto 1rem; border-radius: var(--radius-lg);
+            background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
+            box-shadow: var(--shadow-lg), inset 0 0 0 1px rgba(0,0,0,0.1);
+            max-width: 100%; border: none;
+        }
+
+        #trajectoireCanvas {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+            width: 100%;
+            height: auto;
+            border-radius: var(--radius-md);
+        }
+
+        #faceCanvas {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+            width: 100%;
+            max-width: 560px;
+            height: auto;
+            border-radius: var(--radius-md);
+        }
+
+        .data-points-container {
+            background: #ffffff;
+            border: 1px solid var(--border-light);
+            border-radius: var(--radius-md);
+            padding: 1rem;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            justify-content: center;
+            align-items: center;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.02);
+        }
+        
+        .data-point {
+            background: var(--bg-color);
+            border: 1px solid var(--border-medium);
+            padding: 0.4rem 0.8rem;
+            border-radius: var(--radius-sm);
+            font-family: var(--font-mono);
+            font-size: 0.95rem;
+            color: var(--primary-dark);
+            box-shadow: var(--shadow-sm);
+        }
+
+        .derive-analyse {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.75rem;
+            justify-content: center;
+            align-items: center;
+            margin: 0 auto 1.5rem;
+            max-width: 560px;
+        }
+
+        .derive-chip {
+            background: #f8fafc;
+            border: 1px solid var(--border-light);
+            border-left: 4px solid var(--primary-light);
+            border-radius: var(--radius-sm);
+            padding: 0.45rem 0.85rem;
+            font-size: 0.88rem;
+            font-family: var(--font-mono);
+            color: var(--text-primary);
+            box-shadow: var(--shadow-sm);
+        }
+        .derive-chip.chip-vent { border-left-color: var(--info); }
+        .derive-chip.chip-total { border-left-color: var(--danger); font-weight: 700; }
+        .derive-chip strong { font-family: var(--font-main); color: var(--text-muted); font-weight: 600; }
+
+        #cibleCanvas {
+            background: #e2e8f0; 
+            border-radius: var(--radius-sm);
+            box-shadow: inset 0 0 10px rgba(0,0,0,0.1);
+            margin: 0 auto;
+            max-width: 100%;
+            height: auto;
+        }
+
+        .controles-interactifs {
+            background: var(--surface); border: 2px solid var(--border-light);
+            border-radius: var(--radius-lg); padding: 2rem; margin: 2rem 0;
+            box-shadow: var(--shadow-md);
+        }
+
+        .control-group {
+            margin-bottom: 1.5rem; padding: 1.5rem; background: #f8fafc;
+            border-radius: var(--radius-md); border: 1px solid var(--border-light);
+        }
+
+        .control-group label {
+            font-weight: 600; color: var(--text-primary); display: block;
+            margin-bottom: 1rem; font-size: 1.1rem; border-bottom: 2px solid var(--border-light); padding-bottom: 0.5rem;
+        }
+
+        .preparation-grid {
+            display: flex; flex-wrap: wrap; gap: 2rem; align-items: stretch;
+        }
+
+        .preparation-col {
+            flex: 1; min-width: 300px;
+            display: flex; flex-direction: column; gap: 1.5rem;
+        }
+
+        .poste-visee-layout {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 2rem;
+            background: #f0f9ff;
+            border: 2px solid var(--info);
+            border-radius: var(--radius-lg);
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            align-items: flex-start;
+        }
+
+        .visee-trajectoire-col {
+            flex: 1;
+            min-width: 500px;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .vue-titre {
+            color: var(--info);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            margin-top: 0.5rem;
+        }
+
+        .vue-note {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            text-align: center;
+            margin: -0.5rem 0 0.5rem;
+            font-style: italic;
+        }
+
+        .visee-controles-col {
+            width: 260px;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .boussole-container {
+            display: flex; flex-direction: column; align-items: center; gap: 0.5rem;
+            background: white; padding: 1rem; border-radius: var(--radius-md);
+            border: 1px solid var(--border-light); box-shadow: var(--shadow-sm);
+            width: 100%;
+        }
+
+        .boussole-cadran {
+            width: 90px; height: 90px; border-radius: 50%; 
+            border: 4px solid var(--primary-dark);
+            background: #ffffff; position: relative; box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+        }
+        
+        .boussole-aiguille {
+            position: absolute; top: 50%; left: 50%; width: 4px; height: 40px; 
+            transform-origin: bottom center; margin-left: -2px; margin-top: -40px; border-radius: 2px;
+            transition: transform 0.1s ease-out;
+        }
+        
+        .boussole-aiguille.vent { background-color: var(--danger); }
+        .boussole-aiguille.vent::before {
+            content: ''; position: absolute; top: -6px; left: -4px;
+            border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--danger);
+        }
+
+        .boussole-aiguille.visee { background-color: var(--success); height: 35px; margin-top: -35px; }
+        .boussole-aiguille.visee::before {
+            content: ''; position: absolute; top: -6px; left: -4px;
+            border-left: 6px solid transparent; border-right: 6px solid transparent; border-bottom: 10px solid var(--success);
+        }
+
+        .boussole-repere { position: absolute; font-size: 10px; font-weight: bold; color: var(--text-muted); }
+        .repere-n { top: 2px; left: 50%; transform: translateX(-50%); }
+        .repere-s { bottom: 2px; left: 50%; transform: translateX(-50%); }
+        .repere-e { right: 4px; top: 50%; transform: translateY(-50%); }
+        .repere-o { left: 4px; top: 50%; transform: translateY(-50%); }
+
+        input[type="range"] {
+            -webkit-appearance: none; width: 100%; height: 10px; background: var(--border-light);
+            border-radius: 5px; outline: none; margin: 0.5rem 0;
+        }
+        input[type="range"]::-webkit-slider-thumb {
+            -webkit-appearance: none; width: 28px; height: 28px; background: var(--primary);
+            border-radius: 50%; cursor: pointer; border: 3px solid white; box-shadow: 0 2px 5px rgba(0,0,0,0.3);
+        }
+        
+        .valeur-afficheur {
+            font-weight: 700; font-size: 1.25rem; color: var(--primary-dark);
+            min-width: 80px; display: inline-block; text-align: right;
+        }
+
+        .dashboard-physique {
+            background: linear-gradient(to right, #eff6ff, #ffffff); border: 2px solid #bfdbfe;
+            border-radius: var(--radius-md); padding: 1.5rem; margin-bottom: 1.5rem;
+            border-left: 6px solid var(--info);
+        }
+        
+        .dashboard-grid {
+            display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .metric-box {
+            background: white; padding: 1rem; border-radius: var(--radius-sm);
+            border: 1px solid var(--border-light); box-shadow: var(--shadow-sm); text-align: center;
+        }
+        
+        .impact-box {
+            background: #f8fafc; border: 2px solid var(--primary); 
+            border-radius: var(--radius-md); padding: 1.5rem; grid-column: 1 / -1;
+            text-align: center; box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .btn-action {
+            background: var(--primary); color: white; border: none; padding: 1rem 2rem;
+            font-size: 1.1rem; font-weight: 600; border-radius: var(--radius-md);
+            cursor: pointer; transition: all 0.2s ease; box-shadow: var(--shadow-md);
+        }
+        .btn-action:hover { background: var(--primary-dark); transform: translateY(-2px); }
+
+        .stat-target-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 0.5rem;
+            margin-top: 1rem;
+        }
+        .stat-ring {
+            padding: 0.75rem;
+            border-radius: var(--radius-sm);
+            text-align: center;
+            font-weight: bold;
+            border: 1px solid var(--border-medium);
+        }
+        .ring-jaune { background-color: #fde047; color: #1f2937; }
+        .ring-rouge { background-color: #ef4444; color: #ffffff; }
+        .ring-bleu { background-color: #3b82f6; color: #ffffff; }
+        .ring-noir { background-color: #1f2937; color: #ffffff; }
+        .ring-blanc { background-color: #ffffff; color: #1f2937; }
+        .ring-hors { background-color: #e2e8f0; color: #475569; border-style: dashed; }
+
+        #table-journal { width: 100%; border-collapse: collapse; margin: 1.5rem 0; background: white; font-size: 0.86rem; }
+        #table-journal th, #table-journal td { border: 1px solid var(--border-medium); padding: 0.55rem 0.5rem; text-align: center; vertical-align: middle; }
+        #table-journal th { background: #f1f5f9; font-weight: 700; color: var(--primary-dark); font-size: 0.82rem; line-height: 1.25; }
+        #table-journal tbody tr:nth-child(even) { background-color: #f8fafc; }
+        #table-journal .cell-sub { display: block; font-size: 0.78rem; color: var(--text-muted); font-weight: 400; }
+        #table-journal .badge-cell { font-weight: 700; font-size: 0.82rem; white-space: nowrap; }
+
+        /* Cellule Performance interactive */
+        .perf-cell {
+            cursor: help;
+            position: relative;
+            outline: none;
+        }
+        .perf-cell::after {
+            content: 'ⓘ';
+            font-size: 0.72rem;
+            color: var(--primary-light);
+            margin-left: 0.25rem;
+            vertical-align: super;
+            font-weight: 400;
+            opacity: 0.75;
+        }
+        .perf-cell:hover, .perf-cell:focus {
+            background: #eff6ff !important;
+            box-shadow: inset 0 0 0 1px var(--primary-light);
+        }
+
+        /* Modale contextuelle Performance — position: fixed, toujours clippée dans l'écran */
+        #perf-modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            background: var(--surface);
+            border: 2px solid var(--primary);
+            border-radius: var(--radius-md);
+            padding: 0.9rem 1.1rem;
+            width: 400px;
+            max-width: calc(100vw - 16px);
+            box-shadow: 0 14px 30px -8px rgba(0,0,0,0.4), 0 4px 10px -2px rgba(0,0,0,0.15);
+            font-size: 0.88rem;
+            line-height: 1.55;
+            color: var(--text-secondary);
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+            /* Variables pour la position de la flèche */
+            --arrow-x: 50%;
+        }
+        #perf-modal.active {
+            display: block;
+            opacity: 1;
+        }
+        /* Flèche par défaut : pointe vers le bas (modale au-dessus de la cellule) */
+        #perf-modal::before {
+            content: '';
+            position: absolute;
+            bottom: -9px;
+            left: var(--arrow-x, 50%);
+            transform: translateX(-50%);
+            width: 0;
+            height: 0;
+            border-left: 9px solid transparent;
+            border-right: 9px solid transparent;
+            border-top: 9px solid var(--primary);
+        }
+        /* Flèche inversée : pointe vers le haut (modale en dessous de la cellule) */
+        #perf-modal.below::before {
+            top: -9px;
+            bottom: auto;
+            border-top: none;
+            border-bottom: 9px solid var(--primary);
+        }
+        /* Flèche masquée si la modale a été clippée verticalement */
+        #perf-modal.no-arrow::before {
+            display: none;
+        }
+
+        #perf-modal p { margin: 0 0 0.5rem 0; }
+        #perf-modal p:last-child { margin-bottom: 0; }
+        #perf-modal .perf-header {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 700;
+            color: var(--primary-dark);
+            font-size: 1rem;
+            margin-bottom: 0.6rem;
+            padding-bottom: 0.5rem;
+            border-bottom: 1px solid var(--border-light);
+        }
+        #perf-modal .perf-tag {
+            font-size: 0.7rem;
+            font-weight: 600;
+            color: var(--primary);
+            background: #eff6ff;
+            padding: 0.15rem 0.45rem;
+            border-radius: 4px;
+            letter-spacing: 0.04em;
+            text-transform: uppercase;
+            margin-left: auto;
+        }
+        #perf-modal .perf-footer {
+            margin-top: 0.6rem;
+            padding-top: 0.55rem;
+            border-top: 1px dashed var(--border-light);
+            font-size: 0.79rem;
+            color: var(--text-muted);
+            line-height: 1.45;
+        }
+        #perf-modal strong { color: var(--text-primary); }
+
+        /* Bloc de paramètres de précision */
+        .precision-panel {
+            background: white;
+            padding: 1rem;
+            border-radius: var(--radius-md);
+            border: 1px solid var(--border-light);
+            box-shadow: var(--shadow-sm);
+            width: 100%;
+        }
+        .precision-panel select {
+            width: 100%;
+            padding: 0.5rem;
+            border-radius: var(--radius-sm);
+            border: 1px solid var(--border-medium);
+            font-family: var(--font-main);
+            font-size: 0.95rem;
+            background: #f8fafc;
+            cursor: pointer;
+            color: var(--text-primary);
+        }
+        .precision-panel .sous-titre {
+            color: var(--primary-dark);
+            font-size: 0.95rem;
+            display: block;
+            margin-bottom: 0.4rem;
+        }
+        .precision-panel .hint {
+            font-size: 0.78rem;
+            color: var(--text-muted);
+            margin: 0.4rem 0 0 0;
+            line-height: 1.35;
+        }
+        .precision-panel .separateur {
+            border: none;
+            border-top: 1px dashed var(--border-light);
+            margin: 1rem 0 0.75rem;
+        }
+        .precision-panel .dual-metric {
+            display: flex;
+            gap: 0.5rem;
+            font-size: 0.82rem;
+            margin-top: 0.5rem;
+            color: var(--text-secondary);
+        }
+        .precision-panel .dual-metric > div {
+            flex: 1;
+            background: #f8fafc;
+            border-radius: var(--radius-sm);
+            padding: 0.35rem 0.5rem;
+            border: 1px solid var(--border-light);
+            text-align: center;
+        }
+        .precision-panel .dual-metric strong { color: var(--primary-dark); display: block; font-size: 0.9rem; }
+
+        /* Légende pédagogique */
+        .legende-statut {
+            background: #fffbeb;
+            border: 1px solid #fde68a;
+            border-left: 4px solid var(--warning);
+            border-radius: var(--radius-sm);
+            padding: 0.85rem 1rem;
+            margin: 1rem 0;
+            font-size: 0.85rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+        }
+        .legende-statut strong { color: var(--primary-dark); }
+        .legende-statut code {
+            font-family: var(--font-mono);
+            background: #f1f5f9;
+            padding: 0.1rem 0.35rem;
+            border-radius: 4px;
+            font-size: 0.82rem;
+        }
+
+        #overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); z-index: 1000; }
+        #overlay.active { display: block; }
+        #popup-copyright {
+            display: none; position: fixed; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            background: var(--surface); padding: 2.5rem; z-index: 1001; border-radius: var(--radius-lg);
+            width: 90%; max-width: 600px; max-height: 90vh; overflow-y: auto;
+        }
+        #popup-copyright.active { display: block; }
+        #btn-copyright {
+            position: fixed; bottom: 2rem; right: 2rem; padding: 1rem; background: var(--primary-dark); color: white;
+            border: none; border-radius: 50px; cursor: pointer; z-index: 999; font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <header class="hero-header">
+        <div class="hero-title-container">
+            <h1>Problème Basé sur l'Apprentissage (PBL) : Modélisation Balistique d'un Arc</h1>
+            <a href="PROJET_ARC.html" class="btn-3d-retour" aria-label="Retour au projet principal">↩ Retour au Projet</a>
+        </div>
+        <p><strong>Contexte de l'étude :</strong> Un bureau d'ingénierie sportive étudie les interactions complexes entre la morphologie du tireur, la mécanique de l'arc et l'aérodynamisme. Validez expérimentalement ces paramètres pour garantir la précision sur une cible réglementaire à 50 m.</p>
+    </header>
+
+    <div class="container">
+
+        <div class="exercice-box danger-zone">
+            <h2>Simulateur Balistique Interactif en 3D</h2>
+            
+            <canvas id="arcCanvas" width="850" height="500" aria-label="Zone de dessin interactive affichant le schéma d'un arc mécanique pivotant dans l'espace"></canvas>
+            
+            <div class="controles-interactifs">
+                
+                <div class="control-group">
+                    <label>👤⚙️🌪️ Phase 1 : Préparation (Morphologie, Arc & Environnement)</label>
+                    <p style="font-size: 0.95rem; color: var(--text-muted); margin-top: 0; margin-bottom: 1.5rem;">
+                        Renseignez la taille du tireur (détermine la hauteur initiale), paramétrez l'arc et observez les conditions de vent sur le pas de tir.
+                    </p>
+                    
+                    <div class="preparation-grid">
+                        <div class="preparation-col">
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <span style="font-weight: 500;">Taille du tireur :</span>
+                                <input type="range" id="sliderTaille" min="1.40" max="2.10" value="1.75" step="0.01" aria-label="Curseur pour la taille du tireur en mètres" style="width: 50%;">
+                                <span id="valeurTaille" class="valeur-afficheur" style="color: var(--primary-dark);">1.75 m</span>
+                            </div>
+
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <span style="font-weight: 500;">Tension max (Arc) :</span>
+                                <input type="range" id="sliderButee" min="150" max="300" value="300" step="5" aria-label="Curseur pour la tension de la butée" style="width: 50%;">
+                                <span id="valeurButee" class="valeur-afficheur">300 N</span>
+                            </div>
+                            
+                            <div style="display: flex; align-items: center; justify-content: space-between;">
+                                <span style="font-weight: 500;">Masse de la flèche :</span>
+                                <input type="range" id="sliderMasse" min="15" max="50" value="30" step="1" aria-label="Curseur pour la masse de la flèche" style="width: 50%;">
+                                <span id="valeurMasse" class="valeur-afficheur" style="color: var(--secondary);">30 g</span>
+                            </div>
+                        </div>
+
+                        <div class="preparation-col" style="align-items: center; justify-content: center;">
+                            <div class="boussole-container" style="max-width: 300px;">
+                                <strong style="color: var(--info);">Vitesse et Origine du Vent</strong>
+                                <div style="display: flex; align-items: center; gap: 0.5rem; width: 100%;">
+                                    <input type="range" id="sliderVentVitesse" min="0" max="35" value="15" step="1" aria-label="Vitesse du vent">
+                                    <span id="valeurVentVitesse" style="font-weight:bold; color:var(--info); min-width:65px; text-align: right;">15 km/h</span>
+                                </div>
+                                <input type="range" id="sliderVentDirection" min="0" max="359" value="90" step="1" aria-label="Orientation du vent" style="width: 100%;">
+                                <div class="boussole-cadran">
+                                    <div class="boussole-repere repere-n">F</div>
+                                    <div class="boussole-repere repere-e">D</div>
+                                    <div class="boussole-repere repere-s">Dos</div>
+                                    <div class="boussole-repere repere-o">G</div>
+                                    <div id="aiguilleVent" class="boussole-aiguille vent"></div>
+                                </div>
+                                <span id="valeurVentDirText" style="font-size: 0.85rem; font-weight: bold; color: var(--text-muted);">Latéral Droit (90°)</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="color: var(--primary-dark); border-bottom: 2px solid var(--border-light); padding-bottom: 0.5rem; margin-top: 2.5rem;">
+                    🧭 Phase 2 : Poste de Visée et Analyse de Trajectoire
+                </h3>
+                <p style="font-size: 0.95rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+                    Ajustez vos cadrans d'Azimut et d'Élévation ci-dessous pour compenser la chute gravitationnelle et la dérive due au vent. Observez l'impact direct de vos corrections sur la <strong>vue de profil</strong> (déformation de la parabole) et sur la <strong>vue de face</strong> (dérive latérale et hauteur dans le plan du blason).
+                </p>
+
+                <div class="poste-visee-layout">
+                    <div class="visee-trajectoire-col">
+                        <strong class="vue-titre">📈 Vue de Profil : Déformation de la parabole</strong>
+                        <canvas id="trajectoireCanvas" width="800" height="260" aria-label="Graphique 2D affichant la parabole de la trajectoire"></canvas>
+
+                        <strong class="vue-titre">🎯 Vue de Face : Dérive latérale & hauteur dans le plan du blason</strong>
+                        <canvas id="faceCanvas" width="560" height="420" aria-label="Vue de face depuis le pas de tir montrant la dérive latérale de la flèche dans le plan du blason"></canvas>
+                        <p class="vue-note">Projection de la trajectoire sur le plan de la cible (vue depuis le pas de tir). Les anneaux colorés représentent le blason FITA de 80 cm.</p>
+
+                        <div class="derive-analyse" id="derive-analyse"></div>
+
+                        <div class="data-points-container" id="releve-points">
+                            <strong style="color: var(--text-muted); margin-right: 0.5rem;">Relevé Télémétrique en vol :</strong>
+                        </div>
+                    </div>
+
+                    <div class="visee-controles-col">
+                        
+                        <div class="precision-panel">
+                            <strong class="sous-titre">🎚️ Précision de réglage (pas) :</strong>
+                            <select id="selectStepVisee" aria-label="Choix du pas de réglage des curseurs de visée">
+                                <option value="1">1° — Grossier</option>
+                                <option value="0.1" selected>0.1° — Standard</option>
+                                <option value="0.01">0.01° — Fin</option>
+                                <option value="0.001">0.001° — Très fin</option>
+                            </select>
+
+                            <hr class="separateur">
+
+                            <strong class="sous-titre">🎯 Précision intrinsèque du tireur (écart-type) :</strong>
+                            <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                <input type="range" id="sliderEcartType" min="2" max="25" value="8" step="1" style="flex: 1; margin: 0;" aria-label="Écart-type de dispersion en centimètres">
+                                <span id="valeurEcartType" style="font-weight: bold; color: var(--secondary); min-width: 62px; text-align: right; font-size: 1rem;">8 cm</span>
+                            </div>
+                            <p class="hint">Plus l'écart-type est faible, plus le tireur est régulier (regroupement serré des impacts). Cette valeur est indépendante du réglage de la visée.</p>
+                            
+                            <div class="dual-metric">
+                                <div>Niveau tireur<br><strong id="labelNiveauTireur">Confirmé</strong></div>
+                                <div>Biais réglage<br><strong id="labelBiaisReglage">—</strong></div>
+                            </div>
+                        </div>
+
+                        <div class="boussole-container">
+                            <strong style="color: var(--success);">1. Visée Latérale (Azimut)</strong>
+                            <input type="range" id="sliderAzimut" min="-10" max="10" value="0" step="0.1" aria-label="Axe horizontal" style="width: 100%; margin-top: 0.5rem;">
+                            <div class="boussole-cadran">
+                                <div class="boussole-repere repere-n">Cible</div>
+                                <div class="boussole-repere repere-e">+10°</div>
+                                <div class="boussole-repere repere-o">-10°</div>
+                                <div id="aiguilleAzimut" class="boussole-aiguille visee"></div>
+                            </div>
+                            <span id="valeurAzimutText" style="font-size: 0.85rem; font-weight: bold; color: var(--text-muted);">Centre (0.0°)</span>
+                        </div>
+
+                        <div class="boussole-container">
+                            <strong style="color: var(--success);">2. Visée Hauteur (Élévation)</strong>
+                            <input type="range" id="sliderElevation" min="-5" max="15" value="0" step="0.1" aria-label="Axe vertical" style="width: 100%; margin-top: 0.5rem;">
+                            <div class="boussole-cadran">
+                                <div class="boussole-repere repere-n">+15°</div>
+                                <div class="boussole-repere repere-s">-5°</div>
+                                <div id="aiguilleElevation" class="boussole-aiguille visee" style="transform-origin: center; top: 50%; height: 40px; margin-top: -20px;"></div>
+                            </div>
+                            <span id="valeurElevationText" style="font-size: 0.85rem; font-weight: bold; color: var(--text-muted);">Plat (0.0°)</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-physique">
+                    <h3 style="margin-top: 0;">📊 Télémétrie Globale de l'Impact Théorique</h3>
+                    
+                    <div class="dashboard-grid">
+                        <div class="metric-box">
+                            <span style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;">Sortie de l'Arc (V0)</span><br>
+                            <strong id="valeurVitesse" style="font-size: 1.4rem; color: var(--primary-dark);">--</strong>
+                        </div>
+                        <div class="metric-box">
+                            <span style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;">Temps de vol</span><br>
+                            <strong id="valeurTemps" style="font-size: 1.4rem; color: var(--text-primary);">--</strong>
+                        </div>
+                        <div class="metric-box">
+                            <span style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;">Dérive latérale totale</span><br>
+                            <strong id="valeurDerive" style="font-size: 1.4rem; color: var(--info);">--</strong>
+                        </div>
+                        <div class="metric-box">
+                            <span style="font-size: 0.85rem; color: var(--text-muted); text-transform: uppercase;">Biais systématique</span><br>
+                            <strong id="valeurBiais" style="font-size: 1.4rem; color: var(--secondary);">--</strong>
+                        </div>
+                        <div class="impact-box">
+                            <h4 style="margin-top:0; margin-bottom: 0.5rem; color: var(--primary-dark);">Indicateur de Zone FITA</h4>
+                            <div style="font-size: 1.2rem;">
+                                Statut : <strong id="statutImpact" style="font-size: 1.5rem;">--</strong>
+                            </div>
+                            <div id="tendanceImpact" style="font-size: 1.1rem; font-weight: bold; margin-top: 0.5rem;">🎯 Ajustez la visée pour commencer</div>
+                            <p id="messageValidation" style="margin-top: 0.5rem; font-weight: 500; min-height: 1.5rem;"></p>
+                        </div>
+                    </div>
+
+                    <hr style="border: none; border-top: 2px dashed var(--border-medium); margin: 2rem 0;">
+                    
+                    <h4 style="color: var(--primary-dark); margin-top: 0; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+                        <span>🎯 Épreuve de validation : Série de 100 flèches</span>
+                        <button id="btn-simuler-tirs" class="btn-action" style="padding: 0.5rem 1.5rem; font-size: 1rem; background: var(--success);">Lancer la volée complète</button>
+                    </h4>
+                    <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+                        Une fois votre réglage théorique correct, lancez la simulation incluant l'incertitude humaine et mécanique (écart-type paramétrable ci-dessus). <strong>Chaque volée sera automatiquement enregistrée dans votre Journal de Validation avec ses mesures individuelles.</strong>
+                    </p>
+
+                    <div id="resultats-tirs-box" style="display: none; background: #ffffff; padding: 1.5rem; border-radius: var(--radius-md); border: 1px solid var(--border-light); text-align: center;">
+                        <div style="margin-bottom: 1.5rem;">
+                            <strong style="font-size: 1.2rem; color: var(--text-primary);">Score de la Volée : <span id="score-total" style="font-size: 1.8rem; color: var(--primary-dark);">0</span> / 1000</strong>
+                        </div>
+                        
+                        <div style="display: flex; flex-wrap: wrap; gap: 2rem; justify-content: center; align-items: flex-start;">
+                            <canvas id="cibleCanvas" width="400" height="400" aria-label="Cible concentrique affichant la répartition des impacts"></canvas>
+                            
+                            <div style="flex: 1; min-width: 300px;">
+                                <h4 style="margin-top: 0; color: var(--primary-dark);">Répartition par points</h4>
+                                <div class="stat-target-grid">
+                                    <div class="stat-ring ring-jaune">10 pts<br><span id="cpt-10">0</span></div>
+                                    <div class="stat-ring ring-jaune">9 pts<br><span id="cpt-9">0</span></div>
+                                    <div class="stat-ring ring-rouge">8 pts<br><span id="cpt-8">0</span></div>
+                                    <div class="stat-ring ring-rouge">7 pts<br><span id="cpt-7">0</span></div>
+                                    <div class="stat-ring ring-bleu">6 pts<br><span id="cpt-6">0</span></div>
+                                    <div class="stat-ring ring-bleu">5 pts<br><span id="cpt-5">0</span></div>
+                                    <div class="stat-ring ring-noir">4 pts<br><span id="cpt-4">0</span></div>
+                                    <div class="stat-ring ring-noir">3 pts<br><span id="cpt-3">0</span></div>
+                                    <div class="stat-ring ring-blanc">2 pts<br><span id="cpt-2">0</span></div>
+                                    <div class="stat-ring ring-blanc">1 pt<br><span id="cpt-1">0</span></div>
+                                    <div class="stat-ring ring-hors" style="grid-column: span 2;">Hors Cible<br><span id="cpt-0">0</span></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <h3 style="margin-top: 2rem;">Journal de Validation (Automatique)</h3>
+                <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1rem;">
+                    L'historique de vos tirs s'enregistre ici avec, pour chaque volée, ses <strong>mesures individuelles</strong> (V₀, temps de vol, dérive latérale, biais), la <strong>précision intrinsèque du tireur</strong> (écart-type) et une <strong>évaluation dissociée</strong> du réglage et de la performance.
+                </p>
+
+                <div class="legende-statut">
+                    <strong>📖 Comment lire ce journal ?</strong><br>
+                    • <code>Écart-type</code> caractérise la <strong>régularité du tireur</strong> (indépendant de la visée).<br>
+                    • <code>Biais</code> = distance entre le point d'impact théorique et le centre du blason : mesure la <strong>justesse du réglage</strong>.<br>
+                    • <code>Qualité réglage</code> est calculée uniquement à partir du biais : elle est <strong>indépendante de l'écart-type</strong>. Un tireur très régulier mais mal réglé aura une mauvaise qualité de réglage (et réciproquement).<br>
+                    • <code>Performance</code> reflète le score agrégé sur 100 flèches. <strong>Survolez les qualificatifs de cette colonne pour ouvrir une modale justifiant le calcul précis.</strong><br>
+                    • <code>Tendance</code> compare le biais de cette volée à celui de la précédente.
+                </div>
+
+                <div style="overflow-x: auto;">
+                    <table id="table-journal">
+                        <thead>
+                            <tr>
+                                <th scope="col">Volée</th>
+                                <th scope="col">Taille<br>(m)</th>
+                                <th scope="col">Tension<br>(N)</th>
+                                <th scope="col">Masse<br>(g)</th>
+                                <th scope="col">Vent<br>(Vit. / Dir.)</th>
+                                <th scope="col">Visée<br>(Az / Él)</th>
+                                <th scope="col">Écart-type<br>(cm)</th>
+                                <th scope="col">V₀<br>(km/h)</th>
+                                <th scope="col">Temps vol<br>(s)</th>
+                                <th scope="col">Dérive lat.<br>(cm)</th>
+                                <th scope="col">Biais<br>(cm)</th>
+                                <th scope="col">Score<br>/1000</th>
+                                <th scope="col">Qualité<br>réglage</th>
+                                <th scope="col">Performance</th>
+                                <th scope="col">Tendance</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            </tbody>
+                    </table>
+                </div>
+
+            </div>
+        </div>
+
+    </div>
+
+    <button id="btn-copyright" aria-label="Afficher les droits d'auteur et la licence d'utilisation">Droits d'auteur</button>
+
+    <div id="overlay" aria-hidden="true"></div>
+    <div id="popup-copyright" role="dialog" aria-labelledby="titre-copyright" aria-modal="true">
+        <h2 id="titre-copyright">⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
+        <p><strong>Auteur :</strong> Yann Merdy (<a href="mailto:yann.merdy@gmail.com" style="color: var(--primary);">yann.merdy@gmail.com</a>) - Avril 2026</p>
+        <p><strong>Licence d'Utilisation Non Commerciale</strong></p>
+        <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ('Optimisation d'un Arc Mécanique') sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
+        <p><strong>Conditions :</strong></p>
+        <ul>
+            <li><strong>Utilisation Privée et Éducative (Autorisée) :</strong> Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.</li>
+            <li><strong>Utilisation Commerciale (Interdite) :</strong> Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.</li>
+            <li><strong>Attribution :</strong> Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</li>
+        </ul>
+        <p>Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
+        <button id="btn-close-copyright" class="btn-action" style="background: var(--danger); margin-top: 1.5rem; width: 100%;">Fermer</button>
+    </div>
+
+    <!-- Modale contextuelle pour la justification de la Performance -->
+    <div id="perf-modal" role="tooltip" aria-live="polite" aria-hidden="true">
+        <div id="perf-modal-content"></div>
+    </div>
+
+    <script>
+        // ====================================================================
+        // Gestion Copyright
+        // ====================================================================
+        const btnCopyright = document.getElementById('btn-copyright');
+        const popupCopyright = document.getElementById('popup-copyright');
+        const overlay = document.getElementById('overlay');
+        const btnCloseCopyright = document.getElementById('btn-close-copyright');
+
+        function openPopup() { popupCopyright.classList.add('active'); overlay.classList.add('active'); btnCloseCopyright.focus(); }
+        function closePopup() { popupCopyright.classList.remove('active'); overlay.classList.remove('active'); btnCopyright.focus(); }
+
+        btnCopyright.addEventListener('click', openPopup);
+        btnCloseCopyright.addEventListener('click', closePopup);
+        overlay.addEventListener('click', closePopup);
+        document.addEventListener('keydown', e => { if (e.key === 'Escape' && popupCopyright.classList.contains('active')) closePopup(); });
+
+        // ====================================================================
+        // Modale contextuelle « Performance »
+        // Positionnement contraint : la modale reste toujours dans l'écran.
+        // ====================================================================
+        const perfModal = document.getElementById('perf-modal');
+        const perfModalContent = document.getElementById('perf-modal-content');
+        let perfModalCloseTimer = null;
+
+        const PERF_MARGIN = 8;   // Marge minimale par rapport aux bords de l'écran
+        const PERF_GAP = 14;     // Espace entre la cellule et la modale
+        const ARROW_PAD = 14;    // Marge latérale minimale pour la flèche dans la modale
+
+        function showPerfModal(cell, perfData) {
+            if (perfModalCloseTimer) { clearTimeout(perfModalCloseTimer); perfModalCloseTimer = null; }
+
+            perfModalContent.innerHTML = `
+                <div class="perf-header">
+                    <span>${perfData.label}</span>
+                    <span class="perf-tag">Justification</span>
+                </div>
+                ${perfData.raison}
+            `;
+
+            // Réinitialiser les styles potentiellement modifiés
+            perfModal.style.maxHeight = '';
+            perfModal.style.overflowY = '';
+            perfModal.style.visibility = 'hidden';
+            perfModal.classList.remove('below', 'no-arrow');
+            perfModal.style.setProperty('--arrow-x', '50%');
+
+            // Rendre la modale visible hors-écran pour mesurer ses dimensions réelles
+            perfModal.style.top = '0px';
+            perfModal.style.left = '0px';
+            perfModal.classList.add('active');
+            perfModal.setAttribute('aria-hidden', 'false');
+
+            const vw = window.innerWidth;
+            const vh = window.innerHeight;
+
+            const rect = cell.getBoundingClientRect();
+            let modalRect = perfModal.getBoundingClientRect();
+
+            // --- Contrainte de hauteur : si la modale dépasse l'écran, on la rend scrollable ---
+            const availableHeight = vh - 2 * PERF_MARGIN;
+            if (modalRect.height > availableHeight) {
+                perfModal.style.maxHeight = availableHeight + 'px';
+                perfModal.style.overflowY = 'auto';
+                modalRect = perfModal.getBoundingClientRect();
+            }
+
+            const modalW = modalRect.width;
+            const modalH = modalRect.height;
+
+            // --- Position horizontale : centrée sur la cellule, puis clampée ---
+            let left = rect.left + rect.width / 2 - modalW / 2;
+            if (left < PERF_MARGIN) left = PERF_MARGIN;
+            if (left + modalW > vw - PERF_MARGIN) left = vw - PERF_MARGIN - modalW;
+            if (left < PERF_MARGIN) left = PERF_MARGIN; // sécurité si modale plus large que l'écran
+
+            // --- Position verticale : au-dessus si possible, sinon en dessous, sinon clamp ---
+            let top;
+            let placeBelow = false;
+            let clippedVertically = false;
+
+            const topAbove = rect.top - modalH - PERF_GAP;
+            const bottomBelow = rect.bottom + PERF_GAP;
+
+            if (topAbove >= PERF_MARGIN) {
+                // Cas idéal : assez de place au-dessus
+                top = topAbove;
+            } else if (bottomBelow + modalH <= vh - PERF_MARGIN) {
+                // Assez de place en dessous
+                top = bottomBelow;
+                placeBelow = true;
+            } else {
+                // Pas assez de place ni au-dessus ni en dessous : on clampe et on masque la flèche
+                clippedVertically = true;
+                const espaceAuDessus = rect.top - PERF_MARGIN;
+                const espaceEnDessous = (vh - PERF_MARGIN) - rect.bottom;
+
+                if (espaceEnDessous >= espaceAuDessus) {
+                    top = rect.bottom + PERF_GAP;
+                    if (top + modalH > vh - PERF_MARGIN) top = vh - PERF_MARGIN - modalH;
+                    placeBelow = true;
+                } else {
+                    top = rect.top - modalH - PERF_GAP;
+                    if (top < PERF_MARGIN) top = PERF_MARGIN;
+                }
+
+                // Sécurité finale : on s'assure que la modale reste dans l'écran
+                if (top < PERF_MARGIN) top = PERF_MARGIN;
+                if (top + modalH > vh - PERF_MARGIN) top = vh - PERF_MARGIN - modalH;
+            }
+
+            if (placeBelow) perfModal.classList.add('below');
+            if (clippedVertically) perfModal.classList.add('no-arrow');
+
+            perfModal.style.top = top + 'px';
+            perfModal.style.left = left + 'px';
+            perfModal.style.visibility = 'visible';
+
+            // --- Position de la flèche (uniquement si non clippée verticalement) ---
+            if (!clippedVertically) {
+                const arrowX = rect.left + rect.width / 2 - left;
+                const arrowMin = ARROW_PAD;
+                const arrowMax = modalW - ARROW_PAD;
+                const arrowClamped = Math.max(arrowMin, Math.min(arrowMax, arrowX));
+                perfModal.style.setProperty('--arrow-x', arrowClamped + 'px');
+            }
+        }
+
+        function hidePerfModal() {
+            perfModal.classList.remove('active');
+            perfModal.setAttribute('aria-hidden', 'true');
+        }
+
+        function scheduleHidePerfModal() {
+            if (perfModalCloseTimer) clearTimeout(perfModalCloseTimer);
+            perfModalCloseTimer = setTimeout(hidePerfModal, 80);
+        }
+
+        // Masquer au scroll / resize (la position deviendrait obsolète)
+        window.addEventListener('scroll', hidePerfModal, true);
+        window.addEventListener('resize', hidePerfModal);
+
+        // ====================================================================
+        // Variables globales
+        // ====================================================================
+        let pointImpactX_cm = 0;
+        let pointImpactY_cm = 0;
+        let previousDistanceCentre = null;
+        let compteurVolee = 0;
+        let previousBiais = null;
+
+        let ecartTypeTir = 8;
+
+        let currentV0Kmh = 0;
+        let currentTempsVol = 0;
+        let currentDeriveLatCm = 0;
+        let currentDeriveVentCm = 0;
+        let currentBiaisReglage = 0;
+
+        function getDecimalesFromStep(stepValue) {
+            const step = parseFloat(stepValue);
+            if (step >= 1) return 0;
+            if (step >= 0.1) return 1;
+            if (step >= 0.01) return 2;
+            return 3;
+        }
+
+        function getNiveauTireur(ecart) {
+            if (ecart <= 4) return { label: "Élite", color: "var(--success)" };
+            if (ecart <= 7) return { label: "Confirmé", color: "#16a34a" };
+            if (ecart <= 12) return { label: "Intermédiaire", color: "var(--warning)" };
+            if (ecart <= 18) return { label: "Débutant", color: "#ea580c" };
+            return { label: "Novice", color: "var(--danger)" };
+        }
+
+        function getQualiteReglage(biais) {
+            if (biais <= 2)   return { label: "🎯 Parfait",   color: "var(--success)", bg: "#ecfdf5" };
+            if (biais <= 5)   return { label: "✅ Excellent",  color: "var(--success)", bg: "#ecfdf5" };
+            if (biais <= 10)  return { label: "🟢 Bon",        color: "#16a34a",         bg: "#f0fdf4" };
+            if (biais <= 20)  return { label: "🟡 Moyen",      color: "var(--warning)", bg: "#fffbeb" };
+            if (biais <= 40)  return { label: "🟠 Faible",     color: "#ea580c",         bg: "#fff7ed" };
+            return              { label: "🔴 Mauvais",    color: "var(--danger)",   bg: "#fef2f2" };
+        }
+
+        // ====================================================================
+        // Évaluation enrichie de la Performance (avec justification détaillée)
+        // ====================================================================
+        const PERF_SEUILS = [
+            { min: 950, label: "🏆 Exceptionnel", color: "var(--success)", desc: "niveau maximal atteint" },
+            { min: 850, label: "✅ Validé",       color: "var(--success)", desc: "seuil de validation franchi" },
+            { min: 700, label: "🟡 Passable",     color: "var(--warning)", desc: "sous le seuil de validation" },
+            { min: 500, label: "🟠 Insuffisant",  color: "#ea580c",        desc: "performance faible" },
+            { min: 0,   label: "❌ Échoué",       color: "var(--danger)",  desc: "performance très faible" }
+        ];
+
+        function getPerformance(score) {
+            const avg = score / 100;
+            const niveau = PERF_SEUILS.find(s => score >= s.min);
+            const suivant = PERF_SEUILS.find(s => s.min > score);
+            const manque = suivant ? suivant.min - score : 0;
+            const bonus = score - niveau.min;
+
+            let raison = '';
+            raison += `<p><strong>Score total de la volée :</strong> ${score} / 1000 &nbsp;<span style="color: var(--text-muted);">(soit une moyenne de <strong>${avg.toFixed(2)} pt/flèche</strong> sur 100 tirs)</span>.</p>`;
+            raison += `<p><strong>Palier atteint :</strong> ${niveau.label} — seuil <code style="font-family: var(--font-mono); background: #f1f5f9; padding: 0.1rem 0.35rem; border-radius: 4px;">score ≥ ${niveau.min}</code> (${niveau.desc}). <em style="color: var(--text-muted);">Marge au-dessus du seuil : +${bonus} pt${bonus > 1 ? 's' : ''}.</em></p>`;
+
+            if (suivant) {
+                raison += `<p><strong>Palier supérieur :</strong> ${suivant.label} à <code style="font-family: var(--font-mono); background: #f1f5f9; padding: 0.1rem 0.35rem; border-radius: 4px;">${suivant.min} pts</code> → il manque <strong>${manque} pt${manque > 1 ? 's' : ''}</strong> (soit ${(manque/100).toFixed(2)} pt/flèche).</p>`;
+            } else {
+                raison += `<p><strong>Palier maximal atteint.</strong> Aucun palier supérieur n'existe dans le barème.</p>`;
+            }
+
+            raison += `<div class="perf-footer">📖 <strong>Barème des paliers :</strong> ≥ 950 Exceptionnel · ≥ 850 Validé · ≥ 700 Passable · ≥ 500 Insuffisant · &lt; 500 Échoué.<br>Cette performance agrège à la fois la qualité du réglage (biais) et la régularité du tireur (écart-type).</div>`;
+
+            return { label: niveau.label, color: niveau.color, raison: raison, seuil: niveau.min };
+        }
+
+        // ====================================================================
+        // Dessin — Vue de profil
+        // ====================================================================
+        function drawTrajectoire(points, h_cible, cibleAtteinte, y_50_m) {
+            const c = document.getElementById('trajectoireCanvas');
+            const ctx = c.getContext('2d');
+            const W = c.width;
+            const H = c.height;
+            
+            ctx.clearRect(0, 0, W, H);
+            
+            const xMax = 52; 
+            const yMax = 4;  
+            
+            const pxX = m => (m / xMax) * W;
+            const pxY = m => H - (m / yMax) * H; 
+            
+            ctx.strokeStyle = '#e2e8f0';
+            ctx.lineWidth = 1;
+            for(let i=0; i<=50; i+=5) {
+                ctx.beginPath(); ctx.moveTo(pxX(i), 0); ctx.lineTo(pxX(i), H); ctx.stroke();
+                ctx.fillStyle = '#94a3b8'; ctx.font = '11px Inter';
+                if (i > 0) ctx.fillText(i + 'm', pxX(i) - 10, H - 5);
+            }
+            for(let j=0; j<=yMax; j+=1) {
+                ctx.beginPath(); ctx.moveTo(0, pxY(j)); ctx.lineTo(W, pxY(j)); ctx.stroke();
+                ctx.fillStyle = '#94a3b8'; ctx.font = '11px Inter';
+                if (j > 0) ctx.fillText(j + 'm', 5, pxY(j) - 5);
+            }
+            
+            ctx.strokeStyle = '#94a3b8'; ctx.lineWidth = 2;
+            ctx.beginPath(); ctx.moveTo(0, pxY(0)); ctx.lineTo(W, pxY(0)); ctx.stroke();
+            
+            ctx.fillStyle = '#cbd5e1'; 
+            ctx.fillRect(pxX(50) - 2, pxY(h_cible - 0.4), 4, pxY(0) - pxY(h_cible - 0.4));
+            
+            ctx.fillStyle = '#ef4444'; 
+            ctx.fillRect(pxX(50) - 3, pxY(h_cible + 0.4), 6, (0.8 * H / yMax));
+            ctx.fillStyle = '#fde047'; 
+            ctx.fillRect(pxX(50) - 3, pxY(h_cible + 0.08), 6, (0.16 * H / yMax));
+            
+            if (points.length > 0) {
+                ctx.beginPath();
+                ctx.moveTo(pxX(points[0].x), pxY(points[0].y));
+                for(let i=1; i<points.length; i++) {
+                    ctx.lineTo(pxX(points[i].x), pxY(points[i].y));
+                }
+                
+                ctx.strokeStyle = cibleAtteinte ? '#1e40af' : '#94a3b8'; 
+                if (!cibleAtteinte) ctx.setLineDash([5, 5]);
+                
+                ctx.lineWidth = 3;
+                ctx.stroke();
+                ctx.setLineDash([]); 
+                
+                let last = points[points.length-1];
+                
+                if (cibleAtteinte || last.y <= 0.05) {
+                    ctx.beginPath();
+                    ctx.arc(pxX(last.x), pxY(last.y), 5, 0, Math.PI*2);
+                    ctx.fillStyle = cibleAtteinte ? '#22c55e' : '#ea580c';
+                    ctx.fill();
+                    ctx.strokeStyle = '#ffffff';
+                    ctx.lineWidth = 1.5;
+                    ctx.stroke();
+                }
+
+                if (!cibleAtteinte && last.x > 50 && y_50_m > 0) {
+                    ctx.fillStyle = '#dc2626';
+                    ctx.font = 'bold 13px Inter';
+                    ctx.fillText("Trajectoire hors-cible !", pxX(20), pxY(Math.max(y_50_m, 1)) - 15);
+                }
+            }
+        }
+
+        // ====================================================================
+        // Dessin — Vue de face
+        // ====================================================================
+        function drawFace(data) {
+            const c = document.getElementById('faceCanvas');
+            if (!c) return;
+            const ctx = c.getContext('2d');
+            const W = c.width, H = c.height;
+            const cx = W / 2, cy = H / 2;
+            const pxPerCm = 3.5;
+
+            const pxX = cm => cx + cm * pxPerCm;
+            const pxY = cm => cy - cm * pxPerCm;
+
+            ctx.clearRect(0, 0, W, H);
+            ctx.fillStyle = '#fdfdff';
+            ctx.fillRect(0, 0, W, H);
+
+            ctx.strokeStyle = '#eaf0f7';
+            ctx.lineWidth = 1;
+            for (let cm = -80; cm <= 80; cm += 10) {
+                if (cm === 0) continue;
+                ctx.beginPath(); ctx.moveTo(pxX(cm), 0); ctx.lineTo(pxX(cm), H); ctx.stroke();
+            }
+            for (let cm = -60; cm <= 60; cm += 10) {
+                if (cm === 0) continue;
+                ctx.beginPath(); ctx.moveTo(0, pxY(cm)); ctx.lineTo(W, pxY(cm)); ctx.stroke();
+            }
+
+            ctx.strokeStyle = '#cbd5e1';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(W, cy); ctx.stroke();
+            ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, H); ctx.stroke();
+
+            const rings = [
+                { r: 40, c: '#ffffff', s: '#334155', lw: 2 },
+                { r: 32, c: '#1f2937', s: '#ffffff', lw: 1 },
+                { r: 24, c: '#3b82f6', s: '#ffffff', lw: 1 },
+                { r: 16, c: '#ef4444', s: '#ffffff', lw: 1 },
+                { r: 8,  c: '#fde047', s: '#1f2937', lw: 1 }
+            ];
+            rings.forEach(ring => {
+                ctx.beginPath();
+                ctx.arc(cx, cy, ring.r * pxPerCm, 0, 2 * Math.PI);
+                ctx.fillStyle = ring.c;
+                ctx.fill();
+                ctx.strokeStyle = ring.s;
+                ctx.lineWidth = ring.lw;
+                ctx.stroke();
+            });
+
+            ctx.strokeStyle = 'rgba(0,0,0,0.55)';
+            ctx.lineWidth = 1.5;
+            ctx.beginPath();
+            ctx.moveTo(cx - 8, cy); ctx.lineTo(cx + 8, cy);
+            ctx.moveTo(cx, cy - 8); ctx.lineTo(cx, cy + 8);
+            ctx.stroke();
+
+            const pts = data.points || [];
+            if (pts.length > 1) {
+                ctx.beginPath();
+                for (let i = 0; i < pts.length; i++) {
+                    const sx = pxX(pts[i].z * 100);
+                    const sy = pxY((pts[i].y - data.h_cible) * 100);
+                    if (i === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+                }
+                ctx.strokeStyle = 'rgba(30, 64, 175, 0.42)';
+                ctx.lineWidth = 3;
+                ctx.lineJoin = 'round';
+                ctx.setLineDash([8, 5]);
+                ctx.stroke();
+                ctx.setLineDash([]);
+            }
+
+            (data.relevePts || []).forEach(p => {
+                const sx = pxX(p.z * 100);
+                const sy = pxY((p.y - data.h_cible) * 100);
+                if (sx < -20 || sx > W + 20 || sy < -20 || sy > H + 20) return;
+
+                ctx.beginPath();
+                ctx.arc(sx, sy, 5, 0, 2 * Math.PI);
+                ctx.fillStyle = '#3b82f6';
+                ctx.fill();
+                ctx.strokeStyle = '#ffffff';
+                ctx.lineWidth = 2;
+                ctx.stroke();
+
+                ctx.fillStyle = '#1e40af';
+                ctx.font = 'bold 11px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                const labelY = (sy - 11 < 12) ? sy + 18 : sy - 11;
+                ctx.fillText(Math.round(p.x) + ' m', sx, labelY);
+            });
+
+            const rawX = pxX(data.impactXcm);
+            const rawY = pxY(data.impactYcm);
+            const clampedX = Math.max(10, Math.min(W - 10, rawX));
+            const clampedY = Math.max(10, Math.min(H - 10, rawY));
+            const estClampe = (clampedX !== rawX || clampedY !== rawY);
+
+            if (!estClampe) {
+                ctx.setLineDash([4, 4]);
+                ctx.strokeStyle = 'rgba(220, 38, 38, 0.45)';
+                ctx.lineWidth = 1.5;
+                ctx.beginPath();
+                ctx.moveTo(clampedX, clampedY); ctx.lineTo(clampedX, cy);
+                ctx.moveTo(clampedX, clampedY); ctx.lineTo(cx, clampedY);
+                ctx.stroke();
+                ctx.setLineDash([]);
+
+                ctx.fillStyle = '#dc2626';
+                ctx.font = 'bold 12px Inter, sans-serif';
+                ctx.textAlign = 'center';
+                const midX = (clampedX + cx) / 2;
+                ctx.fillText(data.impactXcm.toFixed(1) + ' cm', midX, cy + (clampedY < cy ? -8 : 18));
+            }
+
+            ctx.beginPath();
+            ctx.arc(clampedX, clampedY, 8, 0, 2 * Math.PI);
+            ctx.fillStyle = estClampe ? '#f87171' : (data.cibleAtteinte ? '#22c55e' : '#dc2626');
+            ctx.fill();
+            ctx.strokeStyle = '#ffffff';
+            ctx.lineWidth = 2.5;
+            ctx.stroke();
+
+            ctx.fillStyle = estClampe ? '#b91c1c' : (data.cibleAtteinte ? '#065f46' : '#b91c1c');
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            ctx.fillText(estClampe ? 'Impact (hors cadre)' : 'Impact théorique',
+                         clampedX, clampedY > H / 2 ? clampedY - 16 : clampedY + 22);
+
+            ctx.fillStyle = '#94a3b8';
+            ctx.font = '10px Inter, sans-serif';
+            ctx.textAlign = 'center';
+            for (let cm = -80; cm <= 80; cm += 20) {
+                if (cm === 0) continue;
+                ctx.fillText(cm, pxX(cm), H - 6);
+            }
+            ctx.textAlign = 'left';
+            for (let cm = -40; cm <= 40; cm += 20) {
+                if (cm === 0) continue;
+                ctx.fillText(cm, 6, pxY(cm) + 3);
+            }
+
+            ctx.fillStyle = '#64748b';
+            ctx.font = 'bold 12px Inter, sans-serif';
+            ctx.textAlign = 'left';
+            ctx.fillText('👁 Vue depuis le pas de tir', 12, 20);
+            ctx.textAlign = 'right';
+            ctx.fillText('Dérive latérale → (cm)', W - 12, H - 20);
+            ctx.save();
+            ctx.translate(16, H / 2);
+            ctx.rotate(-Math.PI / 2);
+            ctx.textAlign = 'center';
+            ctx.fillText('Hauteur relative au centre (cm)', 0, 0);
+            ctx.restore();
+        }
+
+        // ====================================================================
+        // Dessin — Cible de face (résultats de volée)
+        // ====================================================================
+        function drawCible(impacts = []) {
+            const cCanvas = document.getElementById('cibleCanvas');
+            const cCtx = cCanvas.getContext('2d');
+            const cx = 200; 
+            const cy = 200;
+            const pxPerCm = 4; 
+
+            cCtx.clearRect(0, 0, 400, 400);
+
+            const rings = [
+                { r: 40, c: '#ffffff' }, 
+                { r: 32, c: '#1f2937' }, 
+                { r: 24, c: '#3b82f6' }, 
+                { r: 16, c: '#ef4444' }, 
+                { r: 8,  c: '#fde047' }  
+            ];
+
+            for (let i = 0; i < rings.length; i++) {
+                cCtx.beginPath();
+                cCtx.arc(cx, cy, rings[i].r * pxPerCm, 0, 2 * Math.PI);
+                cCtx.fillStyle = rings[i].c;
+                cCtx.fill();
+                cCtx.strokeStyle = (rings[i].c === '#1f2937') ? 'rgba(255,255,255,0.4)' : 'rgba(0,0,0,0.4)';
+                cCtx.lineWidth = 1;
+                cCtx.stroke();
+
+                cCtx.beginPath();
+                cCtx.arc(cx, cy, (rings[i].r - 4) * pxPerCm, 0, 2 * Math.PI);
+                cCtx.stroke();
+            }
+
+            cCtx.beginPath();
+            cCtx.moveTo(cx - 5, cy); cCtx.lineTo(cx + 5, cy);
+            cCtx.moveTo(cx, cy - 5); cCtx.lineTo(cx, cy + 5);
+            cCtx.strokeStyle = 'rgba(0,0,0,0.5)';
+            cCtx.stroke();
+
+            impacts.forEach(imp => {
+                let px = cx + imp.x * pxPerCm;
+                let py = cy - imp.y * pxPerCm; 
+                
+                cCtx.beginPath();
+                cCtx.arc(px, py, 4, 0, 2 * Math.PI);
+                cCtx.fillStyle = '#22c55e'; 
+                cCtx.fill();
+                cCtx.strokeStyle = '#14532d';
+                cCtx.lineWidth = 1.5;
+                cCtx.stroke();
+            });
+        }
+
+        drawCible();
+
+        // ====================================================================
+        // Moteur physique
+        // ====================================================================
+        const sliderTaille = document.getElementById('sliderTaille');
+        const sliderButee = document.getElementById('sliderButee');
+        const sliderMasse = document.getElementById('sliderMasse');
+        const sliderVentVitesse = document.getElementById('sliderVentVitesse');
+        const sliderVentDirection = document.getElementById('sliderVentDirection');
+        const sliderAzimut = document.getElementById('sliderAzimut');
+        const sliderElevation = document.getElementById('sliderElevation');
+
+        const selectStepVisee = document.getElementById('selectStepVisee');
+        const sliderEcartType = document.getElementById('sliderEcartType');
+        const valeurEcartType = document.getElementById('valeurEcartType');
+        const labelNiveauTireur = document.getElementById('labelNiveauTireur');
+        const labelBiaisReglage = document.getElementById('labelBiaisReglage');
+
+        sliderAzimut.step = selectStepVisee.value;
+        sliderElevation.step = selectStepVisee.value;
+
+        selectStepVisee.addEventListener('change', function() {
+            sliderAzimut.step = this.value;
+            sliderElevation.step = this.value;
+            calculerPhysique();
+        });
+
+        sliderEcartType.addEventListener('input', function() {
+            ecartTypeTir = parseFloat(this.value);
+            valeurEcartType.textContent = this.value + ' cm';
+            const niveau = getNiveauTireur(ecartTypeTir);
+            labelNiveauTireur.textContent = niveau.label;
+            labelNiveauTireur.style.color = niveau.color;
+        });
+
+        function calculerPhysique() {
+            let tailleTireur = parseFloat(sliderTaille.value);
+            let buteeMax = parseInt(sliderButee.value);
+            let masseMax = parseInt(sliderMasse.value);
+            let ventVitesse = parseInt(sliderVentVitesse.value);
+            let ventDirection = parseInt(sliderVentDirection.value);
+            let azimutDeg = parseFloat(sliderAzimut.value);
+            let elevationDeg = parseFloat(sliderElevation.value);
+
+            let masseKg = masseMax / 1000;
+            
+            let rendement = Math.min(0.85, 0.60 + (masseMax * 0.005)); 
+            let coursePoussee = 0.5; 
+            let energieStockee = buteeMax * coursePoussee * 0.85; 
+            let energieCinetique = energieStockee * rendement;
+            let v0 = Math.sqrt((2 * energieCinetique) / masseKg); 
+
+            let alpha = elevationDeg * (Math.PI / 180); 
+            let beta = azimutDeg * (Math.PI / 180);     
+            
+            let v0x = v0 * Math.cos(alpha) * Math.cos(beta);
+            let v0y_vertical = v0 * Math.sin(alpha);
+
+            let ventVitesseMs = ventVitesse / 3.6;
+            let ventAngleRad = ventDirection * (Math.PI / 180);
+            let ventFace = ventVitesseMs * Math.cos(ventAngleRad); 
+            let ventLat = ventVitesseMs * Math.sin(ventAngleRad);
+
+            let distanceCible = 50; 
+            let dt = 0.01;
+            let k_aero = 0.00006; 
+            let gravite = 9.81;
+            let h0 = tailleTireur * 0.85; 
+            let h_cible = 1.30; 
+            
+            let t_50 = 0, vx_50 = v0x, x_50 = 0;
+            while(x_50 < distanceCible && t_50 < 5) {
+                let vitesseRelative = vx_50 + ventFace; 
+                let forceTrain = k_aero * vitesseRelative * Math.abs(vitesseRelative); 
+                vx_50 += (-forceTrain / masseKg) * dt;
+                x_50 += vx_50 * dt;
+                t_50 += dt;
+            }
+            
+            let tempsDeVolReel = t_50;
+            let y_final_metres = h0 + (v0y_vertical * tempsDeVolReel) - (0.5 * gravite * tempsDeVolReel * tempsDeVolReel);
+            pointImpactY_cm = (y_final_metres - h_cible) * 100;
+
+            let tempsVide = distanceCible / v0x;
+            let deriveVentMetres = ventLat * (tempsDeVolReel - tempsVide);
+            let decalageViseeMetres = distanceCible * Math.tan(beta);
+            pointImpactX_cm = (decalageViseeMetres + deriveVentMetres) * 100;
+
+            let distanceCentre = Math.sqrt(pointImpactX_cm * pointImpactX_cm + pointImpactY_cm * pointImpactY_cm);
+            let cibleAtteinte = (distanceCentre <= 40 && y_final_metres >= 0);
+
+            currentV0Kmh = v0 * 3.6;
+            currentTempsVol = tempsDeVolReel;
+            currentDeriveLatCm = pointImpactX_cm;
+            currentDeriveVentCm = deriveVentMetres * 100;
+            currentBiaisReglage = distanceCentre;
+
+            let trajectoirePts = [];
+            let relevePts = [];
+            let nextTargetX = 0;
+            
+            trajectoirePts.push({x: 0, y: h0, z: 0});
+            let t = 0; let x = 0; let vx = v0x;
+
+            while (t < 5) {
+                let vitesseRelative = vx + ventFace; 
+                let forceTrain = k_aero * vitesseRelative * Math.abs(vitesseRelative); 
+                vx += (-forceTrain / masseKg) * dt;
+                x += vx * dt;
+                t += dt;
+                
+                let y_current = h0 + (v0y_vertical * t) - (0.5 * gravite * t * t);
+                let z_current = x * Math.tan(beta) + ventLat * (t - x / v0x);
+                
+                if (x >= nextTargetX && nextTargetX <= 40) {
+                    relevePts.push({x: x, y: y_current, z: z_current});
+                    nextTargetX += 10;
+                }
+
+                if (y_current <= 0) {
+                    trajectoirePts.push({x: x, y: 0, z: z_current});
+                    break;
+                }
+                
+                if (cibleAtteinte && x >= distanceCible) {
+                    trajectoirePts.push({x: distanceCible, y: y_final_metres, z: z_current});
+                    break;
+                }
+
+                if (!cibleAtteinte && x >= 52) {
+                    trajectoirePts.push({x: x, y: y_current, z: z_current});
+                    break;
+                }
+
+                trajectoirePts.push({x: x, y: y_current, z: z_current});
+            }
+            
+            drawTrajectoire(trajectoirePts, h_cible, cibleAtteinte, y_final_metres);
+
+            drawFace({
+                points: trajectoirePts,
+                relevePts: relevePts,
+                h_cible: h_cible,
+                impactXcm: pointImpactX_cm,
+                impactYcm: pointImpactY_cm,
+                cibleAtteinte: cibleAtteinte
+            });
+
+            const deriveBox = document.getElementById('derive-analyse');
+            const signe = v => (v > 0 ? '+' : '');
+            const couleurVent = ventLat > 0.05 ? 'var(--info)' : (ventLat < -0.05 ? 'var(--info)' : 'var(--text-muted)');
+            deriveBox.innerHTML = `
+                <div class="derive-chip"><strong>Décalage visée :</strong> ${signe(decalageViseeMetres*100)}${(decalageViseeMetres*100).toFixed(1)} cm</div>
+                <div class="derive-chip chip-vent"><strong>Dérive vent :</strong> <span style="color:${couleurVent}">${signe(deriveVentMetres*100)}${(deriveVentMetres*100).toFixed(1)} cm</span></div>
+                <div class="derive-chip chip-total"><strong>Total latéral :</strong> ${signe(pointImpactX_cm)}${pointImpactX_cm.toFixed(1)} cm</div>
+            `;
+            
+            const conteneurPoints = document.getElementById('releve-points');
+            conteneurPoints.innerHTML = '<strong style="color: var(--text-muted); margin-right: 0.5rem;">Relevé Télémétrique en vol :</strong>';
+            relevePts.forEach(pt => {
+                let div = document.createElement('div');
+                div.className = 'data-point';
+                div.innerHTML = `X: ${Math.round(pt.x)}m | Y: ${pt.y.toFixed(2)}m | Dérive: ${signe(pt.z*100)}${(pt.z*100).toFixed(1)}cm`;
+                conteneurPoints.appendChild(div);
+            });
+
+            document.getElementById('valeurVitesse').textContent = currentV0Kmh.toFixed(1) + " km/h";
+            document.getElementById('valeurTemps').textContent = currentTempsVol.toFixed(2) + " s";
+            document.getElementById('valeurDerive').textContent = signe(currentDeriveLatCm) + currentDeriveLatCm.toFixed(1) + " cm";
+            document.getElementById('valeurBiais').textContent = currentBiaisReglage.toFixed(1) + " cm";
+            labelBiaisReglage.textContent = currentBiaisReglage.toFixed(1) + " cm";
+
+            const niveau = getNiveauTireur(ecartTypeTir);
+            labelNiveauTireur.textContent = niveau.label;
+            labelNiveauTireur.style.color = niveau.color;
+
+            let elStatut = document.getElementById('statutImpact');
+            let elMessage = document.getElementById('messageValidation');
+            let elTendance = document.getElementById('tendanceImpact');
+
+            const qualite = getQualiteReglage(currentBiaisReglage);
+            
+            if (cibleAtteinte) {
+                elStatut.textContent = "🎯 BLASON ATTEINT";
+                elStatut.style.color = "var(--success)";
+                elMessage.innerHTML = `Réglage : <strong style="color:${qualite.color}">${qualite.label}</strong> (biais ${currentBiaisReglage.toFixed(1)} cm). Lancez une série de tirs pour analyser finement votre réglage !`;
+                elMessage.style.color = "var(--text-secondary)";
+            } else {
+                elStatut.textContent = "❌ HORS CIBLE";
+                elStatut.style.color = "var(--danger)";
+                elMessage.innerHTML = `Réglage : <strong style="color:${qualite.color}">${qualite.label}</strong> (biais ${currentBiaisReglage.toFixed(1)} cm). Modifiez vos cadrans de visée avant de lancer la série de validation.`;
+                elMessage.style.color = "var(--warning)";
+            }
+
+            if (previousDistanceCentre !== null) {
+                let diff = distanceCentre - previousDistanceCentre;
+                if (Math.abs(diff) < 0.1) {
+                    elTendance.innerHTML = "⚖️ <span style='color:var(--text-muted)'>Distance stable</span>";
+                } else if (diff < 0) {
+                    elTendance.innerHTML = "🔥 <span style='color:var(--success)'>Vous vous approchez du centre de la cible !</span>";
+                } else {
+                    elTendance.innerHTML = "❄️ <span style='color:var(--danger)'>Vous vous éloignez du centre...</span>";
+                }
+            }
+            previousDistanceCentre = distanceCentre;
+
+            document.getElementById('aiguilleVent').style.transform = `rotate(${ventDirection}deg)`;
+            let textDirVent = "Face";
+            if(ventDirection > 45 && ventDirection <= 135) textDirVent = "Latéral Droit";
+            else if(ventDirection > 135 && ventDirection <= 225) textDirVent = "Dos";
+            else if(ventDirection > 225 && ventDirection <= 315) textDirVent = "Latéral Gauche";
+            document.getElementById('valeurVentDirText').textContent = `${textDirVent} (${ventDirection}°)`;
+
+            let stepActuel = selectStepVisee.value;
+            let decimales = getDecimalesFromStep(stepActuel);
+
+            document.getElementById('aiguilleAzimut').style.transform = `rotate(${azimutDeg * 3}deg)`; 
+            document.getElementById('valeurAzimutText').textContent = `${azimutDeg > 0 ? 'Droite' : (azimutDeg < 0 ? 'Gauche' : 'Centre')} (${Math.abs(azimutDeg).toFixed(decimales)}°)`;
+
+            let rotationElev = -90 + (elevationDeg * 4); 
+            document.getElementById('aiguilleElevation').style.transform = `rotate(${rotationElev}deg)`;
+            document.getElementById('valeurElevationText').textContent = `${elevationDeg >= 0 ? 'Haut' : 'Bas'} (${elevationDeg.toFixed(decimales)}°)`;
+        }
+
+        const sliders = [sliderTaille, sliderButee, sliderMasse, sliderVentVitesse, sliderVentDirection, sliderAzimut, sliderElevation];
+        sliders.forEach(slider => slider.addEventListener('input', function() {
+            if(this.id === 'sliderTaille') document.getElementById('valeurTaille').textContent = this.value + " m";
+            if(this.id === 'sliderButee') document.getElementById('valeurButee').textContent = this.value + " N";
+            if(this.id === 'sliderMasse') document.getElementById('valeurMasse').textContent = this.value + " g";
+            if(this.id === 'sliderVentVitesse') document.getElementById('valeurVentVitesse').textContent = this.value + " km/h";
+            calculerPhysique();
+        }));
+
+        calculerPhysique();
+
+        function randomNormal(mean, stdDev) {
+            let u1 = Math.random();
+            let u2 = Math.random();
+            let z0 = Math.sqrt(-2.0 * Math.log(u1)) * Math.cos(2.0 * Math.PI * u2);
+            return z0 * stdDev + mean;
+        }
+
+        // ====================================================================
+        // Simulation et enregistrement
+        // ====================================================================
+        document.getElementById('btn-simuler-tirs').addEventListener('click', function() {
+            let resultats = { 10: 0, 9: 0, 8: 0, 7: 0, 6: 0, 5: 0, 4: 0, 3: 0, 2: 0, 1: 0, 0: 0 };
+            let scoreTotal = 0;
+            let ecartType = ecartTypeTir;
+            let listeImpacts = [];
+
+            const volEcartType = ecartTypeTir;
+            const volV0 = currentV0Kmh;
+            const volTemps = currentTempsVol;
+            const volDeriveLat = currentDeriveLatCm;
+            const volDeriveVent = currentDeriveVentCm;
+            const volBiais = currentBiaisReglage;
+            const volImpactX = pointImpactX_cm;
+            const volImpactY = pointImpactY_cm;
+
+            for (let i = 0; i < 100; i++) {
+                let tir_x = randomNormal(volImpactX, ecartType);
+                let tir_y = randomNormal(volImpactY, ecartType);
+                let distance_centre = Math.sqrt(tir_x*tir_x + tir_y*tir_y);
+
+                let points = 0;
+                if (distance_centre <= 4) points = 10;
+                else if (distance_centre <= 8) points = 9;
+                else if (distance_centre <= 12) points = 8;
+                else if (distance_centre <= 16) points = 7;
+                else if (distance_centre <= 20) points = 6;
+                else if (distance_centre <= 24) points = 5;
+                else if (distance_centre <= 28) points = 4;
+                else if (distance_centre <= 32) points = 3;
+                else if (distance_centre <= 36) points = 2;
+                else if (distance_centre <= 40) points = 1;
+                else points = 0; 
+
+                resultats[points]++;
+                scoreTotal += points;
+                listeImpacts.push({x: tir_x, y: tir_y});
+            }
+
+            document.getElementById('resultats-tirs-box').style.display = 'block';
+            document.getElementById('score-total').textContent = scoreTotal;
+            drawCible(listeImpacts);
+            
+            for(let p = 0; p <= 10; p++) {
+                document.getElementById('cpt-' + p).textContent = resultats[p];
+            }
+
+            compteurVolee++;
+            let tbody = document.getElementById('table-journal').querySelector('tbody');
+            let row = tbody.insertRow();
+            
+            let tailleActuelle = document.getElementById('sliderTaille').value;
+            let tensionActuelle = document.getElementById('sliderButee').value;
+            let masseActuelle = document.getElementById('sliderMasse').value;
+            let ventVitActuel = document.getElementById('sliderVentVitesse').value;
+            let ventDirDegActuel = document.getElementById('sliderVentDirection').value;
+            
+            let stepActuel = selectStepVisee.value;
+            let decimales = getDecimalesFromStep(stepActuel);
+            let azimutActuel = parseFloat(document.getElementById('sliderAzimut').value).toFixed(decimales);
+            let elevationActuelle = parseFloat(document.getElementById('sliderElevation').value).toFixed(decimales);
+            
+            let textDirVentLog = "Face";
+            if(ventDirDegActuel > 45 && ventDirDegActuel <= 135) textDirVentLog = "Lat. Droit";
+            else if(ventDirDegActuel > 135 && ventDirDegActuel <= 225) textDirVentLog = "Dos";
+            else if(ventDirDegActuel > 225 && ventDirDegActuel <= 315) textDirVentLog = "Lat. Gauche";
+
+            const qualite = getQualiteReglage(volBiais);
+            const perf = getPerformance(scoreTotal);
+            const niveau = getNiveauTireur(volEcartType);
+
+            let tendanceHtml = '<span style="color:var(--text-muted); font-size:1.1rem;">—</span>';
+            if (previousBiais !== null) {
+                const diff = volBiais - previousBiais;
+                if (Math.abs(diff) < 0.5) {
+                    tendanceHtml = '<span style="color:var(--text-muted);">→ Stable</span>';
+                } else if (diff < 0) {
+                    tendanceHtml = `<span style="color:var(--success);">↑ Amélioration</span><span class="cell-sub">(${diff.toFixed(1)} cm)</span>`;
+                } else {
+                    tendanceHtml = `<span style="color:var(--danger);">↓ Régression</span><span class="cell-sub">(+${diff.toFixed(1)} cm)</span>`;
+                }
+            }
+            previousBiais = volBiais;
+
+            const signe = v => (v > 0 ? '+' : '');
+
+            row.innerHTML = `
+                <td style="font-weight:bold;">${compteurVolee}</td>
+                <td>${tailleActuelle}</td>
+                <td>${tensionActuelle}</td>
+                <td>${masseActuelle}</td>
+                <td style="font-family: var(--font-mono); font-size:0.78rem;">${ventVitActuel} km/h<span class="cell-sub">${textDirVentLog} (${ventDirDegActuel}°)</span></td>
+                <td style="font-family: var(--font-mono); font-size:0.78rem;">Az: ${azimutActuel}°<span class="cell-sub">El: ${elevationActuelle}°</span></td>
+                <td style="font-weight:bold; color:${niveau.color};">${volEcartType} cm<span class="cell-sub">${niveau.label}</span></td>
+                <td style="font-family: var(--font-mono);">${volV0.toFixed(1)}</td>
+                <td style="font-family: var(--font-mono);">${volTemps.toFixed(2)}</td>
+                <td style="font-family: var(--font-mono); color:var(--info);">${signe(volDeriveLat)}${volDeriveLat.toFixed(1)}<span class="cell-sub">vent: ${signe(volDeriveVent)}${volDeriveVent.toFixed(1)}</span></td>
+                <td style="font-family: var(--font-mono); font-weight:bold;">${volBiais.toFixed(1)}</td>
+                <td style="font-weight:bold; font-size: 1rem; color: var(--primary-dark);">${scoreTotal}</td>
+                <td class="badge-cell" style="color:${qualite.color}; background:${qualite.bg};">${qualite.label}</td>
+                <td class="badge-cell perf-cell" style="color:${perf.color};" tabindex="0" aria-describedby="perf-modal">${perf.label}</td>
+                <td class="badge-cell">${tendanceHtml}</td>
+            `;
+
+            // --- Branchement de la modale contextuelle sur la cellule Performance ---
+            const perfCell = row.querySelector('.perf-cell');
+            if (perfCell) {
+                perfCell.addEventListener('mouseenter', () => showPerfModal(perfCell, perf));
+                perfCell.addEventListener('mouseleave', scheduleHidePerfModal);
+                perfCell.addEventListener('focus', () => showPerfModal(perfCell, perf));
+                perfCell.addEventListener('blur', hidePerfModal);
+            }
+        });
+
+        // ====================================================================
+        // Dessin de l'arc 3D (canvas supérieur)
+        // ====================================================================
+        const arcCanvas = document.getElementById('arcCanvas');
+        const ctxArc = arcCanvas.getContext('2d');
+
+        function drawLabelArc(x, y, text, color="#1e40af", fontSize="16px") {
+            ctxArc.fillStyle = color; ctxArc.font = `bold ${fontSize} Inter, sans-serif`; ctxArc.fillText(text, x, y);
+        }
+
+        function drawArc(tension, elevation = 0, azimut = 0) {
+            ctxArc.clearRect(0, 0, arcCanvas.width, arcCanvas.height);
+            
+            ctxArc.strokeStyle = '#e2e8f0'; ctxArc.lineWidth = 1;
+            for(let i = 0; i <= arcCanvas.width; i+=50) { ctxArc.beginPath(); ctxArc.moveTo(i, 0); ctxArc.lineTo(i, arcCanvas.height); ctxArc.stroke(); }
+            for(let j = 0; j <= arcCanvas.height; j+=50) { ctxArc.beginPath(); ctxArc.moveTo(0, j); ctxArc.lineTo(arcCanvas.width, j); ctxArc.stroke(); }
+
+            ctxArc.save();
+            let bowX = 450;
+            ctxArc.translate(bowX, 250);
+            ctxArc.rotate(-elevation * Math.PI / 180);
+            let visAzimut = azimut * 3;
+            ctxArc.scale(Math.cos(visAzimut * Math.PI / 180), 1);
+            ctxArc.translate(-bowX, -250);
+
+            let topY = 80; let bottomY = 420; let riserTopY = 150; let riserBottomY = 350;
+            let drawPointX = bowX - tension;
+
+            ctxArc.shadowColor = 'rgba(0, 0, 0, 0.15)'; ctxArc.shadowBlur = 10; ctxArc.shadowOffsetY = 5;
+
+            let gradBranch = ctxArc.createLinearGradient(bowX-20, topY, bowX, riserTopY);
+            gradBranch.addColorStop(0, '#475569'); gradBranch.addColorStop(0.5, '#64748b'); gradBranch.addColorStop(1, '#334155');
+            ctxArc.strokeStyle = gradBranch; ctxArc.lineWidth = 12; ctxArc.lineCap = 'round';
+            ctxArc.beginPath(); ctxArc.moveTo(bowX, riserTopY); ctxArc.lineTo(bowX - 25, topY);
+            ctxArc.moveTo(bowX, riserBottomY); ctxArc.lineTo(bowX - 25, bottomY); ctxArc.stroke();
+            ctxArc.shadowColor = 'transparent'; drawLabelArc(bowX - 15, 115, "B", "#475569", "18px");
+
+            let gradGrip = ctxArc.createLinearGradient(bowX, riserTopY, bowX+40, riserBottomY);
+            gradGrip.addColorStop(0, '#1e293b'); gradGrip.addColorStop(0.5, '#334155'); gradGrip.addColorStop(1, '#0f172a');
+            ctxArc.strokeStyle = gradGrip; ctxArc.lineWidth = 18; ctxArc.lineCap = 'round';
+            ctxArc.beginPath(); ctxArc.moveTo(bowX, riserTopY); ctxArc.quadraticCurveTo(bowX + 70, 250, bowX, riserBottomY); ctxArc.stroke();
+            drawLabelArc(bowX + 55, 255, "C", "#0f172a", "18px");
+
+            ctxArc.fillStyle = '#374151'; ctxArc.beginPath(); ctxArc.roundRect(bowX + 30, 295, 35, 20, 5); ctxArc.fill();
+            drawLabelArc(bowX + 70, 308, "F", "#374151");
+
+            ctxArc.strokeStyle = '#6b7280'; ctxArc.lineWidth = 5; ctxArc.beginPath(); ctxArc.moveTo(bowX + 45, 175); ctxArc.lineTo(bowX - 55, 175); ctxArc.stroke();
+            drawLabelArc(bowX - 65, 170, "E", "#6b7280");
+
+            ctxArc.fillStyle = '#111827'; ctxArc.beginPath(); ctxArc.roundRect(bowX + 12, 235, 25, 12, 3); ctxArc.fill();
+            drawLabelArc(bowX + 18, 225, "G", "#111827");
+
+            let camX = bowX - 25;
+            ctxArc.strokeStyle = '#1e40af'; ctxArc.lineWidth = 6; ctxArc.beginPath(); ctxArc.arc(camX, topY, 30, 0, Math.PI * 2); ctxArc.stroke();
+            ctxArc.fillStyle = '#1e40af'; ctxArc.beginPath(); ctxArc.arc(camX, topY, 8, 0, Math.PI * 2); ctxArc.fill();
+            ctxArc.beginPath(); ctxArc.arc(camX, bottomY, 30, 0, Math.PI * 2); ctxArc.stroke();
+            ctxArc.beginPath(); ctxArc.arc(camX, bottomY, 8, 0, Math.PI * 2); ctxArc.fill();
+            drawLabelArc(camX - 45, topY + 5, "A", "#1e40af", "18px");
+
+            let angleButee = Math.PI * 1.2 + (parseInt(document.getElementById('sliderButee').value) / 300) * Math.PI * 0.8; 
+            let buteeX = camX + 30 * Math.cos(angleButee); let buteeY = topY + 30 * Math.sin(angleButee);
+            ctxArc.shadowColor = '#f97316'; ctxArc.shadowBlur = 15; ctxArc.fillStyle = '#ea580c'; ctxArc.beginPath(); ctxArc.arc(buteeX, buteeY, 8, 0, Math.PI * 2); ctxArc.fill();
+            ctxArc.shadowColor = 'transparent'; ctxArc.strokeStyle = 'white'; ctxArc.lineWidth = 2; ctxArc.stroke();
+            drawLabelArc(buteeX - 40, buteeY - 15, "Butée", "#ea580c");
+
+            ctxArc.strokeStyle = '#334155'; ctxArc.lineWidth = 5; ctxArc.lineCap = 'round';
+            ctxArc.beginPath(); ctxArc.moveTo(camX - 28, topY - 10); ctxArc.lineTo(drawPointX, 250); ctxArc.lineTo(camX - 28, bottomY + 10); ctxArc.stroke();
+            
+            let arrowGrad = ctxArc.createLinearGradient(drawPointX, 240, drawPointX + 350, 250);
+            arrowGrad.addColorStop(0, '#1e40af'); arrowGrad.addColorStop(1, '#3b82f6');
+            ctxArc.strokeStyle = arrowGrad; ctxArc.lineWidth = 8; ctxArc.lineCap = 'round';
+            ctxArc.beginPath(); ctxArc.moveTo(drawPointX, 248); ctxArc.lineTo(drawPointX + 340, 248); ctxArc.stroke();
+
+            ctxArc.fillStyle = '#1e40af'; ctxArc.beginPath(); ctxArc.moveTo(drawPointX + 340, 248); ctxArc.lineTo(drawPointX + 310, 230); ctxArc.lineTo(drawPointX + 310, 266); ctxArc.fill();
+            ctxArc.fillStyle = '#60a5fa'; ctxArc.beginPath(); ctxArc.moveTo(drawPointX + 320, 248); ctxArc.lineTo(drawPointX + 300, 235); ctxArc.lineTo(drawPointX + 305, 248); ctxArc.fill();
+
+            ctxArc.restore();
+        }
+
+        let currentTension = 0; let currentElevation = 0; let currentAzimut = 0;
+
+        function animate() {
+            let targetTension = parseInt(document.getElementById('sliderButee').value) || 300;
+            let targetElevation = parseFloat(document.getElementById('sliderElevation').value) || 0;
+            let targetAzimut = parseFloat(document.getElementById('sliderAzimut').value) || 0;
+
+            currentTension += (targetTension - currentTension) * 0.1;
+            currentElevation += (targetElevation - currentElevation) * 0.1;
+            currentAzimut += (targetAzimut - currentAzimut) * 0.1;
+
+            if(Math.abs(targetTension - currentTension) < 0.5) currentTension = targetTension;
+            if(Math.abs(targetElevation - currentElevation) < 0.05) currentElevation = targetElevation;
+            if(Math.abs(targetAzimut - currentAzimut) < 0.05) currentAzimut = targetAzimut;
+
+            drawArc(currentTension, currentElevation, currentAzimut);
+            requestAnimationFrame(animate);
+        }
+        
+        animate();
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h089","r20","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

@@ -1,0 +1,503 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Notion de Primitives - 1ère & Terminale STI2D</title>
+    
+    
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --primary-color: #2c3e50;
+            --secondary-color: #2980b9;
+            --accent-color: #e74c3c;
+            --bg-color: #f9f9f9;
+            --text-color: #333;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            line-height: 1.6;
+            color: var(--text-color);
+            background-color: var(--bg-color);
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        h1, h2, h3 {
+            color: var(--primary-color);
+        }
+        h1 {
+            text-align: center;
+            border-bottom: 2px solid var(--secondary-color);
+            padding-bottom: 10px;
+        }
+        .bo-section {
+            background: #fff;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            border-left: 5px solid var(--secondary-color);
+        }
+        .theorem {
+            background: #e8f4f8;
+            padding: 15px;
+            border-radius: 5px;
+            margin: 15px 0;
+            font-style: italic;
+        }
+        .comment {
+            font-size: 0.9em;
+            color: #555;
+            margin-top: 10px;
+        }
+        .canvas-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-top: 20px;
+        }
+        canvas {
+            border: 1px solid #bdc3c7;
+            background-color: #fff;
+            max-width: 100%;
+        }
+        .controls {
+            margin-top: 15px;
+            display: flex;
+            gap: 15px;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+        }
+        button, select, input {
+            padding: 8px 12px;
+            font-size: 14px;
+            border: 1px solid #ccc;
+            border-radius: 4px;
+        }
+        button {
+            background-color: var(--secondary-color);
+            color: white;
+            cursor: pointer;
+            border: none;
+            transition: background 0.3s;
+        }
+        button:hover {
+            background-color: #1c5980;
+        }
+        .legend {
+            display: flex;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        .color-box {
+            width: 15px; height: 15px; border-radius: 3px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Notion de Primitives</h1>
+
+    <p style="text-align: center;">
+        <a href="index.html" style="color: var(--secondary-color); font-weight: bold; text-decoration: none; border: 1px solid var(--secondary-color); padding: 5px 12px; border-radius: 4px;">🗂️ Carte des ressources</a>
+        &nbsp;
+        <button id="copyrightBtn" style="background: transparent; color: var(--primary-color); border: 1px solid var(--primary-color); padding: 6px 12px; border-radius: 4px; font-size: 0.85em;">⚖️ Droits d'auteur</button>
+    </p>
+
+    <div class="bo-section">
+        <h2>1. Définition et Propriétés</h2>
+        <p>Soit \( f \) une fonction définie sur un intervalle \( I \). Une <strong>primitive</strong> de \( f \) sur \( I \) est une fonction \( F \), dérivable sur \( I \), telle que pour tout \( x \in I \) :</p>
+        <div style="text-align: center; font-size: 1.2em;">
+            \[ F'(x) = f(x) \]
+        </div>
+
+        <div class="theorem">
+            <strong>Théorème :</strong> Deux primitives d'une même fonction sur un intervalle diffèrent d'une constante.
+        </div>
+        
+        <p class="comment">
+            <strong>Argument cinématique :</strong> Si l'on considère la vitesse \( v(t) = x'(t) \) d'un mobile, une fonction dont la dérivée (la vitesse) est identiquement nulle correspond à un mobile à l'arrêt, sa position \( x(t) \) est donc constante.<br>
+            <strong>Argument géométrique :</strong> Deux fonctions ayant en tout point le même nombre dérivé ont des tangentes parallèles en chaque point ; leurs courbes représentatives sont donc "parallèles", l'une s'obtenant à partir de l'autre par une translation verticale.
+        </p>
+    </div>
+
+    <div class="bo-section">
+        <h2>2. Primitives Usuelles</h2>
+        <p>Il est attendu de savoir calculer les primitives d'un polynôme, ainsi que celles de fonctions trigonométriques spécifiques :</p>
+        <ul>
+            <li><strong>Polynômes :</strong> La primitive de \( t \mapsto t^n \) (avec \( n \neq -1 \)) est \( t \mapsto \dfrac{t^{n+1}}{n+1} + C \).</li>
+            <li><strong>Fonctions sinusoïdales :</strong> 
+                <ul>
+                    <li>Si \( f(t) = A \cos(\omega t + \varphi) \), alors ses primitives sont de la forme \( F(t) = \dfrac{A}{\omega} \sin(\omega t + \varphi) + C \).</li>
+                    <li>Si \( f(t) = A \sin(\omega t + \varphi) \), alors ses primitives sont de la forme \( F(t) = -\dfrac{A}{\omega} \cos(\omega t + \varphi) + C \).</li>
+                </ul>
+            </li>
+        </ul>
+    </div>
+
+    <div class="bo-section">
+        <h2>3. Calcul approché par la méthode d'Euler</h2>
+        <p>La méthode d'Euler permet de construire point par point une approximation de la courbe représentative de la solution d'un problème de Cauchy du type : \( y' = f(t) \) et \( y(t_0) = y_0 \).</p>
+        <p>Elle est particulièrement utile lorsque l'expression explicite de la primitive n'est pas connue. L'algorithme repose sur l'approximation affine locale :</p>
+        <div style="text-align: center;">
+            \[ y(t + \Delta t) \approx y(t) + y'(t) \cdot \Delta t = y(t) + f(t) \cdot \Delta t \]
+        </div>
+    </div>
+
+    <div class="bo-section">
+        <h2>4. Pour aller plus loin : les formes composées (Terminale STI2D)</h2>
+        <p>En Terminale STI2D (spécialité physique-chimie et mathématiques), le tableau des primitives usuelles s'enrichit et l'on apprend à reconnaître des <strong>formes composées</strong> :</p>
+        <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+            <tr style="background: #e8f4f8;">
+                <th style="border: 1px solid #bdc3c7; padding: 8px;">Fonction \( f \)</th>
+                <th style="border: 1px solid #bdc3c7; padding: 8px;">Primitive \( F \)</th>
+            </tr>
+            <tr><td style="border: 1px solid #bdc3c7; padding: 8px;">\( f(at+b) \) (connaissant une primitive \( F \) de \( f \))</td><td style="border: 1px solid #bdc3c7; padding: 8px;">\( \dfrac{1}{a}F(at+b) + C \)</td></tr>
+            <tr><td style="border: 1px solid #bdc3c7; padding: 8px;">\( \dfrac{1}{x} \) sur \( ]0\,;\,+\infty[ \)</td><td style="border: 1px solid #bdc3c7; padding: 8px;">\( \ln(x) + C \)</td></tr>
+            <tr><td style="border: 1px solid #bdc3c7; padding: 8px;">\( u'(x)\,u(x)^n \) (\( n \) entier relatif, \( n \neq -1 \))</td><td style="border: 1px solid #bdc3c7; padding: 8px;">\( \dfrac{u(x)^{n+1}}{n+1} + C \)</td></tr>
+            <tr><td style="border: 1px solid #bdc3c7; padding: 8px;">\( \dfrac{u'(x)}{u(x)} \) (avec \( u(x) > 0 \))</td><td style="border: 1px solid #bdc3c7; padding: 8px;">\( \ln(u(x)) + C \)</td></tr>
+            <tr><td style="border: 1px solid #bdc3c7; padding: 8px;">\( u'(x)\,e^{u(x)} \)</td><td style="border: 1px solid #bdc3c7; padding: 8px;">\( e^{u(x)} + C \)</td></tr>
+            <tr><td style="border: 1px solid #bdc3c7; padding: 8px;">\( u'(x)\,\cos(u(x)) \) &nbsp;/&nbsp; \( u'(x)\,\sin(u(x)) \)</td><td style="border: 1px solid #bdc3c7; padding: 8px;">\( \sin(u(x)) + C \) &nbsp;/&nbsp; \( -\cos(u(x)) + C \)</td></tr>
+        </table>
+        <p class="comment">Ces formes, la linéarisation de \( \cos^2 \) et \( \sin^2 \), le lien \( \int_a^b f(x)\,\text{d}x = F(b)-F(a) \) et l'application à la cinématique sont détaillés dans le <a href="COURS.html" style="color: var(--secondary-color); font-weight: bold;">cours complet (sections 5 à 11)</a>.</p>
+    </div>
+
+    <div class="canvas-container">
+        <h3>Simulation algorithmique : Méthode d'Euler</h3>
+        <p>Approximation de la primitive de \( f(t) = \dfrac{1}{1+t^2} \) avec la condition initiale \( y(0) = 0 \).</p>
+        
+        <canvas id="eulerCanvas" width="700" height="400"></canvas>
+        
+        <div class="legend">
+            <div class="legend-item"><div class="color-box" style="background: var(--accent-color);"></div> Solution approchée (Euler)</div>
+            <div class="legend-item"><div class="color-box" style="background: #27ae60;"></div> Solution exacte (Arctangente)</div>
+        </div>
+
+        <div class="controls">
+            <label for="stepSize">Pas de temps (\( \Delta t \)) :</label>
+            <select id="stepSize">
+                <option value="1">1.0</option>
+                <option value="0.5" selected>0.5</option>
+                <option value="0.2">0.2</option>
+                <option value="0.1">0.1</option>
+                <option value="0.05">0.05</option>
+            </select>
+            <button id="drawBtn">Tracer l'approximation</button>
+        </div>
+    </div>
+
+    <!-- Modale Droits d'auteur -->
+    <div id="copyrightModal" style="display:none; position:fixed; z-index:1000; left:0; top:0; width:100%; height:100%; overflow-y:auto; background-color:rgba(0,0,0,0.6);">
+        <div style="background:#fefefe; margin:5% auto; padding:30px; border:1px solid #888; width:85%; max-width:650px; border-radius:8px; position:relative;">
+            <span id="closeModal" style="color:#aaa; position:absolute; top:15px; right:20px; font-size:28px; font-weight:bold; cursor:pointer;">&times;</span>
+            <h2 style="margin-top:0;">⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
+            <p><strong>Auteur :</strong> Yann Merdy (<a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>) - Mars 2026</p>
+            <p style="color:#e74c3c; font-weight:bold;">Licence d'Utilisation Non Commerciale</p>
+            <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ("Notion de Primitives") sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
+            <h3>Conditions :</h3>
+            <ul style="line-height:1.6;">
+                <li><strong>Utilisation Privée et Éducative (Autorisée) :</strong> uniquement à des fins personnelles, éducatives et non lucratives.</li>
+                <li><strong>Utilisation Commerciale (Interdite) :</strong> toute utilisation, distribution ou reproduction à des fins commerciales est strictement interdite sans accord écrit préalable de l'auteur.</li>
+                <li><strong>Attribution :</strong> conserver la mention de l'auteur et la présente notice.</li>
+            </ul>
+            <p style="font-style:italic; font-size:0.9em;">Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
+        </div>
+    </div>
+
+    <script>
+        // Modale Droits d'auteur
+        const cm1 = document.getElementById('copyrightModal');
+        document.getElementById('copyrightBtn').onclick = function() { cm1.style.display = 'block'; };
+        document.getElementById('closeModal').onclick = function() { cm1.style.display = 'none'; };
+        window.onclick = function(event) { if (event.target === cm1) cm1.style.display = 'none'; };
+    </script>
+
+    <script>
+        const canvas = document.getElementById('eulerCanvas');
+        const ctx = canvas.getContext('2d');
+        
+        // Dimensions du graphique
+        const width = canvas.width;
+        const height = canvas.height;
+        const margin = 50;
+        
+        // Plages d'affichage
+        const tMax = 5;
+        const yMax = 2; // arctan(x) plafonne à pi/2 approx 1.57
+
+        // Fonction dérivée f(t) = 1 / (1 + t^2)
+        function f(t) {
+            return 1 / (1 + t * t);
+        }
+
+        // Solution exacte (primitive connue : arctan(t))
+        function exactSolution(t) {
+            return Math.atan(t);
+        }
+
+        // Fonctions de conversion coordonnées (mathématiques vers pixels canvas)
+        function getX(t) {
+            return margin + (t / tMax) * (width - 2 * margin);
+        }
+
+        function getY(y) {
+            return height - margin - (y / yMax) * (height - 2 * margin);
+        }
+
+        function drawAxes() {
+            ctx.clearRect(0, 0, width, height);
+            
+            ctx.beginPath();
+            ctx.strokeStyle = '#333';
+            ctx.lineWidth = 1.5;
+            
+            // Axe Y
+            ctx.moveTo(getX(0), getY(0));
+            ctx.lineTo(getX(0), margin - 20);
+            
+            // Axe X
+            ctx.moveTo(getX(0), getY(0));
+            ctx.lineTo(width - margin + 20, getY(0));
+            ctx.stroke();
+
+            // Flèches
+            ctx.beginPath();
+            ctx.moveTo(getX(0) - 5, margin - 10);
+            ctx.lineTo(getX(0), margin - 20);
+            ctx.lineTo(getX(0) + 5, margin - 10);
+            ctx.fill();
+
+            ctx.beginPath();
+            ctx.moveTo(width - margin + 10, getY(0) - 5);
+            ctx.lineTo(width - margin + 20, getY(0));
+            ctx.lineTo(width - margin + 10, getY(0) + 5);
+            ctx.fill();
+
+            // Graduations
+            ctx.font = '12px Arial';
+            ctx.fillStyle = '#333';
+            for (let i = 1; i <= tMax; i++) {
+                ctx.fillText(i, getX(i) - 4, getY(0) + 15);
+                ctx.beginPath();
+                ctx.moveTo(getX(i), getY(0) - 5);
+                ctx.lineTo(getX(i), getY(0) + 5);
+                ctx.stroke();
+            }
+            
+            ctx.fillText("t", width - margin + 15, getY(0) + 20);
+            ctx.fillText("y", getX(0) - 20, margin - 15);
+            ctx.fillText("1", getX(0) - 15, getY(1) + 4);
+            ctx.fillText("π/2", getX(0) - 25, getY(Math.PI/2) + 4);
+            
+            // Ligne asymptotique pi/2
+            ctx.beginPath();
+            ctx.setLineDash([5, 5]);
+            ctx.strokeStyle = '#aaa';
+            ctx.moveTo(getX(0), getY(Math.PI/2));
+            ctx.lineTo(width - margin, getY(Math.PI/2));
+            ctx.stroke();
+            ctx.setLineDash([]);
+        }
+
+        function drawExactCurve() {
+            ctx.beginPath();
+            ctx.strokeStyle = '#27ae60';
+            ctx.lineWidth = 2;
+            for (let t = 0; t <= tMax; t += 0.05) {
+                const y = exactSolution(t);
+                if (t === 0) ctx.moveTo(getX(t), getY(y));
+                else ctx.lineTo(getX(t), getY(y));
+            }
+            ctx.stroke();
+        }
+
+        // La courbe approchée (rouge) et la solution exacte (vert) :
+        // NB : canvas ne résout pas les variables CSS ('var(--...)' y est invalide).
+        const colorApprox = '#e74c3c';
+
+        function drawEuler(dt) {
+            let t = 0;
+            let y = 0; // Condition initiale y(0) = 0
+            
+            ctx.beginPath();
+            ctx.strokeStyle = colorApprox;
+            ctx.lineWidth = 2;
+            ctx.moveTo(getX(t), getY(y));
+
+            // Tracer les points et les segments
+            while (t <= tMax) {
+                // Point courant
+                ctx.fillStyle = colorApprox;
+                ctx.arc(getX(t), getY(y), 3, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.moveTo(getX(t), getY(y));
+
+                // Calcul du point suivant
+                let slope = f(t);
+                y = y + slope * dt;
+                t = t + dt;
+
+                if(t <= tMax + 0.001) { // Tolérance flottants
+                    ctx.lineTo(getX(t), getY(y));
+                }
+            }
+            ctx.stroke();
+        }
+
+        function updateCanvas() {
+            const dt = parseFloat(document.getElementById('stepSize').value);
+            drawAxes();
+            drawExactCurve();
+            drawEuler(dt);
+        }
+
+        // Initialisation
+        document.getElementById('drawBtn').addEventListener('click', updateCanvas);
+        document.getElementById('stepSize').addEventListener('change', updateCanvas);
+        
+        // Attendre le chargement des polices pour dessiner le canvas correctement
+        window.onload = updateCanvas;
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h133","r21","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

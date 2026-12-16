@@ -1,0 +1,887 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Master Complexes Ultime : Synthèse Intégrale</title>
+    
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+    @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;600&family=JetBrains+Mono&display=swap');
+
+    :root { 
+        --slate-900: #0f172a;
+        --slate-700: #334155;
+        --slate-200: #e2e8f0;
+        --indigo-600: #4f46e5;
+        --emerald-600: #059669;
+        --bg-main: #f8fafc;
+    }
+
+    body { 
+        font-family: 'Plus Jakarta Sans', sans-serif; 
+        line-height: 1.8; 
+        color: var(--slate-900); 
+        background-color: var(--bg-main); 
+        max-width: 800px; 
+        margin: 0 auto; 
+        padding: 60px 20px; 
+    }
+
+   header { 
+    position: relative; /* INDISPENSABLE pour le bouton absolute */
+    text-align: center; 
+    padding: 30px;
+    background: white; 
+    border-bottom: 1px solid var(--slate-200);
+    z-index: 1000; /* Assure que le header reste au-dessus des cartes */
+}
+
+
+    header h1 {
+        font-weight: 600;
+        letter-spacing: -0.05em;
+        font-size: 2.5em;
+        color: var(--slate-900);
+    }
+
+    .grid { 
+        display: flex;
+        flex-direction: column;
+        gap: 100px; /* Séparation massive pour éviter toute confusion */
+    }
+
+    /* L'exercice comme une fiche isolée */
+    .card { 
+        background: transparent; 
+        padding: 0;
+        border: none;
+    }
+
+    h2 { 
+        font-size: 0.9em;
+        text-transform: uppercase;
+        letter-spacing: 0.2em;
+        color: var(--indigo-600);
+        margin-bottom: 40px;
+        display: flex;
+        align-items: center;
+        gap: 15px;
+    }
+
+    h2::after {
+        content: "";
+        flex: 1;
+        height: 1px;
+        background: var(--slate-200);
+    }
+
+    .stmt { 
+        font-size: 1.4em; 
+        margin: 40px 0;
+        padding-left: 20px;
+        border-left: 2px solid var(--slate-200);
+    }
+
+    /* Boutons Minimalistes */
+    .controls { 
+        display: flex; 
+        gap: 15px; 
+        margin: 30px 0;
+    }
+
+    button { 
+        background: var(--slate-900);
+        color: white;
+        border: none; 
+        padding: 12px 24px; 
+        border-radius: 8px; 
+        cursor: pointer; 
+        font-size: 0.85em;
+        font-weight: 600;
+        transition: all 0.2s ease;
+    }
+
+    button:hover { 
+        transform: translateY(-2px);
+        box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1);
+    }
+
+    button.btn-sol { 
+        background: transparent;
+        color: var(--slate-700);
+        border: 1px solid var(--slate-200);
+    }
+
+    button.btn-sol:hover {
+        background: white;
+        border-color: var(--slate-900);
+    }
+
+    /* Zone Solution ultra-claire */
+    .sol { 
+        margin-top: 40px; 
+        padding: 40px; 
+        background-color: white; 
+        border-radius: 12px;
+        box-shadow: 0 4px 6px -1px rgba(0,0,0,0.05);
+        border: 1px solid var(--slate-200);
+        display: none; 
+    }
+
+    .step { 
+        margin-bottom: 20px; 
+        color: var(--slate-700);
+        font-size: 1.1em;
+    }
+
+    /* Le résultat final comme un trophée */
+    .final-res-box {
+        margin-top: 30px;
+        padding: 20px;
+        background: #f0fdf4;
+        color: var(--emerald-600);
+        border-radius: 8px;
+        font-weight: 600;
+        font-size: 1.2em;
+        text-align: center;
+    }
+
+    /* Canvas (Cercle Trigo) */
+    canvas { 
+        filter: grayscale(1); /* Plus sobre */
+        opacity: 0.8;
+        transition: all 0.3s;
+        margin: 40px auto;
+    }
+    canvas:hover { filter: none; opacity: 1; }
+    /* Style du bouton dans le header */
+
+.btn-copyright {
+    position: absolute;
+    top: 50%; /* Centrage vertical dans le header */
+    right: 20px;
+    transform: translateY(-50%); /* Ajustement parfait du centrage */
+    background: transparent !important;
+    color: #64748b !important;
+    border: 1px solid var(--slate-200) !important;
+    padding: 6px 12px !important;
+    font-size: 0.7em !important;
+    cursor: pointer;
+    z-index: 1001; /* Doit être supérieur au header */
+}
+
+/* La Fenêtre Modale (Arrière-plan noir transparent) */
+.modal {
+    display: none; 
+    position: fixed; 
+    z-index: 2000; /* Au-dessus de tout */
+    left: 0; top: 0;
+    width: 100%; height: 100%;
+    background-color: rgba(15, 23, 42, 0.5); /* Couleur ardoise transparente */
+    backdrop-filter: blur(4px); /* Flou de l'arrière-plan */
+}
+
+ /* --- MODAL COPYRIGHT --- */
+        .modal {
+            display: none; position: fixed; z-index: 2000;
+            left: 0; top: 0; width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.4);
+            backdrop-filter: blur(3px);
+        }
+
+        .modal-content {
+            background-color: white;
+            position: fixed; top: 50%; left: 50%;
+            transform: translate(-50%, -50%);
+            padding: 20px; border-radius: 15px;
+            width: 480px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+        }
+
+        .modal-content h2 {
+            font-size: 0.9em; color: var(--slate-900); cursor: move;
+            text-align: center; margin-bottom: 10px; padding-bottom: 10px;
+        }
+
+        .modal-body { font-size: 0.75em; color: #475569; line-height: 1.4; }
+
+        .close-modal {
+            position: absolute; top: 10px; right: 15px;
+            color: #94a3b8; font-size: 14px; cursor: pointer;
+        }
+
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Master Nombres Complexes</h1>
+    <p>Fusion exhaustive : Algèbre, Équations, Théorie de $j$ et Lecture Géométrique</p>
+    <p><button id="copyrightBtn" class="btn-copyright">© Droits d'auteur</button></p>
+</header>
+
+<div id="copyrightModal" class="modal">
+    <div class="modal-content">
+        <span class="close-modal">&times;</span>
+	<span style="font-size:0.6em;">
+        <h2>⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
+        <p>Auteur : Yann Merdy (yann.merdy@gmail.com) - Janvier 2026</p>
+        <p>Licence d'Utilisation Non Commerciale</p>
+        <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ("Cours et Exercices Dynamiques : Nombres Complexes") sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
+        <p><strong>Conditions :</strong></p>
+        <ul>
+            <li>Utilisation Privée et Éducative (Autorisée) : Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.</li>
+            <li>Utilisation Commerciale (Interdite) : Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.</li>
+            <li>Attribution : Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</li>
+        </ul>
+        <p>Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
+	</span>
+    </div>
+</div>
+
+<div class="grid">
+    <div class="ex-card">
+        <span class="badge">Algèbre Fondamentale</span>
+        <h2>Sommes, Produits et Conjugués</h2>
+        <p>Mettre sous forme algébrique $a + bi$ :</p>
+        <div id="ex1-stmt" class="statement"></div>
+        <div class="controls">
+            <button class="btn-refresh" onclick="genEx1()">Nouvel énoncé</button>
+            <button class="btn-sol" onclick="toggleSol('ex1-sol')">Solution</button>
+        </div>
+        <div id="ex1-sol" class="solution"></div>
+    </div>
+
+    <div class="ex-card">
+        <span class="badge">Algèbre Avancée</span>
+        <h2>Puissances ($n \in [2,4]$) et Divisions</h2>
+        <p>Calculer la forme algébrique :</p>
+        <div id="ex2-stmt" class="statement"></div>
+        <div class="controls">
+            <button class="btn-refresh" onclick="genEx2()">Nouvel énoncé</button>
+            <button class="btn-sol" onclick="toggleSol('ex2-sol')">Solution</button>
+        </div>
+        <div id="ex2-sol" class="solution"></div>
+    </div>
+
+    <div class="ex-card">
+        <span class="badge">Équations I</span>
+        <h2>Équations du premier degré</h2>
+        <p>Résoudre l'équation d'inconnue complexe $z$ :</p>
+        <div id="ex3-stmt" class="statement"></div>
+        <div class="controls">
+            <button class="btn-refresh" onclick="genEx3()">Nouvel énoncé</button>
+            <button class="btn-sol" onclick="toggleSol('ex3-sol')">Solution</button>
+        </div>
+        <div id="ex3-sol" class="solution"></div>
+    </div>
+
+    <div class="ex-card">
+        <span class="badge">Équations II</span>
+        <h2>Second degré sans discriminant</h2>
+        <p>Résoudre dans $\mathbb{C}$ sans utiliser $\Delta$ :</p>
+        <div id="ex4-stmt" class="statement"></div>
+        <div class="controls">
+            <button class="btn-refresh" onclick="genEx4()">Nouvel énoncé</button>
+            <button class="btn-sol" onclick="toggleSol('ex4-sol')">Solution</button>
+        </div>
+        <div id="ex4-sol" class="solution"></div>
+    </div>
+
+    <div class="ex-card">
+        <span class="badge">Analyse</span>
+        <h2>Condition de nature (Réel/Imaginaire)</h2>
+        <div id="ex5-stmt"></div>
+        <div class="controls">
+            <button class="btn-refresh" onclick="genEx5()">Nouvel énoncé</button>
+            <button class="btn-sol" onclick="toggleSol('ex5-sol')">Solution</button>
+        </div>
+        <div id="ex5-sol" class="solution"></div>
+    </div>
+
+    <div class="ex-card">
+        <span class="badge">Théorie de j</span>
+        <h2>Puissances de $j = -\dfrac{1}{2} + i\dfrac{\sqrt{3}}{2}$</h2>
+        <div id="ex6-stmt"></div>
+        <div class="controls">
+            <button class="btn-refresh" onclick="genEx6()">Nouvel énoncé</button>
+            <button class="btn-sol" onclick="toggleSol('ex6-sol')">Solution</button>
+        </div>
+        <div id="ex6-sol" class="solution"></div>
+    </div>
+
+    </div>
+
+<script>
+    // --- FONCTION DE SIGNATURE REQUISE ---
+    // Calcul du Plus Grand Commun Diviseur
+    // Calcul du Plus Grand Commun Diviseur (pour fractions irréductibles)
+    // Calcul du Plus Grand Commun Diviseur pour les fractions
+function gcd(a, b) {
+    a = Math.abs(a); b = Math.abs(b);
+    while (b) { a %= b; [a, b] = [b, a]; }
+    return a;
+}
+
+// Formatage d'une fraction irréductible en LaTeX
+function fmtFrac(num, den) {
+    if (den === 0) return "undefined";
+    if (num === 0) return "0";
+    const common = gcd(num, den);
+    let n = num / common;
+    let d = den / common;
+    if (d < 0) { n = -n; d = -d; }
+    return d === 1 ? `${n}` : `\\dfrac{${n}}{${d}}`;
+}
+
+// Gestion des signes pour éviter les erreurs type "13y98"
+function fmtSign(val, isFirst = false) {
+    if (val === 0) return isFirst ? "0" : ""; 
+    const v = Math.abs(val);
+    if (val > 0) {
+        return isFirst ? `${v}` : ` + ${v}`;
+    } else {
+        return isFirst ? `-${v}` : ` - ${v}`; // Espace après le moins si pas premier
+    }
+}
+
+function fmtSqrt(n) {
+    if (n === 0) return "0";
+    let a = 1, b = n;
+    for (let i = 2; i * i <= b; i++) {
+        while (b % (i * i) === 0) { a *= i; b /= (i * i); }
+    }
+    if (b === 1) return `${a}`;
+    if (a === 1) return `\\sqrt{${b}}`;
+    return `${a}\\sqrt{${b}}`;
+}    // --- UTILS ---
+    const rnd = (min, max) => Math.floor(Math.random() * (max - min + 1)) + min;
+    const rndNoZero = (min, max) => { let r = 0; while(r===0) r = rnd(min,max); return r; };
+
+    function fmtZ(re, im) {
+        if (re === 0 && im === 0) return "0";
+        let res = "";
+        if (re !== 0) res += fmtSign(re, true);
+        if (im !== 0) {
+            let partIm = "";
+            if (Math.abs(im) === 1) {
+                partIm = (im > 0) ? (re !== 0 ? " + i" : "i") : (re !== 0 ? " - i" : "-i");
+            } else {
+                partIm = fmtSign(im, re === 0) + "i";
+            }
+            res += partIm;
+        }
+        return res;
+    }
+
+    function toggleSol(id) {
+        const el = document.getElementById(id);
+        el.style.display = (el.style.display === 'block') ? 'none' : 'block';
+    }
+
+    function refresh() { MathJax.typesetPromise(); }
+
+    // --- GÉNÉRATEURS ---
+
+    function genEx1() {
+        const type = rnd(1, 2);
+        const a = rndNoZero(-5, 5), b = rndNoZero(-5, 5);
+        if (type === 1) { // Produit Conjugué
+            document.getElementById('ex1-stmt').innerHTML = `\\(z = (${fmtZ(a, b)})(${fmtZ(a, -b)})\\)`;
+            document.getElementById('ex1-sol').innerHTML = `<div class="step">On reconnaît l'identité \\((a+bi)(a-bi) = a^2 + b^2\\) :</div> \\(z = (${a.toFixed(1)})^2 + (${b.toFixed(1)})^2 = ${(a*a+b*b).toFixed(1)}\\)`;
+        } else { // Combinaison
+            const c = rndNoZero(-5, 5), d = rndNoZero(-5, 5), k = rnd(2, 4);
+            document.getElementById('ex1-stmt').innerHTML = `\\(z = ${k.toFixed(0)}(${fmtZ(a, b)}) - (${fmtZ(c, d)})\\)`;
+            document.getElementById('ex1-sol').innerHTML = `<div class="step">On développe et regroupe :</div> \\(z = ${fmtSign(k*a, true)} ${fmtSign(k*b)}i ${fmtSign(-c)} ${fmtSign(-d)}i = ${fmtZ(k*a-c, k*b-d)}\\)`;
+        }
+        document.getElementById('ex1-sol').style.display = 'none';
+        refresh();
+    }
+
+    function genEx2() {
+    const type = rnd(1, 3); // 1: Division, 2: Puissance, 3: Mixte
+    let stmt = "", sol = "", result = "";
+
+    // Utilitaire pour mettre les nombres négatifs entre parenthèses après un opérateur
+    const fmtP = (n) => n < 0 ? `(${n})` : `${n}`;
+
+    // Outils de calcul complexe interne
+    const cMult = (r1, i1, r2, i2) => ({ re: r1 * r2 - i1 * i2, im: r1 * i2 + i1 * r2 });
+    const cPow = (r, i, n) => {
+        let res = { re: r, im: i };
+        for (let j = 1; j < n; j++) { res = cMult(res.re, res.im, r, i); }
+        return res;
+    };
+
+    if (type === 1) { // --- DIVISION ---
+        const a = rndNoZero(-5, 5), b = rndNoZero(-5, 5), c = rndNoZero(-4, 4), d = rndNoZero(-4, 4);
+        stmt = `z = \\dfrac{${a} ${fmtSign(b)}i}{${c} ${fmtSign(d)}i}`;
+        
+        const den = c * c + d * d;
+        const conjD = -d; // Partie imaginaire du conjugué
+        const num = cMult(a, b, c, conjD);
+        
+        sol = `<strong>Étape 1 : Multiplier par le conjugué</strong><br>` +
+              `Pour supprimer le $i$ au dénominateur, on multiplie "en haut et en bas" par le conjugué du bas : $(${c} ${fmtSign(conjD)}i)$.<br>` +
+              `$z = \\dfrac{(${a} ${fmtSign(b)}i) \\times (${c} ${fmtSign(conjD)}i)}{(${c} ${fmtSign(d)}i) \\times (${c} ${fmtSign(conjD)}i)}$<br><br>` +
+              `<strong>Étape 2 : Calcul du dénominateur (le bas)</strong><br>` +
+              `On utilise la règle $(A+Bi)(A-Bi) = A^2 + B^2$.<br>` +
+              `Bas $= ${c}^2 + (${fmtP(d)})^2 = ${c*c} + ${d*d} = ${den}$.<br><br>` +
+              `<strong>Étape 3 : Développement du numérateur (le haut)</strong><br>` +
+              `On distribue chaque terme : <br>` +
+              `$Haut = (${a} \\times ${fmtP(c)}) + (${a} \\times ${fmtP(conjD)}i) + (${b}i \\times ${fmtP(c)}) + (${b}i \\times ${fmtP(conjD)}i)$<br>` +
+              `$Haut = ${a*c} ${fmtSign(a*conjD)}i ${fmtSign(b*c)}i ${fmtSign(b*conjD)}i^2$<br>` +
+              `Comme $i^2 = -1$, le dernier terme $(${fmtSign(b*conjD)}i^2)$ devient $ ${fmtSign(-b*conjD, true)} $.<br>` +
+              `$Haut = (${a*c} ${fmtSign(-b*conjD)}) + (${a*conjD} ${fmtSign(b*c)})i = ${num.re} ${fmtSign(num.im)}i$.`;
+
+        result = `${fmtFrac(num.re, den)} ${num.im >= 0 ? '+' : '-'} ${fmtFrac(Math.abs(num.im), den)}i`;
+
+    } else if (type === 2) { // --- PUISSANCE ---
+        const a = rndNoZero(-3, 3), b = rndNoZero(-2, 2), n = rnd(2, 3);
+        stmt = `z = (${a} ${fmtSign(b)}i)^{${n}}`;
+        const res = cPow(a, b, n);
+
+        if (n === 2) {
+            sol = `<strong>Utilisation de l'identité remarquable</strong><br>` +
+                  `On utilise $(A+B)^2 = A^2 + 2AB + B^2$ avec $A=${a}$ et $B=${b}i$.<br>` +
+                  `$z = (${a})^2 + 2 \\times ${fmtP(a)} \\times ${fmtP(b)}i + (${fmtP(b)}i)^2$<br>` +
+                  `$z = ${a*a} ${fmtSign(2*a*b)}i + (${b*b}i^2)$<br>` +
+                  `Comme $i^2 = -1$, alors $(${b*b}i^2)$ devient $-${b*b}$.<br>` +
+                  `$z = ${a*a} - ${b*b} ${fmtSign(2*a*b)}i = ${res.re} ${fmtSign(res.im)}i$.`;
+        } else {
+            sol = `<strong>Développement étape par étape</strong><br>` +
+                  `Il faut multiplier $(${a} ${fmtSign(b)}i)$ par lui-même ${n} fois.`;
+        }
+        result = `${fmtSign(res.re, true)} ${fmtSign(res.im)}i`;
+
+    } else { // --- MIXTE ---
+        const a = rndNoZero(-2, 2), b = rndNoZero(-2, 2), c = rndNoZero(-2, 2), d = rndNoZero(-2, 2);
+        stmt = `z = \\dfrac{(${a} ${fmtSign(b)}i)^2}{${c} ${fmtSign(d)}i}`;
+        
+        const z1sq = cPow(a, b, 2);
+        const denFinal = c*c + d*d;
+        const conjD = -d;
+        const numFinal = cMult(z1sq.re, z1sq.im, c, conjD);
+
+        sol = `<strong>Étape 1 : Calculer la puissance au numérateur</strong><br>` +
+              `$(${a} ${fmtSign(b)}i)^2 = ${a}^2 + 2\\times ${fmtP(a)} \\times ${fmtP(b)}i + (${fmtP(b)}i)^2 = ${z1sq.re} ${fmtSign(z1sq.im)}i$.<br><br>` +
+              `<strong>Étape 2 : Effectuer la division</strong><br>` +
+              `On multiplie par le conjugué $(${c} ${fmtSign(conjD)}i)$...<br>` +
+              `<strong>Étape 3 : Développement du numérateur</strong><br>` +
+              `$Haut = (${z1sq.re} \\times ${fmtP(c)}) + (${z1sq.re} \\times ${fmtP(conjD)}i) + (${z1sq.im}i \\times ${fmtP(c)}) + (${z1sq.im}i \\times ${fmtP(conjD)}i)$<br>` +
+              `$Haut = ${numFinal.re} ${fmtSign(numFinal.im)}i$.`;
+        
+        result = `${fmtFrac(numFinal.re, denFinal)} ${numFinal.im >= 0 ? '+' : '-'} ${fmtFrac(Math.abs(numFinal.im), denFinal)}i`;
+    }
+
+    
+
+    document.getElementById('ex2-stmt').innerHTML = `\\[ ${stmt} \\]`;
+    document.getElementById('ex2-sol').innerHTML = `
+        <div class="step" style="line-height: 1.8; border-left: 3px solid #3498db; padding-left: 15px;">${sol}</div> 
+        <div style="margin-top:20px; padding: 10px; background: #e8f8f5; border-radius: 5px; color:#16a085; font-weight:bold; font-size: 1.1em; text-align: center;">
+            Conclusion : $z = ${result}$
+        </div>`;
+    document.getElementById('ex2-sol').style.display = 'none';
+    refresh();
+}
+
+    function genEx3() {
+    // Coefficients entiers pour l'équation (a + bi)z = c + di
+    const a = rndNoZero(-10, 10), b = rndNoZero(-10, 10);
+    const c = rndNoZero(-10, 10), d = rndNoZero(-10, 10);
+    
+    // Énoncé : (a + bi)z = c + di
+    const stmt = `(${a} ${fmtSign(b)}i)z = ${c} ${fmtSign(d)}i`;
+    
+    // Calcul de la solution z = (c + di) / (a + bi)
+    const den = a * a + b * b;
+    const numRe = c * a + d * b;
+    const numIm = d * a - c * b;
+    
+    let sol = `Il s'agit d'une équation du premier degré de la forme $Az = B$. <br>` +
+              `On isole $z$ : $z = \\dfrac{${c} ${fmtSign(d)}i}{${a} ${fmtSign(b)}i}$. <br>` +
+              `On multiplie par le conjugué du dénominateur $(${a} ${fmtSign(-b)}i)$ : <br>` +
+              `Dénominateur : $${a}^2 + (${b})^2 = ${den}$. <br>` +
+              `Numérateur : $(${c} ${fmtSign(d)}i)(${a} ${fmtSign(-b)}i) = ${numRe} ${fmtSign(numIm)}i$.`;
+
+    // Simplification des fractions
+    const part1 = fmtFrac(numRe, den);
+    const part2 = fmtFrac(numIm, den);
+    
+    // Formatage propre du résultat final (gestion du i et des signes)
+    let finalZ = "";
+    if (part1 !== "0") finalZ += part1;
+    
+    if (part2 !== "0") {
+        let imTerm = "";
+        const absPart2 = part2.startsWith('-') ? part2.substring(1) : part2;
+        const sign = part2.startsWith('-') ? " - " : (part1 !== "0" ? " + " : "");
+        
+        imTerm = absPart2 === "1" ? "i" : absPart2 + "i";
+        finalZ += sign + imTerm;
+    }
+    if (finalZ === "") finalZ = "0";
+
+    document.getElementById('ex3-stmt').innerHTML = ` \\[ ${stmt} \\]`;
+    document.getElementById('ex3-sol').innerHTML = `
+        <div class="step">${sol}</div> 
+        <div style="margin-top:10px; color:var(--success); font-weight:bold;">
+            Solution : $z = ${finalZ}$
+        </div>`;
+    document.getElementById('ex3-sol').style.display = 'none';
+    refresh();
+}
+
+    function genEx4() {
+    // Coefficients aléatoires entre -15 et 15
+    const a = rndNoZero(-15, 15);
+    const b = rnd(-15, 15);
+    const c = rnd(-15, 15);
+    
+    // Construction de la chaîne pour az^2
+    let aStr = "";
+    if (a === 1) aStr = "z^2";
+    else if (a === -1) aStr = "-z^2";
+    else aStr = `${a}z^2`;
+
+    // Énoncé : az^2 + bz + c = 0
+    const stmt = `${aStr} ${fmtSign(b,false)}z ${fmtSign(c,false)} = 0`;
+    
+    // Éléments de la forme canonique : 
+    // a(z + b/2a)^2 = (b^2 - 4ac) / 4a  => (z + b/2a)^2 = (b^2 - 4ac) / 4a^2
+    const delta = b * b - 4 * a * c;
+    const denK = 4 * a * a;
+    
+    const absInsideFrac = fmtFrac(Math.abs(b), 2 * Math.abs(a));
+    const signInside = (b / (2 * a)) >= 0 ? "+" : "-";
+    const kFrac = fmtFrac(delta, denK);
+
+    let sol = `On utilise la complétion du carré (forme canonique) : <br>` +
+              `$${aStr} ${fmtSign(b)}z = ${fmtSign(-c, true)}$ <br>`;
+    
+    // Étape de factorisation par a si a != 1
+    if (a !== 1 && a !== -1) {
+        sol += `$${a}\\left(z^2 ${fmtFrac(b, a)}z\\right) = ${-c}$ <br>`;
+    } else if (a === -1) {
+        sol += `$-\\left(z^2 ${fmtSign(-b, true)}z\\right) = ${-c}$ <br>`;
+    }
+    
+    sol += `$${a}\\left[\\left(z ${signInside} ${absInsideFrac}\\right)^2 - \\left(${absInsideFrac}\\right)^2\\right] = ${-c}$ <br>` +
+           `$\\left(z ${signInside} ${absInsideFrac}\\right)^2 = ${kFrac}$.`;
+
+    
+
+    let finalS = "";
+    const termReal = fmtFrac(-b, 2 * a);
+    const denRoot = 2 * Math.abs(a);
+
+    if (delta === 0) {
+        finalS = `z = ${termReal}`;
+    } else if (delta > 0) {
+        // Solutions réelles
+        const root = fmtSqrt(delta);
+        const termRoot = `\\dfrac{${root}}{${denRoot}}`;
+        finalS = `z = ${termReal} + ${termRoot} \\text{ ou } z = ${termReal} - ${termRoot}`;
+    } else {
+        // Solutions complexes
+        const absDelta = Math.abs(delta);
+        const root = fmtSqrt(absDelta);
+        const rootStr = (root === "1") ? "i" : root + "i";
+        const termRoot = `\\dfrac{${rootStr}}{${denRoot}}`;
+        finalS = `z = ${termReal} + ${termRoot} \\text{ ou } z = ${termReal} - ${termRoot}`;
+    }
+
+    document.getElementById('ex4-stmt').innerHTML = `\\[ ${stmt} \\]`;
+    document.getElementById('ex4-sol').innerHTML = `
+        <div class="step">${sol}</div> 
+        <div style="margin-top:15px; color:var(--success); font-weight:bold; font-size:1.1em;">
+            Solutions exactes : $${finalS}$
+        </div>`;
+    
+    document.getElementById('ex4-sol').style.display = 'none';
+    refresh();
+}
+
+    function genEx5() {
+    const varName = rnd(1, 2) === 1 ? 'x' : 'y'; 
+    const a = rndNoZero(-10, 10), b = rndNoZero(-10, 10), c = rndNoZero(-10, 10), d = rndNoZero(-10, 10);
+    const type = rnd(1, 4); 
+    const mode = rnd(1, 2); // 1: Réel, 2: Imaginaire pur
+    const targetStr = mode === 1 ? 'un réel' : 'un imaginaire pur';
+    
+    let stmt = "", sol = "", finalVal = "";
+
+    switch (type) {
+        case 1: // SOMME
+            stmt = `A = (${fmtSign(a, true)}${varName} ${fmtSign(b)}i) + (${fmtSign(c, true)} ${fmtSign(d)}${varName}i)`;
+            if (mode === 1) { // Im = 0 -> d*var + b = 0
+                finalVal = fmtFrac(-b, d);
+                sol = `On regroupe les termes : $A = (${fmtSign(a, true)}${varName} ${fmtSign(c)}) + i(${fmtSign(d, true)}${varName} ${fmtSign(b)})$. <br> $A \\in \\mathbb{R} \\iff Im(A)=0 \\iff ${fmtSign(d, true)}${varName}${fmtSign(b)} = 0$.`;
+            } else { // Re = 0 -> a*var + c = 0
+                finalVal = fmtFrac(-c, a);
+                sol = `On regroupe les termes : $A = (${fmtSign(a, true)}${varName} ${fmtSign(c)}) + i(${fmtSign(d, true)}${varName} ${fmtSign(b)})$. <br> $A \\in i\\mathbb{R} \\iff Re(A)=0 \\iff ${fmtSign(a, true)}${varName}${fmtSign(c)} = 0$.`;
+            }
+            break;
+
+        case 2: // PRODUIT
+            stmt = `A = (${varName} ${fmtSign(a)}i)(${fmtSign(b, true)} ${fmtSign(c)}i)`;
+            if (mode === 1) { // Im = 0 -> c*var + a*b = 0
+                finalVal = fmtFrac(-a * b, c);
+                sol = `Développement : $A = (${fmtSign(b, true)}${varName} ${fmtSign(-a * c, false)}) + i(${fmtSign(c, true)}${varName} ${fmtSign(a * b,false)})$. <br> $A \\in \\mathbb{R} \\iff Im(A)=0 \\iff ${fmtSign(c, true)}${varName}${fmtSign(a * b,false)} = 0$.`;
+            } else { // Re = 0 -> b*var - a*c = 0
+                finalVal = fmtFrac(a * c, b);
+                sol = `Développement : $A = (${fmtSign(b, true)}${varName} ${fmtSign(-a * c, false)})  + i(${fmtSign(c, true)}${varName} ${fmtSign(a * b,false)})$. <br> $A \\in i\\mathbb{R} \\iff Re(A)=0 \\iff ${fmtSign(b, true)}${varName}${fmtSign(-a * c, false)} = 0$.`;
+            }
+            break;
+
+        case 3: // QUOTIENT
+            stmt = `A = \\dfrac{${varName} ${fmtSign(a)}i}{${fmtSign(b, true)} ${fmtSign(c)}i}`;
+            if (mode === 1) { // Im(\\text{Numérateur}) = 0 -> a*b - c*var = 0
+                finalVal = fmtFrac(a * b, c);
+                sol = `On multiplie par le conjugué $(${fmtSign(b, true)} ${fmtSign(-c,false)}i)$. <br> Numérateur : $(${fmtSign(b, true)}${varName} ${fmtSign(a * c,false)}) + i(${fmtSign(a * b, true)} ${fmtSign(-c, false)}${varName})$. <br> $A \\in \\mathbb{R} \\iff Im(\\text{Numérateur})=0 \\iff ${fmtSign(a * b, true)}${fmtSign(-c, false)}${varName} = 0$.`;
+            } else { // Re(\\text{Numérateur}) = 0 -> b*var + a*c = 0
+                finalVal = fmtFrac(-a * c, b);
+                sol = `Numérateur après conjugué : $(${fmtSign(b, true)}${varName} ${fmtSign(a * c, false)}) + i(${fmtSign(a * b,true)} ${fmtSign(-c, false)}${varName})$. <br> $A \\in i\\mathbb{R} \\iff Re(\\text{Numérateur})=0 \\iff ${fmtSign(b, true)}${varName}${fmtSign(a * c, false)} = 0$.`;
+            }
+            break;
+
+        case 4: // PUISSANCE
+            stmt = `A = (${varName} ${fmtSign(a)} ${fmtSign(b)}i)^2`;
+            if (mode === 1) { // Im = 0 -> var + a = 0
+                finalVal = fmtFrac(-a, 1);
+                sol = `Développement : $A = (${varName} ${fmtSign(a)})^2 - ${b * b} + 2i(${b})(${varName} ${fmtSign(a)})$. <br> $A \\in \\mathbb{R} \\iff Im(A)=0 \\iff ${varName} ${fmtSign(a)} = 0$.`;
+            } else { // Re = 0 -> (var+a)^2 = b^2
+                let x1 = -a + Math.abs(b), x2 = -a - Math.abs(b);
+                finalVal = `${x1} \\text{ ou } ${varName} = ${x2}`; 
+                sol = `$A \\in i\\mathbb{R} \\iff Re(A)=0 \\iff (${varName} ${fmtSign(a)})^2 - ${b * b} = 0$. <br> Soit $(${varName} ${fmtSign(a)})^2 = ${b * b}$.`;
+            }
+            break;
+    }
+
+    document.getElementById('ex5-stmt').innerHTML = `
+        <div style="display: flex; flex-direction: column; gap: 10px; align-items: center; text-align: center;">
+            <p>Déterminer le réel $${varName}$ pour que :</p>
+            <div style="font-size: 1em; padding: 10px 0;">\\[ ${stmt} \\]</div>
+            <p>soit ${targetStr}.</p>
+        </div>
+    `;
+    
+    document.getElementById('ex5-sol').innerHTML = `
+        <div class="step">${sol}</div> 
+        <div style="font-size: 1em; margin-top: 15px; color: #27ae60; font-weight: bold;">
+            Résultat exact : $${varName} = ${finalVal}$
+        </div>`;
+    document.getElementById('ex5-sol').style.display = 'none';
+    refresh();
+}
+
+    function genEx6() {
+    // Génération d'un exposant aléatoire entre 10 et 150
+    const n = rnd(10, 150);
+    
+    // Calcul du quotient et du reste sans utiliser le modulo (%)
+    const q = Math.floor(n / 3);
+    const r = n - (3 * q); // Reste de la division euclidienne
+    
+    let resStr = "";
+    let finalVal = "";
+    
+    // Détermination du résultat selon le reste (0, 1 ou 2)
+    if (r === 0) {
+        resStr = "1";
+        finalVal = "1";
+    } else if (r === 1) {
+        resStr = "j";
+        finalVal = "-\\dfrac{1}{2} + i\\dfrac{\\sqrt{3}}{2}";
+    } else {
+        resStr = "j^2";
+        finalVal = "-\\dfrac{1}{2} - i\\dfrac{\\sqrt{3}}{2}";
+    }
+
+    const stmt = `j^{${n}}`;
+    
+    // Rédaction de la solution par division euclidienne
+    const sol = `On utilise la propriété fondamentale : $j^3 = 1$. <br>` +
+                `On décompose l'exposant $n = ${n}$ par la division euclidienne par $3$ : <br>` +
+                `$${n} = 3 \\times ${q} + ${r}$. <br>` +
+                `On peut alors écrire : <br>` +
+                `$j^{${n}} = j^{3 \\times ${q} + ${r}} = (j^3)^{${q}} \\times j^{${r}}$. <br>` +
+                `Comme $j^3 = 1$, on obtient : $j^{${n}} = 1^{${q}} \\times j^{${r}} = j^{${r}}$.`;
+
+    document.getElementById('ex6-stmt').innerHTML = `Simplifier l'expression suivante : \\[ ${stmt} \\]`;
+    
+    document.getElementById('ex6-sol').innerHTML = `
+        <div class="step">${sol}</div> 
+        <div style="margin-top:10px; color:var(--success); font-weight:bold;">
+            Résultat final : $j^{${n}} = ${resStr} = ${finalVal}$
+        </div>`;
+    
+    document.getElementById('ex6-sol').style.display = 'none';
+    refresh(); // Mise à jour de MathJax
+}
+
+    // --- LOGIQUE MODAL ET DRAG ---
+    const modal = document.getElementById("copyrightModal");
+    const btn = document.getElementById("copyrightBtn");
+    const span = document.querySelector(".close-modal");
+    const modalContent = document.querySelector(".modal-content");
+    const modalHeader = modalContent.querySelector("h2");
+
+    btn.onclick = (e) => { e.stopPropagation(); modal.style.display = "block"; };
+    span.onclick = () => modal.style.display = "none";
+    window.onclick = (e) => { if (e.target == modal) modal.style.display = "none"; };
+
+    let isDragging = false, offsetX, offsetY;
+    modalHeader.onmousedown = (e) => {
+        isDragging = true; const r = modalContent.getBoundingClientRect();
+        offsetX = e.clientX - r.left; offsetY = e.clientY - r.top;
+        modalHeader.style.cursor = "grabbing";
+    };
+    document.onmousemove = (e) => {
+        if (!isDragging) return;
+        modalContent.style.transform = "none"; modalContent.style.margin = "0";
+        modalContent.style.left = (e.clientX - offsetX) + "px"; modalContent.style.top = (e.clientY - offsetY) + "px";
+    };
+    document.onmouseup = () => { isDragging = false; modalHeader.style.cursor = "move"; };
+
+
+    window.onload = () => { genEx1(); genEx2(); genEx3(); genEx4(); genEx5(); genEx6(); };
+</script>
+
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h079","r18","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

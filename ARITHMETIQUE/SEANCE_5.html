@@ -1,0 +1,763 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S5 : Équations Diophantiennes Linéaires (ax + by = c)</title>
+    
+    <script type="text/javascript" id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <script>
+        // Configuration MathJax, standard pour toutes les séances
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']], // Délimiteurs inline $...$ et \(...\)
+                displayMath: [['$$', '$$'], ['\\[', '\\]']] // Délimiteurs display $$...$$ et \[...\]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+    </script>
+
+    <style>
+        /* CHARTE GRAPHIQUE FONDAMENTALE */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            line-height: 1.6;
+            margin: 0 auto;
+            max-width: 900px;
+            padding: 20px;
+            color: #333;
+            background-color: #f4f7f6; 
+        }
+        h1, h2, h3 {
+            font-family: Arial, sans-serif;
+            color: #004d99; /* Bleu foncé */
+            border-bottom: 2px solid #004d99;
+            padding-bottom: 5px;
+            margin-top: 25px;
+        }
+        h1 { font-size: 2em; text-align: center; border-bottom: 3px double #004d99; }
+        h2 { font-size: 1.5em; }
+        h3 { font-size: 1.2em; border-bottom: 1px solid #ccc; }
+
+        .section-box, .question-box {
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.05);
+        }
+
+        .course-box {
+            background-color: #e6f7ff; /* Bleu très clair */
+            border-left: 5px solid #004d99;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .exercice-title {
+            color: #cc5200; /* Orange/Rouge */
+            border-bottom: 1px solid #cc5200;
+        }
+        
+        /* Styles pour les boutons d'aide/solution */
+        .help-buttons {
+            margin-top: 15px;
+            text-align: right;
+        }
+        .help-button-action, .btn-generation {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 0.9em;
+            transition: background-color 0.3s;
+        }
+        .btn-indication {
+            background-color: #ffcc00; /* Jaune */
+            color: #333;
+        }
+        .btn-solution {
+            background-color: #33cc33; /* Vert */
+            color: white;
+        }
+        .btn-generation {
+            background-color: #0066cc; /* Bleu clair */
+            color: white;
+        }
+        .help-content {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            display: none; /* Caché par défaut */
+        }
+        .help-indication {
+            background-color: #fffacd; /* Jaune pâle */
+            border: 1px dashed #ffcc00;
+            font-style: italic;
+        }
+        .help-solution {
+            background-color: #e5ffe5; /* Vert très pâle */
+            border: 1px dashed #33cc33;
+            font-style: normal; /* Normal pour la correction détaillée */
+        }
+        .diophantine-eq {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #004d99;
+            text-align: center;
+            margin: 10px 0;
+        }
+        /* STYLE POUR LA RÉPONSE FINALE */
+        .final-answer-box {
+            font-size: 1.1em;
+            font-weight: bold;
+            padding: 10px;
+            margin-top: 10px;
+            border: 2px solid;
+            border-radius: 5px;
+        }
+        .success {
+            border-color: #33cc33;
+            background-color: #e5ffe5;
+            color: #008000;
+        }
+        .failure {
+            border-color: #cc5200;
+            background-color: #fff4e5;
+            color: #cc5200;
+        }
+    </style>
+</head>
+<body>
+	<a href="https://ldv78100ym-hub.github.io/HOME/" target="_blank" style="text-decoration: none;">
+            <button
+                style="padding: 10px 20px; font-size: 1em; cursor: pointer; border: none; border-radius: 5px; background-color: #5bc0de; color: white;">
+                Autres chapitres 📚
+            </button>
+        </a>
+
+    <h1>S5 : Équations Diophantiennes Linéaires 📐</h1>
+
+    <div class="section-box">
+        <h2>I. Cours : L'Équation $ax + by = c$</h2>
+        <div class="course-box">
+            <h3>1. Condition d'Existence des Solutions</h3>
+            <p>L'équation diophantienne linéaire d'inconnues entières $(x, y)$ est de la forme :</p>
+            $$\text{(E) : } ax + by = c$$
+            <p>où $a$, $b$, et $c$ sont des entiers relatifs donnés.</p>
+            <p><strong>Théorème (Condition de résolution) :</strong> L'équation (E) admet des solutions entières si et seulement si le PGCD de $a$ et $b$ divise $c$.</p>
+            <p>En d'autres termes, si $d = \text{PGCD}(a, b)$, l'équation n'a de solution que si $c$ est un multiple de $d$ (c'est-à-dire si $c \equiv 0 \pmod{d}$).</p>
+
+            <h3>2. Recherche des Solutions</h3>
+            <ol>
+                <li><strong>Recherche d'une solution particulière $(x_0, y_0)$ :</strong>
+                    <ul>
+                        <li>On applique l'algorithme d'Euclide étendu à $a$ et $b$ pour trouver $u$ et $v$ tels que $au + bv = d$ (Théorème de Bézout). </strong>$d$ est le PGCD$(a, b)$</strong>.</li>
+                        <li>Comme $d$ divise $c$, on a $c = dk$ pour un certain entier $k$.</li>
+                        <li>On multiplie l'égalité de Bézout par $k$: $a(uk) + b(vk) = dk = c$.</li>
+                        <li>La solution particulière est alors $(x_0 = uk, y_0 = vk)$.</li>
+                    </ul>
+                </li>
+                <li><strong>Détermination de la solution générale :</strong>
+                    <ul>
+                        <li>Les solutions générales sont données par :
+                            $$x = x_0 + k b' \quad \text{et} \quad y = y_0 - k a', \quad k \in \mathbb{Z}$$
+                            où $a' = \dfrac{a}{\text{PGCD}(a, b)}$ et $b' = \dfrac{b}{\text{PGCD}(a, b)}$.
+                    </ul>
+                </li>
+            </ol>
+        </div>
+    </div>
+
+    <h3 class="exercice-title">Exercice 1 : Application Directe de la Méthode (Dynamique)</h3>
+    <div id="container-ex1" class="question-box">
+        <p id="ex1-question">Résoudre dans $\mathbb{Z}^2$ l'équation diophantienne : <span class="diophantinen-eq" id="diophantine-equation">Chargement...</span></p>
+        
+        <div class="help-buttons">
+            <button onclick="toggleHelp(this, 'help-ex1-ind1', 'Indication')" class="btn-indication help-button-action" data-content-id="help-ex1-ind1">Indication</button>
+            <button onclick="toggleHelp(this, 'help-ex1-sol1', 'Solution (Complète)')" class="btn-solution help-button-action" data-content-id="help-ex1-sol1">Solution (Complète)</button>
+            <button onclick="generateNewDiophantineProblem()" class="btn-generation">Générer un nouvel exercice</button>
+        </div>
+        
+        <div id="help-ex1-ind1" class="help-content help-indication">
+            <strong>Étape 1 :</strong> Calculer $\text{PGCD}(a, b)$. Vérifier qu'il divise $c$.<br>
+            <strong>Étape 2 :</strong> Utiliser l'algorithme d'Euclide étendu pour trouver $u, v$ tels que $au + bv = \text{PGCD}(a, b)$.<br>
+            <strong>Étape 3 :</strong> Déduire une solution particulière $(x_0, y_0)$ en multipliant par le bon facteur.<br>
+            <strong>Étape 4 :</strong> Écrire l'ensemble des solutions générales.
+        </div>
+        <div id="help-ex1-sol1" class="help-content help-solution">
+            <p id="ex1-solution-content">Solution détaillée (Calcul en cours...)</p>
+        </div>
+    </div>
+    
+    <h3 class="exercice-title">Exercice 2 : Équations sans Solution (Statique)</h3>
+    <div id="container-ex2" class="question-box">
+        <p id="ex2-question">Montrer que l'équation <span id="ex2-equation" class="diophantinen-eq">Chargement...</span> n'admet pas de solution dans $\mathbb{Z}^2$.</p>
+        
+        <div class="help-buttons">
+            <button onclick="toggleHelp(this, 'help-ex2-sol1', 'Solution')" class="btn-solution help-button-action" data-content-id="help-ex2-sol1">Solution</button>
+            <button onclick="generateNonSolvableProblem()" class="btn-generation">Générer un nouvel exercice</button>
+        </div>
+        
+        <div id="help-ex2-sol1" class="help-content help-solution">
+            <p id="ex2-solution-content">Solution détaillée (Calcul en cours...)</p>
+        </div>
+    </div>
+
+    <h3 class="exercice-title">Exercice 3 : Application et Contraintes (Difficile et Dynamique)</h3>
+    <div id="container-ex3" class="question-box">
+        <p id="ex3-question-text">Un marchand doit transporter exactement <strong id="ex3-weight">Chargement...</strong> de marchandises. Il dispose de sacs de <strong id="ex3-sacA">Chargement...</strong> et de sacs de <strong id="ex3-sacB">Chargement...</strong>.</p>
+        <ol id="ex3-question-list">
+            </ol>
+        
+        <div class="help-buttons">
+            <button onclick="toggleHelp(this, 'help-ex3-ind1', 'Indication')" class="btn-indication help-button-action" data-content-id="help-ex3-ind1">Indication</button>
+            <button onclick="toggleHelp(this, 'help-ex3-sol1', 'Solution (Détaillée)')" class="btn-solution help-button-action" data-content-id="help-ex3-sol1">Solution (Détaillée)</button>
+            <button onclick="generateNewContrainedProblem()" class="btn-generation">Générer un nouvel exercice</button>
+        </div>
+        
+        <div id="help-ex3-ind1" class="help-content help-indication">
+            <p id="ex3-indication-content"><strong>Indication :</strong> L'équation est $ax + by = c$. La solution générale est $\mathcal{S} = \{(x_0 + k \cdot b', y_0 - k \cdot a') \mid k \in \mathbb{Z} \}$. Déterminez la plage de valeurs de $k$ pour que $x \geq 0$ et $y \geq 0$.</p>
+        </div>
+        <div id="help-ex3-sol1" class="help-content help-solution">
+            <p id="ex3-solution-content">Solution détaillée (Calcul en cours...)</p>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 50px;">
+        <button id="show-auteur-btn" onclick="toggleDisclaimer()" 
+            style="padding: 10px 20px; font-size: 1em; cursor: pointer; border: none; border-radius: 5px; background-color: #333; color: white;">
+            Auteur et Droits d'Auteur
+        </button>
+    </div>
+
+    <div id="disclaimer-content" style="margin-top: 20px; padding: 20px; border: 1px solid #ddd; border-radius: 5px; background-color: #fff; display: none;">
+        <h3>Droits d'Auteur et Source</h3>
+            <p><strong>Auteur du problème :</strong> Yann Merdy</p>
+            <p><strong>Droits d'Auteur et Utilisation :</strong></p>
+            <p>Ce contenu, y compris l'énoncé, les solutions et le code interactif, est protégé par les droits d'auteur. <strong>Toute utilisation à des fins commerciales, y compris la revente, la distribution ou l'intégration dans des produits commerciaux, est strictement interdite sans autorisation écrite explicite de l'auteur.</strong></p>
+    </div>
+
+    <script>
+        // --- NOUVELLE FONCTION POUR DROITS D'AUTEUR (Identique à S1) ---
+        function toggleDisclaimer() {
+            const disclaimer = document.getElementById('disclaimer-content');
+            const button = document.getElementById('show-auteur-btn');
+            const isVisible = disclaimer.style.display === 'block';
+
+            if (isVisible) {
+                disclaimer.style.display = 'none';
+                button.textContent = 'Auteur et Droits d\'Auteur';
+                button.style.backgroundColor = '#333';
+            } else {
+                disclaimer.style.display = 'block';
+                button.textContent = 'Masquer les Droits d\'Auteur';
+                button.style.backgroundColor = '#dc3545';
+            }
+        }
+        // --- Fin NOUVELLE FONCTION ---
+        
+        // --- FONCTIONS UTILITAIRES MATHÉMATIQUES (PGCD, Bézout & Fibonacci) ---
+        
+        /**
+         * Génère un entier aléatoire entre min et max (inclus).
+         */
+        function getRandomInt(min, max) {
+            min = Math.ceil(min);
+            max = Math.floor(max);
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+
+        /**
+         * Calcule le PGCD de deux nombres.
+         */
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b) {
+                [a, b] = [b, a % b];
+            }
+            return a;
+        }
+
+        /**
+         * Algorithme d'Euclide Étendu (donne les coefficients de Bézout)
+         * Renvoie { g: PGCD(a,b), u: coeff_a, v: coeff_b } tel que a*u + b*v = g
+         */
+        function extendedEuclidean(a, b) {
+            let u = 1, v = 0, u1 = 0, v1 = 1;
+            let a_init = a, b_init = b;
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b) {
+                const q = Math.floor(a / b);
+                [a, b] = [b, a % b];
+                [u, u1] = [u1, u - q * u1];
+                [v, v1] = [v1, v - q * v1];
+            }
+            // Correction de signe si l'entrée était négative
+            if (a_init < 0) u = -u;
+            if (b_init < 0) v = -v;
+            return { g: a, u: u, v: v };
+        }
+        
+        // Fonction générique pour afficher/masquer l'aide/solution
+        function toggleHelp(button, contentId, originalText) {
+            const content = document.getElementById(contentId);
+            const container = button.closest('.question-box');
+            
+            // Masquer tout contenu d'aide dans le même conteneur sauf celui qui est cliqué
+            container.querySelectorAll('.help-content').forEach(el => {
+                if (el.id !== contentId && el.style.display !== 'none') {
+                    el.style.display = 'none';
+                }
+            });
+            // Réinitialiser les boutons des autres aides (Indication / Solution)
+            container.querySelectorAll('.help-button-action').forEach(btn => {
+                if (btn !== button && btn.textContent !== btn.getAttribute('data-content-id').includes('sol') ? 'Solution' : 'Indication') {
+                    btn.textContent = btn.getAttribute('data-content-id').includes('sol') ? 'Solution (Complète)' : 'Indication';
+                    btn.style.backgroundColor = btn.classList.contains('btn-solution') ? '#33cc33' : '#ffcc00';
+                }
+            });
+
+            if (content.style.display === 'block') {
+                content.style.display = 'none';
+                button.textContent = originalText;
+                button.style.backgroundColor = button.classList.contains('btn-solution') ? '#33cc33' : '#ffcc00';
+            } else {
+                content.style.display = 'block';
+                button.textContent = `Masquer ${originalText}`;
+                button.style.backgroundColor = button.classList.contains('btn-solution') ? '#cc0000' : '#d1a400';
+            }
+        }
+
+        // --- EXERCICE 1 : Génération Dynamique d'une Équation Diophantienne ---
+        function generateNewDiophantineProblem() {
+            // 1. Générer a et b premiers entre eux pour simplifier ou non
+            let a, b, d;
+            do {
+                a = getRandomInt(10, 40);
+                b = getRandomInt(10, 40);
+                d = gcd(a, b);
+            } while (d > 5 || a === b || a % b === 0 || b % a === 0); 
+            
+            // 2. Générer c, multiple de d
+            const k_c = getRandomInt(5, 30) * (Math.random() < 0.5 ? 1 : -1);
+            const c = d * k_c;
+
+            // 3. Afficher l'équation
+            const equationText = `\\(${a}x + ${b}y = ${c}\\)`;
+            document.getElementById('diophantine-equation').textContent = equationText;
+            
+            // 4. Calculer la solution détaillée
+            const euclideResult = extendedEuclidean(a, b);
+            const u = euclideResult.u;
+            const v = euclideResult.v;
+            
+            // Solution particulière (x0, y0)
+            const x0 = u * k_c;
+            const y0 = v * k_c;
+            
+            // Paramètres de la solution générale (a'=a/d, b'=b/d)
+            const a_prime = a / d;
+            const b_prime = b / d;
+
+            let solContent = `
+                <h3>Correction Détaillée : Cas Résoluble (L'équation : ${a}x + ${b}y = ${c})</h3>
+                <p><strong>1. Vérification de l'Existence :</strong></p>
+                <ul>
+                    <li>On calcule le Plus Grand Commun Diviseur (PGCD) : $\\text{PGCD}(${a}, ${b}) = \\mathbf{${d}}$.</li>
+                    <li>On vérifie si ce PGCD divise $${c}$ : $${c} = ${d} \\times (${k_c})$. Oui, la condition est remplie.</li>
+                </ul>
+                <p><strong>2. Solution Particulière $(x_0, y_0)$ :</strong></p>
+                <ul>
+                    <li>L'algorithme d'Euclide étendu donne la relation de Bézout pour le PGCD : $${a}(${u}) + ${b}(${v}) = ${d}$$.</li>
+                    <li>En multipliant par $k_c = ${k_c}$, on obtient la solution particulière : $${a}(${x0}) + ${b}(${y0}) = ${c}$$.</li>
+                </ul>
+                <p>Une solution particulière est $\\mathbf{x_0 = ${x0}}$ et $y_0 = ${y0}$.</p>
+                <p><strong>3. Solution générale :</strong></p>
+                <p>Les solutions $(x, y)$ vérifient $x = x_0 + k \\dfrac{b}{d}$ et $y = y_0 - k \\dfrac{a}{d}$.</p>
+                <p>Avec $b/d = ${b_prime}$ et $a/d = ${a_prime}$, l'ensemble des solutions est :</p>
+                $$\\mathcal{S} = \\{(${x0} + k \\cdot ${b_prime}, ${y0} - k \\cdot ${a_prime}) \\mid k \\in \\mathbb{Z} \\}$$
+            `;
+            document.getElementById('ex1-solution-content').innerHTML = solContent;
+            
+            // Masquer l'aide et réinitialiser le bouton lors de la génération
+            document.getElementById('help-ex1-ind1').style.display = 'none';
+            document.getElementById('help-ex1-sol1').style.display = 'none';
+            document.querySelector('#container-ex1 [data-content-id="help-ex1-ind1"]').textContent = 'Indication';
+            document.querySelector('#container-ex1 [data-content-id="help-ex1-ind1"]').style.backgroundColor = '#ffcc00';
+            document.querySelector('#container-ex1 [data-content-id="help-ex1-sol1"]').textContent = 'Solution (Complète)';
+            document.querySelector('#container-ex1 [data-content-id="help-ex1-sol1"]').style.backgroundColor = '#33cc33';
+
+            // Re-typeset de l'équation et de la solution
+            if (window.MathJax) {
+                MathJax.typeset([document.getElementById('diophantine-equation').parentNode, document.getElementById('ex1-solution-content')]);
+            }
+        }
+
+        // --- EXERCICE 2 : Génération Dynamique d'une Équation sans solution ---
+        function generateNonSolvableProblem() {
+            let a, b, d, c, r;
+            // 1. Générer a et b pour garantir PGCD(a,b) > 1
+            do {
+                a = getRandomInt(10, 40);
+                b = getRandomInt(10, 40);
+                d = gcd(a, b);
+            } while (d === 1 || a === b || a % b === 0 || b % a === 0); 
+            
+            // 2. Générer c non multiple de d
+            const k_c = getRandomInt(5, 30) * (Math.random() < 0.5 ? 1 : -1);
+            
+            // Pour garantir que c ne soit pas divisible par d, on ajoute un reste r non nul
+            // On veut c = d*k_c + r, avec 0 < r < d
+            r = getRandomInt(1, d - 1);
+            c = d * k_c + r;
+
+            // 3. Afficher l'équation
+            const equationText = `${a}x + ${b}y = ${c}`;
+            document.getElementById('ex2-equation').textContent = equationText;
+
+            // 4. Calculer la solution détaillée
+            let solContent = `
+                <h3>Correction Détaillée : Cas Non Résoluble (L'équation : ${a}x + ${b}y = ${c})</h3>
+                <p><strong>1. Modélisation :</strong></p>
+                <p>L'équation est : $${a}x + ${b}y = ${c}$</p>
+                <p><strong>2. Condition d'Existence des solutions :</strong></p>
+                <p>L'équation admet des solutions dans $\\mathbb{Z}^2$ si et seulement si $\\text{PGCD}(a, b)$ divise $c$.</p>
+                <p>On calcule $\\text{PGCD}(${a}, ${b}) = \\mathbf{${d}}$.</p>
+                <p>On effectue la division euclidienne de $c$ par $d$ :</p>
+                $$${c} = ${k_c} \\times ${d} + ${r}$$
+                <p>Le reste $\\mathbf{${r}}$ est non nul.</p>
+                <p>Par conséquent, $\\text{PGCD}(${a}, ${b}) = ${d}$ ne divise pas $${c}$. L'équation $\\mathbf{${a}x + ${b}y = ${c}}$ n'admet <strong>aucune</strong> solution dans $\\mathbb{Z}^2$.</p>
+            `;
+            document.getElementById('ex2-solution-content').innerHTML = solContent;
+            
+            // 5. Masquer l'aide et réinitialiser le bouton lors de la génération (pour éviter les chevauchements)
+            document.getElementById('help-ex2-sol1').style.display = 'none';
+            document.querySelector('#container-ex2 [data-content-id="help-ex2-sol1"]').textContent = 'Solution';
+            document.querySelector('#container-ex2 [data-content-id="help-ex2-sol1"]').style.backgroundColor = '#33cc33';
+
+            // 6. Assure le rendu MathJax
+            if (window.MathJax) {
+                MathJax.typeset([document.getElementById('ex2-equation').parentNode, document.getElementById('ex2-solution-content')]);
+            }
+        }
+
+        // --- EXERCICE 3 : Génération Dynamique d'un Problème avec Contraintes (CORRIGÉ) ---
+        function generateNewContrainedProblem() {
+            let a, b, c, d;
+
+            // 1. Générer a et b (PGCD > 1) et c (multiple du PGCD) pour garantir des solutions
+            do {
+                a = getRandomInt(5, 15);
+                b = getRandomInt(5, 15);
+                d = gcd(a, b);
+            } while (d === 1 || a === b || a % b === 0 || b % a === 0); 
+            
+            // Assurer que la solution non nulle est réaliste (c assez grand)
+            const k_c = getRandomInt(10, 30);
+            c = d * k_c; 
+
+            // 2. Afficher la question
+            document.getElementById('ex3-weight').textContent = c;
+            document.getElementById('ex3-sacA').textContent = a;
+            document.getElementById('ex3-sacB').textContent = b;
+
+            let questionListHTML = `
+                <li><strong>Modélisation :</strong> Écrire l'équation diophantienne linéaire modélisant le problème, où $x$ est le nombre de sacs de ${a} kg et $y$ est le nombre de sacs de ${b} kg.</li>
+                <li><strong>Résolution générale :</strong> Déterminer l'ensemble des solutions entières $(x, y)$ de cette équation.</li>
+                <li><strong>Contraintes :</strong> Déterminer l'ensemble des solutions positives ou nulles (c'est-à-dire avec $x \\geq 0$ et $y \\geq 0$)</li>
+                <li><strong>Minimisation :</strong> Si l'équation a des solutions positives, trouver le nombre <strong>minimum total de sacs</strong> que le marchand doit utiliser, en tenant compte des contraintes $x \\geq 0$ et $y \\geq 0$.</li>
+            `;
+
+            // Solution Calculation
+            const euclideResult = extendedEuclidean(a, b);
+            const u = euclideResult.u;
+            const v = euclideResult.v;
+            const k_c_calc = c / d; // Should be an integer
+
+            // Particular solution (x0, y0)
+            const x0 = u * k_c_calc;
+            const y0 = v * k_c_calc;
+
+            // General solution parameters (a'=a/d, b'=b/d)
+            const a_prime = a / d;
+            const b_prime = b / d;
+
+            // Constraint calculations (x >= 0 and y >= 0)
+            // x = x0 + k * b' >= 0  =>  k * b' >= -x0  => k >= -x0 / b'
+            const k_min_float = -x0 / b_prime;
+            // y = y0 - k * a' >= 0  =>  -k * a' >= -y0  => k * a' <= y0  => k <= y0 / a'
+            const k_max_float = y0 / a_prime;
+
+            const k_min_int = Math.ceil(k_min_float);
+            const k_max_int = Math.floor(k_max_float);
+
+            // Minimization S = x + y = (x0 + y0) + k*(b' - a')
+            let S_fixed = x0 + y0;
+            let S_k_coeff = b_prime - a_prime;
+            let k_optimal, S_min;
+            let x_min, y_min;
+            let finalAnswerBox = '';
+            let newIndicationContent = '';
+            
+            // Check if positive solutions exist
+            if (c % d === 0) { // Solvable Case
+                if (k_min_int > k_max_int) {
+                    // No positive solution exists (should be rare with the current parameter generation)
+                    S_min = 'N/A';
+                    x_min = 'N/A';
+                    y_min = 'N/A';
+                    finalAnswerBox = `<div class="final-answer-box failure">
+                        <p><strong>Conclusion :</strong> Il n'existe aucune combinaison de sacs $(x \geq 0, y \geq 0)$ pour transporter ${c} kg.</p>
+                    </div>`;
+                } else {
+                    // Positive solutions exist, find k_optimal for S_min
+                    
+                    if (S_k_coeff > 0) {
+                        // S(k) is increasing, so min S is at min k
+                        k_optimal = k_min_int;
+                    } else if (S_k_coeff < 0) {
+                        // S(k) is decreasing, so min S is at max k
+                        k_optimal = k_max_int;
+                    } else {
+                        // S(k) is constant (b' = a'), any k works
+                        k_optimal = k_min_int; 
+                    }
+                    
+                    S_min = S_fixed + k_optimal * S_k_coeff;
+                    x_min = x0 + k_optimal * b_prime;
+                    y_min = y0 - k_optimal * a_prime;
+                    
+                    finalAnswerBox = `<div class="final-answer-box success">
+                        <p><strong>Réponse Finale (Nombre minimum de sacs) :</strong></p>
+                        <p>Le nombre minimum de sacs est $\\mathbf{S_{min} = ${S_min}}$.</p>
+                        <p>Cela correspond à une combinaison de $\\mathbf{x = ${x_min}}$ sacs de \\(${a}\\) kg et $\\mathbf{y = ${y_min}}$ sacs de \\(${b} kg\\).</p>
+                    </div>`;
+                }
+
+                // Construction de la solution détaillée (Pédagogique)
+                solContent = `
+                    <h3>Correction Détaillée : Problème à Contraintes (L'équation : $${a}x + ${b}y = ${c}$)</h3>
+                    <p><strong>1. Modélisation et Résolution Générale :</strong></p>
+                    <ul>
+                        <li>L'équation est : $${a}x + ${b}y = ${c}$.</li>
+                        <li>$\text{PGCD}(${a}, ${b}) = \\mathbf{${d}}$. $${c} / ${d} = ${k_c_calc}$. L'équation a des solutions.</li>
+                        <li>Solution particulière : $\\mathbf{x_0 = ${x0}}$, $\\mathbf{y_0 = ${y0}}$ (via Bézout : $${a}(${u}) + ${b}(${v}) = ${d}$ et multiplication par ${k_c_calc}$).</li>
+                        <li>Solution générale : $$\\mathcal{S} = \\{(${x0} + k \\cdot ${b_prime}, ${y0} - k \\cdot ${a_prime}) \\mid k \\in \\mathbb{Z} \\}$$</li>
+                    </ul>
+
+                    <p><strong>2. Contraintes (Solutions Positives) :</strong></p>
+                    <p>Nous cherchons $k \in \mathbb{Z}$ tel que $x \geq 0$ et $y \geq 0$.</p>
+                    $$x \\geq 0 \\implies ${x0} + k \\cdot ${b_prime} \\geq 0 \\implies k \\geq \\mathbf{${k_min_float.toFixed(2)}}$$
+                    $$y \\geq 0 \\implies ${y0} - k \\cdot ${a_prime} \\geq 0 \\implies k \\leq \\mathbf{${k_max_float.toFixed(2)}}$$
+                    <p>Puisque $k$ doit être un entier, l'intervalle des valeurs possibles pour $k$ est $\\mathbf{[${k_min_int}, ${k_max_int}]}$.</p>
+                    
+                    <p><strong>3. Minimisation du nombre de sacs $S = x + y$ :</strong></p>
+                    <p>La somme de sacs est $S = (x_0 + y_0) + k(b' - a') = \\mathbf{${S_fixed} + k \\cdot (${S_k_coeff})}$$.</p>
+                    ${S_k_coeff > 0 ? `<p>Puisque le coefficient de $k$ est positif ($${S_k_coeff}$), $S(k)$ est croissante. La valeur minimale de $S$ est atteinte pour la valeur minimale de $k$ dans l'intervalle.</p> <p>Nous choisissons : $\\mathbf{k_{opt} = k_{min} = ${k_min_int}}$.</p> <p>En substituant $\\mathbf{k_{opt}}$ dans $S(k)$, on obtient : $S_{min} = ${S_fixed} + (${k_min_int}) \\cdot (${S_k_coeff}) = \\mathbf{${S_min}}$.</p> <p>Les valeurs de sacs correspondantes sont :</p> $$\\begin{cases} x = ${x0} + (${k_min_int}) \\cdot (${b_prime}) = \\mathbf{${x_min}} \\text{ sacs de } ${a} \\text{ kg} \\\\ y = ${y0} - (${k_min_int}) \\cdot (${a_prime}) = \\mathbf{${y_min}} \\text{ sacs de } ${b} \\text{ kg} \\end{cases}$$` : (S_k_coeff < 0 ? `<p>Puisque le coefficient de $k$ est négatif ($${S_k_coeff}$), $S(k)$ est décroissante. La valeur minimale de $S$ est atteinte pour la valeur maximale de $k$ dans l'intervalle.</p> <p>Nous choisissons : $\\mathbf{k_{opt} = k_{max} = ${k_max_int}}$.</p> <p>En substituant $\\mathbf{k_{opt}}$ dans $S(k)$, on obtient : $S_{min} = ${S_fixed} + (${k_max_int}) \\cdot (${S_k_coeff}) = \\mathbf{${S_min}}$.</p> <p>Les valeurs de sacs correspondantes sont :</p> $$\\begin{cases} x = ${x0} + (${k_max_int}) \\cdot (${b_prime}) = \\mathbf{${x_min}} \\text{ sacs de } ${a} \\text{ kg} \\\\ y = ${y0} - (${k_max_int}) \\cdot (${a_prime}) = \\mathbf{${y_min}} \\text{ sacs de } ${b} \\text{ kg} \\end{cases}$$` : `<p>Puisque le coefficient de $k$ est nul ($b' = a'$), la somme $S = x+y$ est constante, égale à $\\mathbf{${S_fixed}}$.</p> <p>Nous choisissons la plus petite valeur de $k$ possible : $\\mathbf{k_{opt} = k_{min} = ${k_min_int}}$.</p> <p>Les valeurs de sacs correspondantes sont :</p> $$\\begin{cases} x = ${x0} + (${k_min_int}) \\cdot (${b_prime}) = \\mathbf{${x_min}} \\text{ sacs de } ${a} \\text{ kg} \\\\ y = ${y0} - (${k_min_int}) \\cdot (${a_prime}) = \\mathbf{${y_min}} \\text{ sacs de } ${b} \\text{ kg} \\end{cases}$$`)}
+                    
+                    ${finalAnswerBox}
+                `;
+
+                // Correction : Le contenu de l'indication est mis à jour séparément.
+                newIndicationContent = `<p id="ex3-indication-content"><strong>Indication :</strong> L'équation est $${a}x + ${b}y = ${c}$. La solution générale est $\\mathcal{S} = \\{(${x0} + k \\cdot ${b_prime}, ${y0} - k \\cdot ${a_prime}) \\mid k \\in \\mathbb{Z} \\}$. Déterminez la plage de valeurs de $k$ pour que $x \\geq 0$ et $y \\geq 0$.</p>`;
+            
+            } else { // Non solvable case
+                questionListHTML = `
+                    <li><strong>Modélisation :</strong> Écrire l'équation diophantienne linéaire modélisant le problème, où $x$ est le nombre de sacs de ${a} kg et $y$ est le nombre de sacs de ${b} kg.</li>
+                    <li><strong>Vérification :</strong> Prouver que l'équation n'admet pas de solution.</li>
+                `;
+                 solContent = `
+                    <h3>Correction Détaillée : Cas Non Résoluble</h3>
+                    <p><strong>1. Modélisation :</strong></p>
+                    <p>L'équation est : $${a}x + ${b}y = ${c}$.</p>
+                    <p><strong>2. Condition d'Existence des solutions :</strong></p>
+                    <p>L'équation admet des solutions dans $\\mathbb{Z}^2$ si et seulement si $\\text{PGCD}(a, b)$ divise $c$.</p>
+                    <p>On calcule $\\text{PGCD}(${a}, ${b}) = \\mathbf{${d}}$.</p>
+                    <p>Puisque $\\text{PGCD}(${a}, ${b}) = ${d}$ ne divise pas $${c}$ (car ${c} \\bmod ${d} = ${c % d} \neq 0$), l'équation n'admet <strong>aucune</strong> solution dans $\\mathbb{Z}^2$.</p>
+                    <div class="final-answer-box failure">
+                        Il est impossible de transporter la masse exacte de $${c}$ kg, car $${c}$ n'est pas divisible par le $\\text{PGCD}(${a}, ${b}) = ${d}$.
+                    </div>
+                `;
+                // Correction : Le contenu de l'indication est mis à jour séparément.
+                newIndicationContent = `<p id="ex3-indication-content"><strong>Indication :</strong> Calculer $\\text{PGCD}(${a}, ${b})$ et vérifier s'il divise $${c}$.</p>`;
+            }
+
+            // Mise à jour finale et affichage MathJax
+            document.getElementById('ex3-question-list').innerHTML = questionListHTML;
+            document.getElementById('ex3-solution-content').innerHTML = solContent;
+            
+            // Étape de correction : On met à jour le contenu de l'indication statique avec les paramètres du nouvel exercice.
+            document.getElementById('ex3-indication-content').innerHTML = newIndicationContent;
+            
+            // Masquer l'aide et réinitialiser le bouton lors de la génération
+            document.getElementById('help-ex3-ind1').style.display = 'none';
+            document.getElementById('help-ex3-sol1').style.display = 'none';
+            document.querySelector('#container-ex3 [data-content-id="help-ex3-ind1"]').textContent = 'Indication';
+            document.querySelector('#container-ex3 [data-content-id="help-ex3-ind1"]').style.backgroundColor = '#ffcc00';
+            document.querySelector('#container-ex3 [data-content-id="help-ex3-sol1"]').textContent = 'Solution (Détaillée)';
+            document.querySelector('#container-ex3 [data-content-id="help-ex3-sol1"]').style.backgroundColor = '#33cc33';
+
+            // Assure le rendu MathJax pour la question, la solution ET l'indication (corrigé pour inclure help-ex3-ind1)
+            if (window.MathJax) {
+                MathJax.typeset([document.getElementById('ex3-question-list'), document.getElementById('help-ex3-sol1'), document.getElementById('help-ex3-ind1')]);
+            }
+        }
+
+
+        // --- Initialisation au chargement de la page ---\r\n
+        document.addEventListener('DOMContentLoaded', () => {
+            // Lancement du premier problème dynamique (Ex 1, Ex 2 et Ex 3)
+            if (typeof generateNewDiophantineProblem === 'function') {
+                generateNewDiophantineProblem();
+            }
+            if (typeof generateNonSolvableProblem === 'function') {
+                generateNonSolvableProblem();
+            }
+            if (typeof generateNewContrainedProblem === 'function') {
+                generateNewContrainedProblem();
+            }
+            
+            // Re-typeset initial pour les formules LaTeX statiques (cours)
+            if (window.MathJax) {
+                MathJax.typeset();
+            }
+        });
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h011","r02","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

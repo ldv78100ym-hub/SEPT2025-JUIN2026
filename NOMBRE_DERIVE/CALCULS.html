@@ -1,0 +1,942 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Exercice : Nombre Dérivé et Tangente</title>
+    
+        <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* CSS intégré pour la mise en forme */
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f4f4f9;
+            color: #333;
+            line-height: 1.6;
+            margin: 0;
+            padding: 20px; /* Padding de base */
+        }
+        h1, h2, h3 {
+            color: #2c3e50;
+        }
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            background: white;
+            padding: 30px; /* Padding interne de base */
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        
+        /* Conteneur pour le titre et le bouton */
+        .header-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        /* Conteneur du bouton + tooltip pour le positionnement relatif */
+        .home-button-wrapper {
+            position: relative; /* Point de référence pour le tooltip */
+            display: inline-block;
+        }
+
+        .btn {
+            background-color: #3498db;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            margin: 5px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+            transition: background 0.3s;
+        }
+        .btn:hover {
+            background-color: #2980b9;
+        }
+
+        /* Style spécifique pour le bouton Autres Chapitres */
+        .btn-home {
+            background-color: #8e44ad; /* Violet */
+            white-space: nowrap; /* Empêche le texte de se couper */
+            text-decoration: none; /* Enlève le soulignement du lien */
+            font-weight: bold;
+            display: block; /* Nécessaire pour le wrapper */
+        }
+        .btn-home:hover {
+            background-color: #6c3483;
+        }
+
+        /* Style du Popover/Tooltip Aperçu */
+        .tooltip-preview {
+            visibility: hidden;
+            opacity: 0;
+            background-color: #2c3e50; /* Couleur sombre */
+            color: white;
+            text-align: left;
+            border-radius: 6px;
+            padding: 10px;
+            position: absolute;
+            z-index: 10;
+            /* Changements pour positionner en dessous */
+            top: 100%; 
+            left: 50%;
+            transform: translateX(-50%);
+            margin-top: 10px; /* Espace entre le bouton et le tooltip */
+            /* Fin des changements */
+            width: 250px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.3);
+            transition: opacity 0.3s;
+            font-size: 14px;
+        }
+        /* Triangle du Popover */
+        .tooltip-preview::after {
+            content: "";
+            position: absolute;
+            /* Changements pour que la flèche pointe vers le haut */
+            bottom: 100%; 
+            left: 50%;
+            margin-left: -5px;
+            border-width: 5px;
+            border-style: solid;
+            /* La couleur du haut est transparente, la couleur du bas (qui est vue) est celle du tooltip */
+            border-color: transparent transparent #2c3e50 transparent;
+            /* Fin des changements */
+        }
+
+        /* Affichage du Popover au survol du conteneur */
+        .home-button-wrapper:hover .tooltip-preview {
+            visibility: visible;
+            opacity: 1;
+        }
+
+
+        .btn-secondary {
+            background-color: #95a5a6;
+        }
+        .btn-secondary:hover {
+            background-color: #7f8c8d;
+        }
+        .btn-dev {
+            /* Style spécifique pour les boutons de développement */
+            background-color: #27ae60; 
+            margin-top: 15px; 
+            padding: 5px 10px;
+            font-size: 14px;
+        }
+        .btn-dev:hover {
+             background-color: #219653; 
+        }
+        .btn-copyright {
+            background-color: #34495e;
+            font-size: 14px;
+            padding: 8px 16px;
+            margin-top: 20px;
+        }
+        .problem-box {
+            border-left: 5px solid #3498db;
+            background-color: #eaf2f8;
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+        }
+        .solution-box {
+            border-left: 5px solid #27ae60;
+            background-color: #e9f7ef;
+            padding: 15px;
+            margin-top: 20px;
+            border-radius: 4px;
+            display: none; /* Masqué par défaut */
+        }
+        .step {
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #ddd;
+        }
+        .step:last-child {
+            border-bottom: none;
+        }
+        .highlight {
+            font-weight: bold;
+            color: #d35400;
+        }
+        
+        /* Styles pour la modale (fenêtre surgissante) */
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 1000; 
+            left: 0;
+            top: 0;
+            width: 100%; 
+            height: 100%; 
+            overflow: auto; 
+            background-color: rgba(0,0,0,0.5); 
+        }
+        .modal-content {
+            background-color: #fefefe;
+            margin: 10% auto; 
+            padding: 25px;
+            border: 1px solid #888;
+            width: 80%; 
+            max-width: 600px;
+            border-radius: 8px;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.2);
+        }
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+        .close:hover,
+        .close:focus {
+            color: black;
+            text-decoration: none;
+            cursor: pointer;
+        }
+
+        /* --- RESPONSIVENESS (Mobile) --- */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px; /* Réduire le padding externe */
+            }
+            .container {
+                padding: 15px; /* Réduire le padding interne */
+            }
+            /* Les boutons d'action principaux prennent toute la largeur pour être plus faciles à presser */
+            .btn {
+                width: 100%;
+                display: block;
+                margin: 5px 0; /* Ajuster les marges pour un empilement propre */
+            }
+            /* Réajuster le bouton home pour qu'il s'aligne bien au titre */
+            .header-controls {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+            .home-button-wrapper {
+                width: 100%; /* Le conteneur du bouton prend toute la largeur */
+                margin: 10px 0 20px 0; /* Marge en bas du bouton */
+            }
+            .btn-home {
+                width: 100%; /* Le bouton prend toute la largeur du conteneur */
+            }
+            .tooltip-preview {
+                 visibility: hidden !important; /* Masquer le tooltip sur mobile (pas de survol) */
+                 opacity: 0 !important;
+            }
+            /* Assurer que la modale s'adapte bien */
+            .modal-content {
+                width: 90%;
+                margin: 5% auto;
+            }
+            /* Assurer que les formules MathJax peuvent déborder horizontalement dans le conteneur s'il le faut */
+            .solution-box, .development-step {
+                 overflow-x: auto;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-controls">
+        <h1>Dérivation : Nombre dérivé et Tangente</h1>
+        
+        <div class="home-button-wrapper">
+            <a href="https://ldv78100ym-hub.github.io/HOME/" class="btn btn-home" target="_blank">Autres Chapitres 📚</a>
+            <div class="tooltip-preview">
+                <strong>Aperçu :</strong> La page contient la table des matières interactive et les liens vers d'autres chapitres de mathématiques <br>(Tableaux de signes, Factorisations, Second degré, Droites, Nombre dérivé, Produit scalaire, Probabilités).
+            </div>
+        </div>
+
+    </div>
+
+    <p>Générateur d'exercices aléatoires sur la définition du nombre dérivé (limite du taux d'accroissement) et l'équation de la tangente.</p>
+
+    <div id="exercise-area">
+        <div class="problem-box">
+            <h2>Énoncé</h2>
+            <div id="problem-text">Chargement de l'exercice...</div>
+        </div>
+
+        <button class="btn" onclick="generateExercise()">Générer un nouvel exercice</button>
+        <button class="btn btn-secondary" onclick="showSolution()">Voir la correction détaillée</button>
+        
+        <div id="solution-area" class="solution-box">
+            <h2>Correction détaillée</h2>
+            <div id="solution-text"></div>
+        </div>
+    </div>
+    
+    <hr style="margin-top: 40px; border: 0; border-top: 1px solid #eee;">
+    <button class="btn btn-copyright" onclick="openModal()">© Infos Droits d'Auteur</button>
+</div>
+
+<div id="copyrightModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h3>Droits d'Auteur et Source</h3>
+        <p><strong>Auteur du problème :</strong> Yann Merdy</p>
+        <p><strong>Droits d'Auteur et Utilisation :</strong></p>
+        <p>Ce contenu, y compris l'énoncé, les solutions et le code interactif, est protégé par les droits d'auteur. <strong>Toute utilisation à des fins commerciales, y compris la revente, la distribution ou l'intégration dans des produits commerciaux, est strictement interdite sans autorisation écrite explicite de l'auteur.</strong></p>
+        <p>L'utilisation est limitée à des fins éducatives et personnelles non commerciales.</p>
+    </div>
+</div>
+
+<script>
+    // --- VARIABLES GLOBALES ---
+    let currentPoly = {}; // Stocke les données de l'exercice en cours
+
+    // --- FONCTIONS UTILITAIRES ---
+
+    // Entier aléatoire entre min et max
+    function getRandomInt(min, max) {
+        return Math.floor(Math.random() * (max - min + 1)) + min;
+    }
+
+    // Formatage d'un terme polynomial (ex: 3x^2, -x, 5)
+    function formatTerm(coef, deg, isFirst) {
+        if (coef === 0) return "";
+        
+        let sign = "";
+        if (coef > 0) {
+            sign = isFirst ? "" : "+";
+        } else {
+            sign = "-";
+        }
+
+        let absCoef = Math.abs(coef);
+        let coefStr = (absCoef === 1 && deg > 0) ? "" : absCoef.toString();
+        
+        let xPart = "";
+        if (deg === 1) xPart = "x";
+        else if (deg > 1) xPart = "x^" + deg;
+
+        return sign + coefStr + xPart;
+    }
+
+    // Génère le LaTeX du polynôme complet
+    function getPolyLatex(coeffs) {
+        let latex = "";
+        let isFirst = true;
+        // coeffs[0]=constante, coeffs[1]=x, etc.
+        for (let i = coeffs.length - 1; i >= 0; i--) {
+            let term = formatTerm(coeffs[i], i, isFirst);
+            if (term !== "") {
+                latex += term;
+                isFirst = false;
+            }
+        }
+        if (latex === "") return "0";
+        return latex;
+    }
+
+    // Évalue le polynôme pour une valeur x
+    function evaluatePoly(coeffs, x) {
+        let res = 0;
+        for (let i = 0; i < coeffs.length; i++) {
+            res += coeffs[i] * Math.pow(x, i);
+        }
+        return res;
+    }
+    
+    // --- OUTILS DE DÉVELOPPEMENT AVEC COULEURS ---
+    
+    function showDevelopment(id) {
+        let devDiv = document.getElementById(id);
+        if (devDiv.style.display === "none") {
+            devDiv.style.display = "block";
+            if (window.MathJax) {
+                MathJax.typesetPromise([devDiv]);
+            }
+        } else {
+            devDiv.style.display = "none";
+        }
+    }
+
+    // Génère l'explication du développement de (a+h)^2
+    function getDevelopment2(a, ORANGE_COLOR, BLUE_COLOR) { 
+        let a_sq = a*a;
+        let two_a = 2*a;
+        
+        let A_color_latex = `\\color{${ORANGE_COLOR}}{${a}}\\color{black}`;
+        let B_color_latex = `\\color{${BLUE_COLOR}}{h}\\color{black}`;
+
+        return `
+            <div class="development-step">
+                <p>On utilise l'identité remarquable <span style="color:${ORANGE_COLOR}; font-weight:bold;">\\( (A+B)^2 = A^2 + 2AB + B^2 \\)</span> avec \\( A = ${a} \\) et \\( B = h \\) :</p>
+                \\[ (${A_color_latex}+${B_color_latex})^2 = (${A_color_latex})^2 + 2(${A_color_latex})(${B_color_latex}) + (${B_color_latex})^2 \\]
+                \\[ (${a}+h)^2 = ${a_sq} + ${two_a}\\color{${BLUE_COLOR}}{h}\\color{black} + \\color{${BLUE_COLOR}}{h^2}\\color{black} \\]
+            </div>
+        `;
+    }
+    
+    // Génère l'explication du développement de (a+h)^3 basée sur (a+h)^2, avec mise en couleur pour la distributivité
+    function getDevelopment3(a, ORANGE_COLOR, BLUE_COLOR, GREEN_COLOR, PURPLE_COLOR) { 
+        let a_sq = a*a;
+        let a_cubed = a*a*a;
+        let two_a = 2*a;
+        let two_a_sq = 2*a*a;
+        let three_a_sq = 3*a*a;
+        let three_a = 3*a;
+        
+        let A_color_latex = `\\color{${ORANGE_COLOR}}{${a}}\\color{black}`;
+        let B_color_latex = `\\color{${BLUE_COLOR}}{h}\\color{black}`;
+        let Dev2_color_latex = `\\color{${GREEN_COLOR}}{${a_sq} + ${two_a}h + h^2}\\color{black}`; 
+        
+        let dev2_uncolored = `${a_sq} + ${two_a}h + h^2`; // Version non colorée pour l'intérieur de la parenthèse distribuée
+        
+        // --- Étape 2: Double Distribution ---
+        
+        // Distribution de 'a' (Orange)
+        let dist_a_term1 = a_cubed; 
+        let dist_a_term2 = `${two_a_sq}\\color{${BLUE_COLOR}}{h}\\color{black}`; 
+        let dist_a_term3 = `${a}\\color{${BLUE_COLOR}}{h^2}\\color{black}`; 
+        let dist_a_result = `(${dist_a_term1} + ${dist_a_term2} + ${dist_a_term3})`;
+
+        // Distribution de 'h' (Bleu)
+        let dist_h_term1 = `${a_sq}\\color{${BLUE_COLOR}}{h}\\color{black}`; 
+        let dist_h_term2 = `${two_a}\\color{${BLUE_COLOR}}{h^2}\\color{black}`; 
+        let dist_h_term3 = `\\color{${BLUE_COLOR}}{h^3}\\color{black}`; 
+        let dist_h_result = `(${dist_h_term1} + ${dist_h_term2} + ${dist_h_term3})`;
+        
+        // --- Étape 3: Regroupement (Violet) ---
+        let h_terms_group = `(\\color{${BLUE_COLOR}}{${two_a_sq}h} + \\color{${BLUE_COLOR}}{${a_sq}h})`;
+        let h2_terms_group = `(\\color{${BLUE_COLOR}}{${a}h^2} + \\color{${BLUE_COLOR}}{${two_a}h^2})`;
+
+        return `
+            <div class="development-step">
+                <p>On développe en utilisant la forme factorisée \\( (a+h)^3 = (a+h)(a+h)^2 \\) et le développement de \\( (a+h)^2 \\) :</p>
+                \\[ (${A_color_latex}+${B_color_latex})^3 = (${A_color_latex}+${B_color_latex})(${Dev2_color_latex}) \\]
+                <p>On applique la <span style="color:${GREEN_COLOR}; font-weight:bold;">double distributivité</span> en séparant les termes de \\( (a+h) \\) :</p>
+                \\[ = \\color{${ORANGE_COLOR}}{${a}}\\color{black}(${dev2_uncolored}) + \\color{${BLUE_COLOR}}{h}\\color{black}(${dev2_uncolored}) \\]
+                <p>Résultats de la distribution :</p>
+                \\[ = ${dist_a_result} + ${dist_h_result} \\]
+                <p>On regroupe les termes similaires (en \\( h \\) et \\( h^2 \\)) :</p>
+                \\[ = ${a_cubed} + \\color{${PURPLE_COLOR}}{${h_terms_group}}\\color{black} + \\color{${PURPLE_COLOR}}{${h2_terms_group}}\\color{black} + \\color{${BLUE_COLOR}}{h^3}\\color{black} \\]
+                <p>Réduction :</p>
+                \\[ = ${a_cubed} + ${three_a_sq}\\color{${BLUE_COLOR}}{h}\\color{black} + ${three_a}\\color{${BLUE_COLOR}}{h^2}\\color{black} + \\color{${BLUE_COLOR}}{h^3}\\color{black} \\]
+            </div>
+        `;
+    }
+    // ------------------------------------------
+
+    // --- CŒUR DE L'EXERCICE ---
+
+    function generateExercise() {
+        // Masquer la solution précédente
+        document.getElementById('solution-area').style.display = 'none';
+        document.getElementById('solution-text').innerHTML = "";
+
+        // 1. Choix du degré (0 à 3)
+        const degrees = [0, 1, 2, 2, 3, 3]; 
+        const deg = degrees[getRandomInt(0, degrees.length - 1)];
+
+        // 2. Génération des coefficients
+        let coeffs = [];
+        for (let i = 0; i <= deg; i++) {
+            let c;
+            if (i === deg) {
+                do { c = getRandomInt(-4, 4); } while (c === 0);
+            } else {
+                c = getRandomInt(-5, 5);
+            }
+            coeffs.push(c);
+        }
+
+        // 3. Choix de a
+        let a = getRandomInt(-3, 4);
+
+        currentPoly = { deg: deg, coeffs: coeffs, a: a };
+
+        // 4. Affichage de l'énoncé
+        let polyTex = getPolyLatex(coeffs);
+        let html = `
+            <p>Soit \\( f \\) la fonction définie sur \\( \\mathbb{R} \\) par :
+            \\[ f(x) = ${polyTex} \\]
+            </p>
+            <ol>
+                <li>Calculer le nombre dérivé de \\( f \\) en \\( a = ${a} \\), noté \\( f'(${a}) \\), en utilisant la définition par la limite du taux d'accroissement :
+                \\[ f'(${a}) = \\lim_{h \\to 0} \\frac{f(${a}+h) - f(${a})}{h} \\]
+                </li>
+                <li>Donner l'interprétation graphique de ce résultat.</li>
+                <li>En déduire l'équation réduite de la tangente \\( \\mathscr{T} \\) à la courbe \\( \\mathscr{C}_f \\) au point d'abscisse \\( ${a} \\).</li>
+            </ol>
+        `;
+
+        document.getElementById('problem-text').innerHTML = html;
+        
+        if (window.MathJax) {
+            MathJax.typesetPromise([document.getElementById('problem-text')]);
+        }
+    }
+
+    function showSolution() {
+        if (!currentPoly.coeffs) return;
+
+        let coeffs = currentPoly.coeffs;
+        let a = currentPoly.a;
+        let deg = currentPoly.deg;
+        
+        // 1. Définition des couleurs
+        const ORANGE_COLOR = "#d35400";
+        const BLUE_COLOR = "#3498db";
+        const GREEN_COLOR = "#27ae60"; 
+        const PURPLE_COLOR = "#8e44ad";
+
+        // Variables colorées
+        let colorA = `\\color{${ORANGE_COLOR}}{${a}}\\color{black}`; 
+        let colored_a_h = `\\color{${BLUE_COLOR}}{${a}+h}\\color{black}`; 
+        
+        let taux_expression_generic = `\\frac{f(${colored_a_h}) - f(${colorA})}{h}`; 
+
+
+        // Calcul de f(a)
+        let fa = evaluatePoly(coeffs, a);
+
+        // --- Construction de l'affichage explicite avec a en couleur ---
+        let f_a_subst = "";
+        let isFirstFa = true;
+
+        for (let i = deg; i >= 0; i--) {
+            let c = coeffs[i];
+            if (c === 0) continue;
+
+            let sign = "";
+            if (c > 0) {
+                sign = isFirstFa ? "" : "+";
+            } else {
+                sign = "-";
+            }
+
+            let absC = Math.abs(c);
+            let cStr = (absC === 1 && i > 0) ? "" : absC.toString();
+
+            let term = "";
+            if (i === 0) {
+                term = `${sign} ${cStr}`;
+            } else {
+                let powerStr = (i === 1) ? "" : `^${i}`;
+                let space = (cStr === "") ? "" : " ";
+                
+                term = `${sign}${space}${cStr}(${colorA})${powerStr}`; 
+            }
+
+            f_a_subst += term;
+            isFirstFa = false;
+        }
+        if (f_a_subst === "") f_a_subst = "0";
+        // -------------------------------------------------------------------------
+
+
+        // 2. Préparation du développement de f(a+h)
+        let h_coeffs = [0, 0, 0, 0]; 
+
+        for (let i = 0; i <= deg; i++) {
+            let C = coeffs[i]; 
+            if (C === 0) continue;
+
+            if (i === 0) { 
+                h_coeffs[0] += C;
+            } else if (i === 1) { 
+                h_coeffs[0] += C * a;
+                h_coeffs[1] += C;
+            } else if (i === 2) { 
+                h_coeffs[0] += C * a * a;
+                h_coeffs[1] += C * 2 * a;
+                h_coeffs[2] += C;
+            } else if (i === 3) { 
+                h_coeffs[0] += C * Math.pow(a, 3);
+                h_coeffs[1] += C * 3 * Math.pow(a, 2);
+                h_coeffs[2] += C * 3 * a;
+                h_coeffs[3] += C;
+            }
+        }
+        
+        // a) Affichage brute de la substitution f(a+h)
+        let substitution_tex = "";
+        let isFirst = true;
+        for (let i = deg; i >= 0; i--) {
+            let c = coeffs[i];
+            if (c === 0) continue;
+            
+            let sign = (c > 0 && !isFirst) ? "+" : "";
+            if (c < 0) sign = "-";
+            let absC = Math.abs(c);
+            let cStr = (absC === 1 && i > 0) ? "" : absC; 
+
+            let term = "";
+
+            if (i === 0) {
+                 // Gestion du terme constant (demandé précédemment)
+                 let constant_value = Math.abs(c);
+                 let constant_prefix = "";
+                 
+                 if (c > 0 && !isFirst) {
+                     constant_prefix = " + ";
+                 } else if (c < 0) {
+                     constant_prefix = (isFirst) ? "-" : " - ";
+                 }
+                 
+                 term = `${constant_prefix}${constant_value}`;
+                 
+            } else {
+                 // Gestion des termes en x
+                 let power_str = "";
+                 if (i > 1) {
+                     power_str = `^${i}`;
+                 }
+                 // **MODIFICATION ici pour ne pas afficher l'exposant 1**
+                 
+                 let term_prefix = (isFirst) ? sign : `${sign} `; // Ajoute l'espace si non premier terme
+
+                 term = `${term_prefix}${cStr}(${colored_a_h})${power_str}`;
+            }
+            
+            // Cas spéciaux pour le premier terme
+            if (isFirst && c < 0 && i !== 0) term = `-${cStr}(${colored_a_h})${i > 1 ? `^${i}` : ''}`; 
+            if (isFirst && i===1 && c===-1) term = `-(${colored_a_h})`; 
+            if (isFirst && i===1 && c===1) term = `(${colored_a_h})`; // Premier terme, coeff 1, deg 1
+
+            substitution_tex += term;
+            isFirst = false;
+        }
+        if (substitution_tex === "") substitution_tex = "0";
+
+        // --- Ajout des boutons de développement ---
+        let development_buttons_html = "";
+        
+        if (coeffs.length > 2 && coeffs[2] !== 0) {
+            let a_val = a;
+            let dev2_html = getDevelopment2(a_val, ORANGE_COLOR, BLUE_COLOR);
+            development_buttons_html += `
+                <button class="btn btn-dev" onclick="showDevelopment('dev-2')">Développement (a+h)²</button>
+                <div id="dev-2" style="display:none; padding:10px; margin:10px 0; background:#f0f7ff; border:1px solid #cceeff; border-radius:4px;">
+                    ${dev2_html}
+                </div>
+            `;
+        }
+
+        if (coeffs.length > 3 && coeffs[3] !== 0) {
+            let a_val = a;
+            let dev3_html = getDevelopment3(a_val, ORANGE_COLOR, BLUE_COLOR, GREEN_COLOR, PURPLE_COLOR);
+            development_buttons_html += `
+                <button class="btn btn-dev" onclick="showDevelopment('dev-3')">Développement (a+h)³</button>
+                <div id="dev-3" style="display:none; padding:10px; margin:10px 0; background:#f0f7ff; border:1px solid #cceeff; border-radius:4px;">
+                    ${dev3_html}
+                </div>
+            `;
+        }
+        // ---------------------------------------------------
+
+        // b) Affichage de f(a+h) développé (termes en h)
+        let developed_poly_h = ""; 
+        isFirst = true;
+        for(let p=3; p>=0; p--) {
+            if(h_coeffs[p] !== 0) {
+                let val = h_coeffs[p];
+                let sign = (val >= 0 && !isFirst) ? "+" : "-";
+                if(isFirst && val < 0) sign = "-";
+                let absVal = Math.abs(val);
+                let valStr = (absVal === 1 && p > 0) ? "" : absVal;
+
+                let hPart = "";
+                if(p===1) hPart = "h";
+                else if(p>1) hPart = "h^" + p;
+
+                developed_poly_h += `${sign} ${valStr}${hPart} `;
+                isFirst = false;
+            }
+        }
+        if(developed_poly_h === "") developed_poly_h = "0";
+
+        // c) Numérateur f(a+h) - f(a)
+        let numerator_h = ""; 
+        isFirst = true;
+        for(let p=3; p>=1; p--) {
+            if(h_coeffs[p] !== 0) {
+                let val = h_coeffs[p];
+                let sign = (val >= 0 && !isFirst) ? "+" : "-";
+                if(isFirst && val < 0) sign = "-";
+                let absVal = Math.abs(val);
+                let valStr = (absVal === 1) ? "" : absVal;
+
+                let hPart = (p===1) ? "h" : "h^" + p;
+                numerator_h += `${sign} ${valStr}${hPart} `;
+                isFirst = false;
+            }
+        }
+        if(numerator_h === "") numerator_h = "0";
+
+        // d) Factorisation par h
+        let factorised_inside = "";
+        isFirst = true;
+        for(let p=3; p>=1; p--) {
+            if(h_coeffs[p] !== 0) {
+                let val = h_coeffs[p];
+                let newDeg = p - 1;
+                
+                let sign = (val >= 0 && !isFirst) ? "+" : "-";
+                if(isFirst && val < 0) sign = "-";
+                
+                let absVal = Math.abs(val);
+                let valStr = (absVal === 1 && newDeg > 0) ? "" : absVal;
+
+                let hPart = "";
+                if(newDeg === 1) hPart = "h";
+                else if(newDeg > 1) hPart = "h^" + newDeg;
+
+                factorised_inside += `${sign} ${valStr}${hPart} `;
+                isFirst = false;
+            }
+        }
+        if(factorised_inside === "") factorised_inside = "0";
+
+
+        // 3. Calcul de la limite (m)
+        let m = h_coeffs[1]; 
+
+        // 4. Calcul de l'ordonnée à l'origine p
+        let p_val = fa - (m * a);
+        
+        let mStr = (m === 1) ? "x" : (m === -1 ? "-x" : (m === 0 ? "" : `${m}x`));
+        let pSign = (p_val >= 0) ? "+" : "";
+        
+        let eqTangente = "";
+        if (m === 0) {
+            eqTangente = `y = ${p_val}`;
+        } else {
+            if (p_val === 0) eqTangente = `y = ${mStr}`;
+            else eqTangente = `y = ${mStr} ${pSign} ${p_val}`;
+        }
+
+
+        // --- Construction du HTML de la solution ---
+        let htmlSol = `
+            <div class="step">
+                <h3>1. Calcul du nombre dérivé</h3>
+                <p>On cherche la limite quand \\( h \\) tend vers 0 du taux d'accroissement :
+                \\[ \\tau(h) = ${taux_expression_generic} \\] 
+                </p>
+                
+                <p><strong>Calcul de \\( f(${colorA}) \\) :</strong><br>
+                On remplace \\( x \\) par \\( ${colorA} \\) :
+                \\[ f(${colorA}) = ${f_a_subst} = ${fa} \\]
+                </p>
+
+                <p><strong>Calcul de \\( f(${colored_a_h}) \\) :</strong><br> 
+                En remplaçant \\( x \\) par \\( (${colored_a_h}) \\) :
+                \\[ f(${colored_a_h}) = ${substitution_tex} \\]
+                </p>
+
+                ${development_buttons_html}
+                
+                <p>En développant et réduisant (en utilisant les développements ci-dessus si nécessaire) :
+                \\[ f(${colored_a_h}) = ${developed_poly_h} \\]
+                </p>
+
+                <p><strong>Simplification du taux d'accroissement :</strong></p>
+                <p>On substitue les expressions de \\( f(${colored_a_h}) \\) et \\( f(${colorA}) \\) :</p>
+                \\[ ${taux_expression_generic} = \\frac{(${developed_poly_h}) - (${fa})}{h} \\] 
+                <p>Les termes constants s'éliminent (puisque \\( f(${colored_a_h}) \\) contient \\( f(${colorA}) \\)) :</p>
+                \\[ ${taux_expression_generic} = \\frac{${numerator_h}}{h} \\]
+                ${ numerator_h === "0" 
+                    ? `\\[ ${taux_expression_generic} = 0 \\]` 
+                    : `<p>On factorise le numérateur par \\( h \\) :</p>
+                       \\[ ${taux_expression_generic} = \\frac{h(${factorised_inside})}{h} \\]
+                       <p>On simplifie par \\( h \\) (pour \\( h \\neq 0 \\)) :</p>
+                       \\[ ${taux_expression_generic} = ${factorised_inside} \\]`
+                }
+                
+                <p><strong>Passage à la limite :</strong><br>
+                Comme \\( h \\to 0 \\), les termes contenant \\( h \\) tendent vers 0.
+                \\[ f'(${colorA}) = \\lim_{h \\to 0} (${factorised_inside}) = ${m} \\]
+                </p>
+                <p class="highlight">Le nombre dérivé de \\( f \\) en \\( ${colorA} \\) est \\( f'(${colorA}) = ${m} \\).</p>
+            </div>
+
+            <div class="step">
+                <h3>2. Interprétation graphique</h3>
+                <p>Le nombre dérivé \\( f'(${colorA}) = ${m} \\) est le <strong>coefficient directeur</strong> de la tangente \\( \\mathscr{T} \\) à la courbe \\( \\mathscr{C}_f \\) au point d'abscisse \\( ${colorA} \\).</p>
+            </div>
+
+            <div class="step">
+                <h3>3. Équation de la tangente</h3>
+                <p>L'équation est de la forme \\( y = mx + p \\).<br>
+                Nous avons trouvé \\( m = ${m} \\), donc \\( y = ${m}x + p \\).</p>
+                <p>La tangente passe par le point \\( A(${colorA}; f(${colorA})) \\), c'est-à-dire \\( A(${colorA}; ${fa}) \\).<br>
+                On détermine \\( p \\) :
+                \\[ f(${colorA}) = m \\times ${colorA} + p \\]
+                \\[ ${fa} = ${m} \\times ${a} + p \\]
+                \\[ p = ${fa} - (${m*a}) = ${p_val} \\]
+                </p>
+                <p class="highlight">L'équation réduite de la tangente est : \\[ ${eqTangente} \\]</p>
+            </div>
+        `;
+
+        let solDiv = document.getElementById('solution-text');
+        solDiv.innerHTML = htmlSol;
+        document.getElementById('solution-area').style.display = 'block';
+
+        if (window.MathJax) {
+            MathJax.typesetPromise([solDiv]);
+        }
+    }
+
+    // --- GESTION DE LA MODALE ---
+    function openModal() {
+        document.getElementById("copyrightModal").style.display = "block";
+    }
+
+    function closeModal() {
+        document.getElementById("copyrightModal").style.display = "none";
+    }
+
+    // Fermeture si clic en dehors de la fenêtre
+    window.onclick = function(event) {
+        let modal = document.getElementById("copyrightModal");
+        if (event.target == modal) {
+            modal.style.display = "none";
+        }
+    }
+
+    // Génération initiale
+    window.onload = generateExercise;
+
+</script>
+
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h082","r19","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

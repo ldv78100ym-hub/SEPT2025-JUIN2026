@@ -1,0 +1,993 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>QCM : Calcul numérique, algébrique et Formules</title>
+    
+    <script>
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']]
+            },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        /* === VARIABLES MODERNES ET SOBRES === */
+        :root {
+            --bg-color: #f3f4f6;
+            --text-color: #1f2937;
+            --text-muted: #6b7280;
+            --card-bg: #ffffff;
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --secondary: #0ea5e9;
+            --secondary-hover: #0284c7;
+            --accent: #f43f5e;
+            --success: #10b981;
+            --warning: #f59e0b;
+            
+            --radius-sm: 8px;
+            --radius-md: 16px;
+            --radius-lg: 24px;
+            
+            --shadow-sm: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+            --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        /* === TYPOGRAPHIE ET FOND === */
+        body {
+            font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 20px;
+            line-height: 1.6;
+            transition: all 0.3s ease;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Accessibilité : Malvoyants */
+        body.mal-voyant {
+            --bg-color: #000;
+            --text-color: #fff;
+            --text-muted: #ccc;
+            --card-bg: #111;
+            --primary: #fff;
+            --secondary: #ffeb3b;
+            font-size: 140%;
+            font-weight: bold;
+        }
+        body.mal-voyant button, body.mal-voyant input, body.mal-voyant select {
+            border: 3px solid #fff;
+            background-color: #333;
+            color: #fff;
+        }
+
+        /* Accessibilité : Mal Dys */
+        body.mal-dys {
+            font-family: 'OpenDyslexic', 'Comic Sans MS', sans-serif !important;
+            letter-spacing: 0.15em;
+            word-spacing: 0.3em;
+            line-height: 1.8;
+        }
+
+        /* === BOUTONS ET CONTRÔLES === */
+        .header-controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 40px;
+        }
+
+        button {
+            padding: 12px 24px;
+            cursor: pointer;
+            border: none;
+            border-radius: var(--radius-sm);
+            background-color: var(--secondary);
+            color: #fff;
+            font-size: 1rem;
+            font-weight: 600;
+            letter-spacing: 0.025em;
+            box-shadow: var(--shadow-sm);
+            transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        button:hover { 
+            background-color: var(--secondary-hover); 
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+        button:active { transform: translateY(0); }
+
+        .btn-primary { background-color: var(--primary); }
+        .btn-primary:hover { background-color: var(--primary-hover); }
+        .btn-copyright { background-color: #374151; }
+        .btn-copyright:hover { background-color: #1f2937; }
+        .btn-pdf { background-color: #8b5cf6; }
+        .btn-pdf:hover { background-color: #7c3aed; }
+        .btn-danger { background-color: var(--accent); }
+        .btn-danger:hover { background-color: #e11d48; }
+        .btn-success { background-color: var(--success); }
+        .btn-success:hover { background-color: #059669; }
+
+        /* === CONTENEUR PRINCIPAL === */
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: var(--radius-md);
+            box-shadow: var(--shadow-lg);
+            position: relative;
+        }
+        
+        .quiz-container h2 {
+            margin-top: 0;
+            color: var(--primary);
+            font-weight: 800;
+            font-size: 1.75rem;
+        }
+
+        .text-center { text-align: center; }
+        
+        /* === FORMULAIRES ET ENTRÉES === */
+        input[type="text"], input[type="number"], select, input[type="file"] {
+            padding: 12px 16px;
+            font-size: 1rem;
+            margin: 8px 4px;
+            border-radius: var(--radius-sm);
+            border: 2px solid #e5e7eb;
+            background-color: #f9fafb;
+            color: var(--text-color);
+            transition: border-color 0.2s, box-shadow 0.2s;
+            max-width: 100%;
+            box-sizing: border-box;
+            font-family: inherit;
+        }
+        input[type="text"]:focus, input[type="number"]:focus, select:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(79, 70, 229, 0.2);
+            background-color: #fff;
+        }
+
+        .form-group {
+            margin-bottom: 25px;
+            padding: 25px;
+            background-color: #f8fafc;
+            border-radius: var(--radius-md);
+            border: 1px solid #e2e8f0;
+            text-align: left;
+        }
+        .form-group h3 { margin-top: 0; font-size: 1.2rem; color: var(--text-color); }
+        .form-group label { font-weight: 600; color: var(--text-muted); display: block; margin-bottom: 8px; }
+        
+        /* === MESSAGES D'INFORMATION === */
+        .info-message {
+            background-color: #f0f9ff;
+            border-left: 4px solid var(--secondary);
+            padding: 15px 20px;
+            border-radius: var(--radius-sm);
+            font-size: 0.95rem;
+            margin-top: 25px;
+            color: var(--text-color);
+        }
+        .info-message strong { color: var(--secondary-hover); }
+        
+        .risk-text {
+            margin-top: 15px;
+            background-color: #fff7ed;
+            border-left: 4px solid var(--warning);
+            padding: 12px 16px;
+            border-radius: var(--radius-sm);
+            color: #9a3412;
+            font-size: 0.9rem;
+        }
+        .risk-text strong { color: #c2410c; }
+
+        body.mal-voyant .form-group { background-color: #222; border-color: #555; }
+        body.mal-voyant .info-message { background-color: #1a1a1a; border-color: var(--secondary); color: #fff; }
+        body.mal-voyant .info-message strong { color: var(--secondary); }
+        body.mal-voyant .risk-text { background-color: #2a1a00; border-color: var(--warning); color: #fff; }
+        body.mal-voyant .risk-text strong { color: var(--warning); }
+
+        /* === DIAPOSITIVES DU QCM === */
+        .slide { display: none; }
+        .slide.active { display: block; animation: slideIn 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateX(20px); }
+            to { opacity: 1; transform: translateX(0); }
+        }
+
+        .question-title {
+            font-size: 1.1rem;
+            margin-bottom: 25px;
+            color: var(--text-muted);
+            border-bottom: 2px solid #f3f4f6;
+            padding-bottom: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+        
+        .slide p {
+            font-size: 1.3rem;
+            font-weight: 500;
+            margin-bottom: 30px;
+        }
+
+        .timer-display { 
+            background: #fee2e2; 
+            color: var(--accent); 
+            padding: 6px 12px; 
+            border-radius: 999px; 
+            font-size: 0.9rem; 
+        }
+
+        /* === CARTES DE RÉPONSES (ERGONOMIE) === */
+        .options-list { list-style-type: none; padding: 0; margin: 0; }
+        .options-list li { margin-bottom: 12px; }
+
+        .options-list label {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            padding: 16px 20px;
+            border: 2px solid #e5e7eb;
+            border-radius: var(--radius-sm);
+            background-color: #f9fafb;
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+        }
+
+        .options-list label:hover { 
+            background-color: #f0f9ff; 
+            border-color: var(--secondary);
+            transform: translateY(-1px);
+            box-shadow: var(--shadow-sm);
+        }
+        
+        .options-list input[type="radio"] { 
+            margin-right: 15px; 
+            width: 20px;
+            height: 20px;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        /* === ÉTATS DE CORRECTION === */
+        .correct { 
+            background-color: #d1fae5 !important;
+            color: #065f46 !important; 
+            font-weight: 700; 
+            border-color: var(--success) !important; 
+        }
+        .incorrect { 
+            background-color: #ffe4e6 !important;
+            color: #9f1239 !important; 
+            text-decoration: line-through; 
+            border-color: var(--accent) !important; 
+            opacity: 0.7;
+        }
+
+        .navigation { 
+            display: flex; 
+            justify-content: space-between; 
+            margin-top: 40px; 
+            padding-top: 20px;
+            border-top: 1px solid #f3f4f6;
+        }
+
+        /* === PANNEAU DES RÉSULTATS === */
+        .result-panel { display: none; }
+        #score-text { font-size: 1.5rem; margin-bottom: 30px; }
+        
+        .stats-box {
+            background: #f8fafc;
+            padding: 25px;
+            border-radius: var(--radius-md);
+            margin: 30px 0;
+            color: var(--text-color);
+            text-align: left;
+            border: 1px solid #e2e8f0;
+            box-shadow: inset 0 2px 4px 0 rgba(0, 0, 0, 0.02);
+        }
+        .stats-box h3 { color: var(--primary); margin-top: 0; }
+        body.mal-voyant .stats-box { background: #333; color: #fff; border-color: #555; }
+
+        /* === MODAL DROITS D'AUTEUR === */
+        .modal-overlay {
+            display: none;
+            position: fixed;
+            top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(17, 24, 39, 0.7);
+            backdrop-filter: blur(4px);
+            z-index: 1000;
+            justify-content: center;
+            align-items: center;
+        }
+        .modal-content {
+            background: var(--card-bg);
+            color: var(--text-color);
+            padding: 40px;
+            border-radius: var(--radius-lg);
+            max-width: 600px;
+            line-height: 1.6;
+            position: relative;
+            box-shadow: var(--shadow-lg);
+            animation: modalFadeIn 0.3s ease-out;
+        }
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+        .close-btn { 
+            position: absolute; top: 15px; right: 20px; 
+            background: transparent; color: var(--text-muted); 
+            font-size: 1.8rem; padding: 0; border: none; box-shadow: none;
+        }
+        .close-btn:hover { color: var(--accent); background: transparent; transform: scale(1.1); box-shadow: none; }
+
+        /* === IMPRESSION PDF === */
+        #print-area { position: absolute; left: -9999px; top: -9999px; visibility: hidden; }
+        @media print {
+            body * { visibility: hidden; }
+            #print-area, #print-area * { visibility: visible; }
+            #print-area { position: absolute; left: 0; top: 0; width: 100%; color: #000; background: #fff; font-size: 12pt; }
+            .print-question { margin-bottom: 30px; page-break-inside: avoid; border-bottom: 1px solid #ddd; padding-bottom: 10px; }
+            .print-options { list-style-type: none; padding-left: 0; margin-top: 10px; }
+            .print-options li { margin-bottom: 8px; }
+            .print-correct-answer { font-weight: bold; color: #000; }
+        }
+    </style>
+</head>
+<body>
+
+    <div class="header-controls">
+        <button onclick="document.body.classList.toggle('mal-voyant')">👁️ Mode Malvoyant</button>
+        <button onclick="document.body.classList.toggle('mal-dys')">📝 Mode Dys</button>
+        <button class="btn-copyright" onclick="document.getElementById('copyright-modal').style.display='flex'">© Droits d'auteur</button>
+    </div>
+
+    <div id="copyright-modal" class="modal-overlay">
+        <div class="modal-content">
+            <button class="close-btn" onclick="document.getElementById('copyright-modal').style.display='none'">&times;</button>
+            <h3 style="color: var(--primary); margin-top: 0;">⚖️ Droits d'Auteur et Licence d'Utilisation</h3>
+            <p><strong>Auteur :</strong> Yann Merdy (yann.merdy@gmail.com) - Avril 2026</p>
+            <p><strong>Licence d'Utilisation Non Commerciale</strong><br>
+            Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ('Calcul numérique et algébrique') sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
+            <p><strong>Conditions :</strong><br>
+            <em>Utilisation Privée et Éducative (Autorisée) :</em> Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.<br>
+            <em>Utilisation Commerciale (Interdite) :</em> Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.</p>
+            <p><strong>Attribution :</strong> Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</p>
+            <p>Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
+        </div>
+    </div>
+
+    <div id="setup-screen" class="quiz-container text-center">
+        <h2>Paramétrage du QCM</h2>
+        <p style="color: var(--text-muted); margin-bottom: 30px;">Calcul numérique, algébrique et maîtrise des Formules</p>
+        
+        <div class="form-group">
+            <h3>👤 Profil de l'élève</h3>
+            <label for="json-upload">Charger un profil existant (Fichier JSON) :</label>
+            <input type="file" id="json-upload" accept=".json" onchange="loadProfile(event)">
+            <div style="margin: 15px 0; color: var(--text-muted); font-weight: bold;">— OU —</div>
+            <label>Créer un nouveau profil :</label>
+            <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <input type="text" id="student-prenom" placeholder="Prénom de l'élève">
+                <input type="text" id="student-nom" placeholder="Nom de famille">
+            </div>
+
+            <div class="info-message">
+                <strong>💡 Pourquoi utiliser un fichier de profil ?</strong><br>
+                Ce fichier agit comme ton carnet de bord. Il enregistre tes scores et détecte automatiquement les types d'exercices où tu rencontres des difficultés, pour t'aider à progresser de séance en séance.
+                <div class="risk-text">
+                    <strong>⚠️ Protection de tes données personnelles :</strong><br>
+                    Tes informations (nom, prénom et résultats) ne sont enregistrées <em>que</em> dans ce fichier, aucune donnée n'est envoyée sur Internet. Si tu laisses ce fichier sur un ordinateur de l'école, d'autres élèves pourraient voir tes notes. <strong>Pense toujours à l'enregistrer sur ta propre clé USB</strong> et à le supprimer de l'ordinateur à la fin de l'heure. Si tu perds ton fichier, ton historique sera effacé.
+                </div>
+            </div>
+        </div>
+
+        <div class="form-group">
+            <h3>⚙️ Options de la session</h3>
+            <label for="num-questions">Nombre de questions :</label>
+            <input type="number" id="num-questions" min="1" max="100" value="10" style="width: 100px;">
+            
+            <label for="timing-mode" style="margin-top: 15px;">Mode de passage :</label>
+            <select id="timing-mode">
+                <option value="0">Manuel (L'enseignant passe les diapos)</option>
+                <option value="30">Minuté : 30 secondes par question</option>
+                <option value="45">Minuté : 45 secondes par question</option>
+                <option value="60">Minuté : 60 secondes par question</option>
+                <option value="90">Minuté : 90 secondes par question</option>
+            </select>
+        </div>
+
+        <button class="btn-primary" onclick="startQuiz()" style="width: 100%; margin-bottom: 15px; font-size: 1.1rem; padding: 15px;">Démarrer l'évaluation HTML</button>
+        <button class="btn-pdf" onclick="generateAndPrintPDF()">🖨️ Générer PDF (Sujet + Correction)</button>
+    </div>
+
+    <div id="quiz-main" class="quiz-container" style="display:none;">
+        <div id="slides-container"></div>
+
+        <div class="navigation">
+            <button id="prev-btn" onclick="changeSlide(-1)" style="display:none; background-color: #9ca3af;">Précédent</button>
+            <button id="next-btn" class="btn-primary" onclick="changeSlide(1)">Suivant</button>
+            <button id="submit-btn" class="btn-success" onclick="showResults()" style="display:none;">Valider mes réponses</button>
+        </div>
+
+        <div id="result-panel" class="result-panel text-center">
+            <h2>Bilan de la séance</h2>
+            <p id="score-text"></p>
+            
+            <div id="stats-display" class="stats-box"></div>
+
+            <div style="display: flex; gap: 15px; justify-content: center; flex-wrap: wrap; margin-top: 30px;">
+                <button class="btn-primary" onclick="returnToSetup()">Nouveau QCM</button>
+                <button class="btn-pdf" onclick="window.print()">🖨️ Imprimer le bilan</button>
+                <button class="btn-danger" onclick="deleteProfile()">🗑️ Effacer mes données</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="print-area"></div>
+
+    <script>
+        // --- GESTION DU PROFIL JSON ---
+        let userProfile = null;
+
+        function loadProfile(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    userProfile = JSON.parse(e.target.result);
+                    document.getElementById('student-prenom').value = userProfile.prenom;
+                    document.getElementById('student-nom').value = userProfile.nom;
+                    alert("Profil chargé avec succès : " + userProfile.prenom + " " + userProfile.nom);
+                } catch(err) {
+                    alert("Erreur lors de la lecture du fichier JSON.");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function initProfileIfNeeded() {
+            let prenom = document.getElementById('student-prenom').value.trim();
+            let nom = document.getElementById('student-nom').value.trim();
+            
+            if (!userProfile && (prenom === "" || nom === "")) {
+                alert("Veuillez saisir votre Nom et Prénom pour le suivi, ou charger un fichier JSON existant.");
+                return false;
+            }
+
+            if (!userProfile) {
+                userProfile = {
+                    prenom: prenom,
+                    nom: nom,
+                    sessions: [],
+                    globalErrors: {}
+                };
+            } else {
+                userProfile.prenom = prenom || userProfile.prenom;
+                userProfile.nom = nom || userProfile.nom;
+            }
+            return true;
+        }
+
+        function downloadUpdatedProfile() {
+            if (!userProfile) return;
+            // AJOUT DU PRÉFIXE _QCMCNA1_
+            let filename = `YM_QCM_CNA1_${userProfile.nom}_${userProfile.prenom}`.replace(/\s+/g, '_') + ".json";
+            let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(userProfile, null, 4));
+            
+            let downloadAnchorNode = document.createElement('a');
+            downloadAnchorNode.setAttribute("href", dataStr);
+            downloadAnchorNode.setAttribute("download", filename);
+            document.body.appendChild(downloadAnchorNode);
+            downloadAnchorNode.click();
+            downloadAnchorNode.remove();
+        }
+
+        function deleteProfile() {
+            if(confirm("Attention : Cela supprimera votre progression de cette page. Pensez également à effacer le fichier JSON de votre ordinateur. Continuer ?")) {
+                userProfile = null;
+                document.getElementById('student-prenom').value = '';
+                document.getElementById('student-nom').value = '';
+                document.getElementById('json-upload').value = '';
+                returnToSetup();
+            }
+        }
+
+        // Utilitaires mathématiques
+        function gcd(a, b) { return b === 0 ? a : gcd(b, a % b); }
+        function formatNumber(num) { return Number.isInteger(num) ? num.toString() : parseFloat(num.toFixed(4)).toString().replace('.', ','); }
+        function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+        function toFraction(n, d) {
+            if (d === 0) return "Indéfini";
+            let sign = (n * d < 0) ? "-" : "";
+            n = Math.abs(n);
+            d = Math.abs(d);
+            let divisor = gcd(n, d);
+            n /= divisor;
+            d /= divisor;
+            if (d === 1) return sign + n;
+            return sign + `\\dfrac{${n}}{${d}}`;
+        }
+
+        // Sécurise la génération de fausses réponses
+        function getSafeWrongs(ansStr, rawWrongsArr) {
+            let unique = [];
+            for (let val of rawWrongsArr) {
+                let str = (typeof val === 'number') ? formatNumber(val) : String(val);
+                if (str !== String(ansStr) && !unique.includes(str)) unique.push(str);
+            }
+            let attempt = 1;
+            while (unique.length < 4) {
+                let fakeStr;
+                let cleanAns = String(ansStr).replace(',', '.');
+                let numAns = parseFloat(cleanAns);
+                if (!isNaN(numAns) && !String(ansStr).includes('$')) {
+                    if (attempt === 1) fakeStr = formatNumber(numAns * 2);
+                    else if (attempt === 2) fakeStr = formatNumber(numAns / 2);
+                    else if (attempt === 3) fakeStr = formatNumber(numAns * 10);
+                    else fakeStr = formatNumber(numAns + attempt);
+                } else {
+                    let core = String(ansStr).replace(/\$/g, '');
+                    if (attempt === 1) fakeStr = `$2 \\left( ${core} \\right)$`;
+                    else if (attempt === 2) fakeStr = `$\\dfrac{${core}}{2}$`;
+                    else if (attempt === 3) fakeStr = `$- \\left( ${core} \\right)$`;
+                    else fakeStr = `$${core} + ${attempt}$`;
+                }
+                if (fakeStr !== String(ansStr) && !unique.includes(fakeStr)) unique.push(fakeStr);
+                attempt++;
+            }
+            return unique.slice(0, 4);
+        }
+
+        // ====== BIBLIOTHÈQUE DE FORMULES ======
+        const formulasLibrary = [
+            {
+                eq: "v = \\dfrac{d}{t}", context: "la cinématique",
+                algebraic: [
+                    { target: "d", ans: "$v \\times t$", wrongs: ["$\\dfrac{v}{t}$", "$\\dfrac{t}{v}$", "$v + t$"] },
+                    { target: "t", ans: "$\\dfrac{d}{v}$", wrongs: ["$v \\times d$", "$\\dfrac{v}{d}$", "$d - v$"] }
+                ],
+                numerical: function() {
+                    let v = randInt(10, 130); let t = randInt(2, 10); let d = v * t;
+                    return { text: `Sachant que $v = \\dfrac{d}{t}$, calculer la distance $d$ pour $v = ${v}$ et $t = ${t}$.`, ans: formatNumber(d), wrongs: [v/t, t/v, d+v, d-v] };
+                }
+            },
+            {
+                eq: "E_c = \\dfrac{1}{2} m v^2", context: "la mécanique",
+                algebraic: [
+                    { target: "m", ans: "$\\dfrac{2 E_c}{v^2}$", wrongs: ["$\\dfrac{E_c}{2 v^2}$", "$2 E_c v^2$", "$\\sqrt{\\dfrac{2 E_c}{v}}$"] },
+                    { target: "v", ans: "$\\sqrt{\\dfrac{2 E_c}{m}}$", wrongs: ["$\\dfrac{2 E_c}{m}$", "$\\sqrt{\\dfrac{E_c}{2 m}}$", "$\\dfrac{E_c}{2 m}$"] }
+                ],
+                numerical: function() {
+                    let m = randInt(2, 20)*2; let v = randInt(2, 10); let Ec = 0.5 * m * v * v;
+                    return { text: `Pour $E_c = \\dfrac{1}{2} m v^2$, calculer la masse $m$ avec $E_c = ${Ec}$ et $v = ${v}$.`, ans: formatNumber(m), wrongs: [Ec/(v*v), 2*Ec/v, m*2, m/2] };
+                }
+            },
+            {
+                eq: "P V = n R T", context: "la thermodynamique",
+                algebraic: [
+                    { target: "T", ans: "$\\dfrac{P V}{n R}$", wrongs: ["$\\dfrac{n R}{P V}$", "$P V n R$", "$\\dfrac{P n}{V R}$"] },
+                    { target: "n", ans: "$\\dfrac{P V}{R T}$", wrongs: ["$\\dfrac{R T}{P V}$", "$\\dfrac{P V T}{R}$", "$\\dfrac{P R}{V T}$"] }
+                ],
+                numerical: function() {
+                    let P = randInt(1, 5)*1000; let V = randInt(2, 10); let n = randInt(1, 5); let R = 8.314; let T = (P*V)/(n*R);
+                    return { text: `Dans $P V = n R T$, calculer $P$ pour $V = ${V}$, $n = ${n}$, $R = 8{,}314$ et $T = ${formatNumber(T)}$.`, ans: formatNumber(P), wrongs: [P/10, P*10, P+1000, P-500] };
+                }
+            }
+        ];
+
+        // Générateurs classiques + super-générateur
+        const generators = [
+            function() {
+                let a = randInt(1, 9); let b = randInt(2, 9); let c = randInt(1, 9); let d = randInt(2, 9);
+                let n = a * c; let den = b * d; let ansStr = `$${toFraction(n, den)}$`;
+                let wrongs = [`$${toFraction(a+c, b+d)}$`, `$${toFraction(n+1, den)}$`, `$${toFraction(n, den+1)}$`, `$${toFraction(b*d, a*c)}$`];
+                return { context: "le calcul fractionnaire", text: `Calculer et donner le résultat sous forme irréductible : $\\dfrac{${a}}{${b}} \\times \\dfrac{${c}}{${d}}$`, ansStr, wrongs: getSafeWrongs(ansStr, wrongs) };
+            },
+            function() {
+                let a = randInt(2, 9); let b = randInt(1, 20); let ansStr = `$x = ${toFraction(-b, a)}$`;
+                let wrongs = [`$x = ${toFraction(b, a)}$`, `$x = ${toFraction(-a, b)}$`, `$x = ${toFraction(a, b)}$`, `$x = ${b-a}$`];
+                return { context: "les équations du 1er degré", text: `Résoudre dans $\\mathbb{R}$ l'équation $${a}x + ${b} = 0$.`, ansStr, wrongs: getSafeWrongs(ansStr, wrongs) };
+            },
+            function() {
+                let formula = formulasLibrary[randInt(0, formulasLibrary.length - 1)];
+                let mode = randInt(0, 1);
+                if (mode === 0) {
+                    let task = formula.algebraic[randInt(0, formula.algebraic.length - 1)];
+                    return { context: formula.context, text: `À partir de la formule concernant ${formula.context} $${formula.eq}$, isoler le paramètre $${task.target}$.`, ansStr: task.ans, wrongs: getSafeWrongs(task.ans, task.wrongs) };
+                } else {
+                    let numTask = formula.numerical();
+                    return { context: formula.context, text: numTask.text, ansStr: numTask.ans, wrongs: getSafeWrongs(numTask.ans, numTask.wrongs) };
+                }
+            }
+        ];
+
+        let currentSlide = 0;
+        let questions = [];
+        let timerInterval = null;
+        let timeRemaining = 0;
+        let timingModeValue = 0;
+
+        function generateQuestions(numQuestions) {
+            questions = [];
+            let generatedTexts = new Set(); 
+            let correctPositions = [];
+            for (let i = 0; i < numQuestions; i++) correctPositions.push(i % 5);
+            correctPositions.sort(() => Math.random() - 0.5);
+
+            for (let i = 0; i < numQuestions; i++) {
+                let genData, isUnique = false, safeguard = 0;
+                while (!isUnique && safeguard < 200) {
+                    let choice = randInt(0, 10) > 2 ? 2 : randInt(0, 1); 
+                    genData = generators[choice]();
+                    if (!generatedTexts.has(genData.text)) { generatedTexts.add(genData.text); isUnique = true; }
+                    safeguard++;
+                }
+                questions.push(buildSlideData(genData.text, genData.ansStr, genData.wrongs, correctPositions[i], genData.context));
+            }
+        }
+
+        function buildSlideData(text, correctStr, wrongArr, targetPos, qContext) {
+            let letters = ['A', 'B', 'C', 'D'];
+            let optionsObj = [];
+            let shuffledWrongs = wrongArr.sort(() => Math.random() - 0.5);
+
+            if (targetPos === 4) {
+                for (let i = 0; i < 4; i++) optionsObj.push({ label: letters[i], text: shuffledWrongs[i], isCorrect: false });
+                optionsObj.push({ label: 'E', text: 'Autre', isCorrect: true, hiddenCorrectStr: correctStr });
+            } else {
+                let currentWrongs = 0;
+                for (let i = 0; i < 4; i++) {
+                    if (i === targetPos) optionsObj.push({ label: letters[i], text: correctStr, isCorrect: true });
+                    else { optionsObj.push({ label: letters[i], text: shuffledWrongs[currentWrongs], isCorrect: false }); currentWrongs++; }
+                }
+                optionsObj.push({ label: 'E', text: 'Autre', isCorrect: false });
+            }
+            return { question: text, options: optionsObj, context: qContext };
+        }
+
+        function startQuiz() {
+            if (!initProfileIfNeeded()) return;
+
+            let numInput = parseInt(document.getElementById('num-questions').value) || 10;
+            timingModeValue = parseInt(document.getElementById('timing-mode').value);
+
+            generateQuestions(numInput);
+            
+            document.getElementById('setup-screen').style.display = 'none';
+            document.getElementById('quiz-main').style.display = 'block';
+            
+            renderSlides();
+            currentSlide = 0;
+            updateNavigation();
+            startTimerIfNeeded();
+        }
+
+        function returnToSetup() {
+            clearInterval(timerInterval);
+            document.getElementById('setup-screen').style.display = 'block';
+            document.getElementById('quiz-main').style.display = 'none';
+            document.getElementById('result-panel').style.display = 'none';
+        }
+
+        function renderSlides() {
+            const container = document.getElementById('slides-container');
+            container.innerHTML = '';
+
+            questions.forEach((q, index) => {
+                let div = document.createElement('div');
+                div.className = `slide ${index === 0 ? 'active' : ''}`;
+                div.id = `slide-${index}`;
+                let timerHtml = timingModeValue > 0 ? `<div class="timer-display" id="timer-${index}"></div>` : '';
+                
+                let html = `
+                    <div class="question-title">
+                        <span>Question ${index + 1} <span style="color:var(--text-muted);font-weight:normal;">/ ${questions.length}</span></span>
+                        ${timerHtml}
+                    </div>
+                `;
+                html += `<p>${q.question}</p><ul class="options-list">`;
+                
+                q.options.forEach((opt, oIndex) => {
+                    html += `<li><label id="label-${index}-${oIndex}">
+                                <input type="radio" name="q${index}" value="${opt.isCorrect}">
+                                <strong style="color:var(--primary); margin-right:8px;">${opt.label}.</strong> ${opt.text}
+                            </label></li>`;
+                });
+                div.innerHTML = html + `</ul>`;
+                container.appendChild(div);
+            });
+            if (window.MathJax) MathJax.typesetPromise();
+        }
+
+        function startTimerIfNeeded() {
+            clearInterval(timerInterval);
+            if (timingModeValue > 0) {
+                timeRemaining = timingModeValue;
+                updateTimerUI();
+                timerInterval = setInterval(() => {
+                    timeRemaining--;
+                    updateTimerUI();
+                    if (timeRemaining <= 0) {
+                        clearInterval(timerInterval);
+                        if (currentSlide < questions.length - 1) changeSlide(1); else showResults();
+                    }
+                }, 1000);
+            }
+        }
+
+        function updateTimerUI() {
+            let el = document.getElementById(`timer-${currentSlide}`);
+            if (el) el.innerHTML = `⏳ ${timeRemaining}s`;
+        }
+
+        function updateNavigation() {
+            document.getElementById('prev-btn').style.display = (currentSlide === 0 || timingModeValue > 0) ? 'none' : 'inline-block';
+            if (currentSlide === questions.length - 1) {
+                document.getElementById('next-btn').style.display = 'none';
+                document.getElementById('submit-btn').style.display = 'inline-block';
+            } else {
+                document.getElementById('next-btn').style.display = timingModeValue > 0 ? 'none' : 'inline-block';
+                document.getElementById('submit-btn').style.display = 'none';
+            }
+        }
+
+        function changeSlide(direction) {
+            document.getElementById(`slide-${currentSlide}`).classList.remove('active');
+            currentSlide += direction;
+            document.getElementById(`slide-${currentSlide}`).classList.add('active');
+            updateNavigation();
+            startTimerIfNeeded();
+        }
+
+        function showResults() {
+            clearInterval(timerInterval);
+            let score = 0;
+            let sessionErrors = {};
+
+            questions.forEach((q, index) => {
+                let selected = document.querySelector(`input[name="q${index}"]:checked`);
+                let isCorrectAnswered = (selected && selected.value === "true");
+                
+                if (isCorrectAnswered) score++;
+                else {
+                    sessionErrors[q.context] = (sessionErrors[q.context] || 0) + 1;
+                    userProfile.globalErrors[q.context] = (userProfile.globalErrors[q.context] || 0) + 1;
+                }
+
+                q.options.forEach((opt, oIndex) => {
+                    let labelEl = document.getElementById(`label-${index}-${oIndex}`);
+                    if (opt.isCorrect) {
+                        labelEl.classList.add('correct');
+                        if(opt.label === 'E' && opt.hiddenCorrectStr) labelEl.innerHTML += ` <span style="font-size:0.9em; margin-left:10px;">(C'était : ${opt.hiddenCorrectStr})</span>`;
+                    } else if (selected && selected.parentNode === labelEl && !opt.isCorrect) {
+                        labelEl.classList.add('incorrect');
+                    }
+                });
+            });
+
+            let today = new Date();
+            userProfile.sessions.push({
+                date: today.toLocaleDateString() + ' ' + today.toLocaleTimeString(),
+                score: score,
+                total: questions.length,
+                errorsByContext: sessionErrors
+            });
+
+            downloadUpdatedProfile();
+
+            document.querySelectorAll('.slide').forEach(s => s.classList.add('active'));
+            document.querySelector('.navigation').style.display = 'none';
+            document.getElementById('result-panel').style.display = 'block';
+            
+            let resultText = score === questions.length ? "Parfait ! 🏆" : "Bilan de la séance :";
+            document.getElementById('score-text').innerHTML = `${resultText}<br><strong style="font-size:2rem; color:var(--primary);">${score} / ${questions.length}</strong>`;
+            
+            document.querySelectorAll('.timer-display').forEach(el => el.style.display = 'none');
+            
+            buildStatsDisplay();
+
+            if (window.MathJax) MathJax.typesetPromise();
+            buildPrintArea();
+        }
+
+        function buildStatsDisplay() {
+            let statsHtml = `<h3>📈 Suivi de progression</h3>`;
+            statsHtml += `<ul style="list-style-type:none; padding:0;">`;
+            
+            let recentSessions = userProfile.sessions.slice(-5);
+            recentSessions.forEach((s, i) => {
+                let sessionNum = userProfile.sessions.length - recentSessions.length + i + 1;
+                let pct = Math.round((s.score / s.total) * 100);
+                statsHtml += `<li style="padding: 10px; border-bottom: 1px solid #e2e8f0;">
+                                <strong>Séance ${sessionNum}</strong> <span style="color:var(--text-muted); font-size:0.9em;">(${s.date})</span> : 
+                                <span style="float:right; font-weight:bold; color: ${pct>=50 ? 'var(--success)' : 'var(--accent)'}">${s.score}/${s.total} (${pct}%)</span>
+                              </li>`;
+            });
+            statsHtml += `</ul>`;
+
+            let errorKeys = Object.keys(userProfile.globalErrors);
+            if (errorKeys.length > 0) {
+                errorKeys.sort((a, b) => userProfile.globalErrors[b] - userProfile.globalErrors[a]);
+                statsHtml += `<h4 style="margin-top:25px; color:var(--text-color);">⚠️ Points de vigilance (Cumul) :</h4><ul style="padding-left: 20px;">`;
+                for(let i=0; i<Math.min(3, errorKeys.length); i++) {
+                    statsHtml += `<li>Erreurs sur <strong>${errorKeys[i]}</strong> : ${userProfile.globalErrors[errorKeys[i]]} fois</li>`;
+                }
+                statsHtml += `</ul>`;
+            } else {
+                statsHtml += `<p style="color:var(--success); font-weight:bold; margin-top:20px;">Aucune erreur cumulée pour le moment ! Excellent travail.</p>`;
+            }
+
+            document.getElementById('stats-display').innerHTML = statsHtml;
+        }
+
+        function generateAndPrintPDF() {
+            let numInput = parseInt(document.getElementById('num-questions').value) || 10;
+            generateQuestions(numInput);
+            buildPrintArea();
+            if (window.MathJax) MathJax.typesetPromise().then(() => window.print());
+            else window.print();
+        }
+
+        function buildPrintArea() {
+            const printArea = document.getElementById('print-area');
+            let html = `<h2>QCM : Calcul numérique, algébrique et Formules (Corrigé)</h2>`;
+            questions.forEach((q, i) => {
+                html += `<div class="print-question"><p><strong>Question ${i + 1} :</strong> ${q.question}</p><ul class="print-options">`;
+                q.options.forEach(opt => {
+                    let isC = opt.isCorrect ? 'class="print-correct-answer"' : '';
+                    let ind = opt.isCorrect ? '✔️' : '◻️';
+                    let ex = (opt.isCorrect && opt.label === 'E' && opt.hiddenCorrectStr) ? ` <em>(${opt.hiddenCorrectStr})</em>` : '';
+                    html += `<li ${isC}>${ind} <strong>${opt.label}.</strong> ${opt.text} ${ex}</li>`;
+                });
+                html += `</ul></div>`;
+            });
+            printArea.innerHTML = html;
+        }
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h015","r03","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

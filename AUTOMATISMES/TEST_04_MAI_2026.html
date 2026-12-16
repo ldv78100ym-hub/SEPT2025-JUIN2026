@@ -1,0 +1,598 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Exercices aléatoires - Mathématiques</title>
+    <script>
+        window.MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']],
+                displayMath: [['$$', '$$'], ['\\[', '\\]']],
+                processEscapes: true
+            },
+            options: {
+                ignoreHtmlClass: 'no-mathjax'
+            }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+    <style>
+        :root {
+            --bg-body: #f1f5f9;
+            --text-main: #0f172a;
+            --bg-card: #ffffff;
+            --primary: #3b82f6;
+            --primary-hover: #2563eb;
+            --border: #cbd5e1;
+            --font-main: 'Segoe UI', Roboto, 'Helvetica Neue', sans-serif;
+        }
+
+        /* Mode DYS / Malvoyant */
+        body.mode-dys {
+            --bg-body: #fffdeb;
+            --text-main: #000000;
+            --bg-card: #ffffff;
+            --primary: #1d4ed8;
+            --border: #000000;
+            --font-main: 'Arial', 'OpenDyslexic', sans-serif;
+            font-size: 1.25rem;
+            letter-spacing: 0.08em;
+            word-spacing: 0.2em;
+            line-height: 1.8;
+        }
+
+        * { box-sizing: border-box; }
+        
+        body {
+            font-family: var(--font-main);
+            background: var(--bg-body);
+            color: var(--text-main);
+            margin: 0;
+            padding: 20px;
+            transition: all 0.3s ease;
+        }
+
+        .container { max-width: 1200px; margin: 0 auto; }
+        h1 { text-align: center; color: var(--text-main); margin-bottom: 1.5rem; }
+        
+        .toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            justify-content: center;
+            margin-bottom: 2rem;
+        }
+
+        button {
+            background: var(--primary);
+            border: none;
+            color: white;
+            padding: 0.6rem 1.2rem;
+            border-radius: 2rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 1rem;
+        }
+        button:hover { background: var(--primary-hover); }
+        button.secondary { background: #475569; }
+        button.secondary:hover { background: #334155; }
+        button.success { background: #10b981; }
+        button.success:hover { background: #059669; }
+
+        .exercice-grid { display: flex; flex-direction: column; gap: 2rem; }
+        
+        .card { 
+            background: var(--bg-card); 
+            border-radius: 1.5rem; 
+            box-shadow: 0 10px 25px -5px rgba(0,0,0,0.1); 
+            border: 1px solid var(--border);
+            overflow: hidden; 
+        }
+        .card-header { background: #2d3b4f; color: white; padding: 0.8rem 1.5rem; font-size: 1.2rem; font-weight: 600; }
+        .card-body { padding: 1.5rem; }
+        .enonce { background: #f8fafc; padding: 1.2rem; border-radius: 1rem; margin-bottom: 1.2rem; border-left: 5px solid var(--primary); }
+        
+        /* Conteneur d'arbre avec étiquettes flottantes responsives */
+        .arbre-wrapper { 
+            position: relative; 
+            background: #ffffff; 
+            border: 1px solid var(--border); 
+            border-radius: 1rem; 
+            margin: 1rem auto; 
+            overflow: hidden; 
+            aspect-ratio: 650 / 360; 
+            max-width: 650px; 
+        }
+        canvas { display: block; width: 100%; height: 100%; background: #ffffff; }
+        .etiquette {
+            position: absolute; white-space: nowrap; font-size: 0.9rem; pointer-events: none;
+            transform: translate(-50%, -50%); background: rgba(255,255,240,0.9);
+            padding: 2px 6px; border-radius: 8px; border: 1px solid var(--border);
+        }
+
+        /* Champs élèves */
+        .student-input-area {
+            background: #e0f2fe; padding: 1rem; border-radius: 1rem; margin-bottom: 1rem;
+        }
+        .student-input-area input[type="text"],
+        .student-input-area textarea {
+            padding: 0.5rem; border-radius: 0.5rem; border: 1px solid var(--border); margin: 0.5rem 0; width: 100%; 
+            font-family: var(--font-main); font-size: 1rem;
+        }
+        .student-input-area input[type="text"] { max-width: 300px; }
+        .student-input-area textarea { resize: vertical; min-height: 60px; }
+        
+        .field-group { margin-bottom: 1rem; padding-bottom: 1rem; border-bottom: 1px dashed #bae6fd; }
+        .field-group:last-child { margin-bottom: 0; padding-bottom: 0; border-bottom: none; }
+        .field-label { display: block; font-weight: 600; margin-bottom: 0.2rem; color: #0284c7; }
+
+        /* Solution masquée sans display:none pour MathJax */
+        .solution { 
+            max-height: 0; opacity: 0; overflow: hidden; 
+            background: #fef9e3; border-radius: 1rem; border-left: 6px solid #eab308;
+            transition: opacity 0.3s ease; margin-top: 0; padding: 0 1rem;
+        }
+        .solution.show { max-height: 5000px; opacity: 1; padding: 1rem; margin-top: 1rem; }
+
+        table { border-collapse: collapse; margin: 1rem 0; width: 100%; }
+        td, th { border: 1px solid var(--border); padding: 0.5rem; text-align: center; }
+        th { background: #eef2ff; color: #000; }
+
+        /* Modal Droits d'auteur */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; right: 0; bottom: 0;
+            background: rgba(0,0,0,0.5); display: flex; justify-content: center; align-items: center;
+            opacity: 0; pointer-events: none; transition: 0.3s; z-index: 1000;
+        }
+        .modal-overlay.active { opacity: 1; pointer-events: auto; }
+        .modal-content {
+            background: var(--bg-card); padding: 2rem; border-radius: 1rem; max-width: 600px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h1>📐 Exercices aléatoires - Entraînement</h1>
+    
+    <div class="toolbar">
+        <button class="secondary" onclick="document.body.classList.toggle('mode-dys')">👁️ Mode Accessibilité (Dys/Malvoyant)</button>
+        <button class="secondary" onclick="window.print()">🖨️ Générer PDF (avec corrections)</button>
+        <button class="success" onclick="exporterJSON()">💾 Valider et Exporter JSON</button>
+        <button class="secondary" onclick="document.getElementById('modal-droits').classList.add('active')">⚖️ Droits d'auteur</button>
+    </div>
+
+    <div class="exercice-grid" id="exercices-root"></div>
+</div>
+
+<!-- Modal Droits d'auteur -->
+<div class="modal-overlay" id="modal-droits">
+    <div class="modal-content">
+        <h2>⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
+        <p><strong>Auteur :</strong> Yann Merdy (yann.merdy@gmail.com) - mai 2026</p>
+        <p><strong>Licence d'Utilisation Non Commerciale</strong><br>
+        Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ('Exercices de Mathématiques') sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
+        <p><strong>Conditions :</strong><br>
+        - Utilisation Privée et Éducative (Autorisée) : Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.<br>
+        - Utilisation Commerciale (Interdite) : Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.</p>
+        <p><strong>Attribution :</strong> Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</p>
+        <p>Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
+        <button onclick="document.getElementById('modal-droits').classList.remove('active')" style="margin-top: 1rem;">Fermer</button>
+    </div>
+</div>
+
+<script>
+    const donneesCorrection = {};
+
+    (function() {
+        function randInt(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+        function randFloat(min, max, decimals = 2) { return parseFloat((min + Math.random() * (max - min)).toFixed(decimals)); }
+        function randNonZeroInt(min, max) { let v; do { v = randInt(min, max); } while(v === 0); return v; }
+        function pgcd(a,b) { a = Math.abs(a); b = Math.abs(b); while(b !== 0) { let t = b; b = a % b; a = t; } return a; }
+        function simplifierFraction(num, den) {
+            if (den === 0) return "non défini";
+            let signe = (num * den < 0) ? "-" : "";
+            let a = Math.abs(num), b = Math.abs(den);
+            let g = pgcd(a, b);
+            a /= g; b /= g;
+            if (b === 1) return signe + a;
+            return `${signe}\\dfrac{${a}}{${b}}`;
+        }
+
+        function genererDonneesValides() {
+            let a = randNonZeroInt(-8, 8), b = randInt(-12, 12);
+            let a2 = randNonZeroInt(-8, 8), b2 = randInt(-12, 12);
+            let a3 = randNonZeroInt(-6, 6), b3 = randNonZeroInt(-5, 5), c3 = randInt(-7, 7), d3 = randNonZeroInt(-5, 5);
+            let a4 = randNonZeroInt(-4, 4), b4 = randNonZeroInt(-4, 4);
+            
+            let ex6 = (function() {
+                let pA1 = randFloat(0.25, 0.75, 2);
+                let pA2_sachantA1 = randFloat(0.3, 0.8, 2);
+                let pB2_sachantB1 = randFloat(0.2, 0.7, 2);
+                let pB1 = +(1 - pA1).toFixed(2);
+                let pA2_cible = randFloat(0.25, 0.75, 2);
+                let numerateur = pA2_cible - (pA1 * pA2_sachantA1);
+                let pA2_sachantB1 = Math.min(0.95, Math.max(0.05, numerateur / pB1));
+                pA2_sachantB1 = +pA2_sachantB1.toFixed(3);
+                let pA2_final = +(pA1 * pA2_sachantA1 + pB1 * pA2_sachantB1).toFixed(3);
+                let pA1_sachantA2 = +((pA1 * pA2_sachantA1) / pA2_final).toFixed(4);
+                return { pA1, pB1, pA2_sachantA1, pB2_sachantB1, pA2_sachantB1, pA2_donne: pA2_final, pA1_sachantA2 };
+            })();
+
+            let ex7 = (function() {
+                let n = 4, valeurs = [], probas = new Array(n).fill(0), somme = 0;
+                for(let i=0;i<n;i++) valeurs.push(randInt(-3, 8));
+                let idxManquant = randInt(0, n-1);
+                for(let i=0;i<n;i++) {
+                    if(i !== idxManquant) { let p = randFloat(0.1, 0.5, 2); probas[i] = p; somme += p; }
+                }
+                let pManquante = Math.max(0.05, Math.min(0.8, 1 - somme));
+                probas[idxManquant] = parseFloat(pManquante.toFixed(3));
+                let esperance = 0;
+                for(let i=0;i<n;i++) esperance += valeurs[i] * probas[i];
+                let variance = 0;
+                for(let i=0;i<n;i++) variance += probas[i] * (valeurs[i] - esperance) ** 2;
+                return { valeurs, probas, idxManquant, esperance: parseFloat(esperance.toFixed(3)), ecartType: parseFloat(Math.sqrt(variance).toFixed(4)) };
+            })();
+
+            return { ex1: {a,b}, ex2: {a:a2,b:b2}, ex3: {a:a3,b:b3,c:c3,d:d3}, ex4: {a:a4,b:b4}, ex6, ex7 };
+        }
+
+        async function renderMath(element) {
+            if (window.MathJax) {
+                try { await MathJax.typesetPromise([element]); } 
+                catch(e) { console.warn("MathJax error", e); }
+            }
+        }
+
+        function ajouterEtiquette(conteneur, x, y, texteLatex, offsetX = 0, offsetY = 0, bg = "rgba(255,255,240,0.9)") {
+            const div = document.createElement('div');
+            div.className = 'etiquette';
+            div.style.left = `calc(${(x / 650) * 100}% + ${offsetX}px)`;
+            div.style.top = `calc(${(y / 360) * 100}% + ${offsetY}px)`;
+            div.style.background = bg;
+            div.innerHTML = `$${texteLatex}$`;
+            conteneur.appendChild(div);
+            return div;
+        }
+
+        async function ajouterCarte(root, idEx, titre, enonceHtml, inputsHtml, solutionHtml) {
+            const card = document.createElement('div');
+            card.className = 'card';
+            card.innerHTML = `
+                <div class="card-header">${titre}</div>
+                <div class="card-body">
+                    <div class="enonce">${enonceHtml}</div>
+                    <div class="student-input-area">${inputsHtml}</div>
+                    <button class="solution-btn" onclick="document.getElementById('sol-${idEx}').classList.toggle('show')">🔍 Afficher/Masquer le corrigé</button>
+                    <div class="solution" id="sol-${idEx}">${solutionHtml}</div>
+                </div>
+            `;
+            root.appendChild(card);
+            await renderMath(card);
+            return card;
+        }
+
+        async function afficherTout() {
+            const root = document.getElementById('exercices-root');
+            root.innerHTML = '';
+            const data = genererDonneesValides();
+
+            // Ex 1
+            let enonce1 = `Soit $f(x) = ${data.ex1.a}x^2 ${data.ex1.b>=0?'+':''} ${data.ex1.b}$ sur $\\mathbb{R}$. Dresser le tableau de variation de $f$ <strong>sans utiliser la dérivation</strong>.`;
+            let input1 = `
+                <div class="field-group">
+                    <label class="field-label">Votre description des variations :</label>
+                    <input type="text" id="ans-ex1" placeholder="Ex: croissante puis décroissante...">
+                    <label class="field-label">Justification (signe de a, coordonnées du sommet) :</label>
+                    <textarea id="justif-ex1" placeholder="Détaillez ici votre raisonnement..."></textarea>
+                </div>
+            `;
+            let sol1 = `Le coefficient dominant $a = ${data.ex1.a}$ est ${data.ex1.a>0 ? 'positif' : 'négatif'}, la parabole est tournée vers le ${data.ex1.a>0 ? 'haut' : 'bas'}.<br>Le sommet est en $x=0$, où la fonction vaut ${data.ex1.b}.<br>La fonction est ${data.ex1.a>0 ? 'décroissante puis croissante (minimum)' : 'croissante puis décroissante (maximum)'}.`;
+            donneesCorrection.ex1 = { attendu: data.ex1.a > 0 ? "décroissante puis croissante" : "croissante puis décroissante" };
+            await ajouterCarte(root, 'ex1', "📈 Exercice 1", enonce1, input1, sol1);
+
+            // Ex 3
+            let {a:a3,b:b3,c:c3,d:d3} = data.ex3;
+            let expr3 = `A = ${a3}\\times\\left(${c3} - \\dfrac{${b3}}{${d3}}\\right) - \\left(${c3} + \\dfrac{${b3}}{${d3}}\\right)^2`;
+            let num3 = a3 * d3 * (c3 * d3 - b3) - (c3 * d3 + b3) ** 2;
+            let den3 = d3 * d3;
+            let frac3 = simplifierFraction(num3, den3);
+            let input3 = `
+                <div class="field-group">
+                    <label class="field-label">Résultat (fraction irréductible) :</label>
+                    <input type="text" id="ans-ex3" placeholder="Ex: -5/4">
+                    <label class="field-label">Justification des calculs (étapes principales) :</label>
+                    <textarea id="justif-ex3" placeholder="Écrivez les étapes intermédiaires..."></textarea>
+                </div>
+            `;
+            let sol3 = `$$A = ${a3}\\left(\\dfrac{${c3*d3 - b3}}{${d3}}\\right) - \\left(\\dfrac{${c3*d3 + b3}}{${d3}}\\right)^2 = \\dfrac{${num3}}{${den3}} = ${frac3}$$`;
+            donneesCorrection.ex3 = { attendu: `${num3}/${den3} simplifié` };
+            await ajouterCarte(root, 'ex3', "🧮 Exercice 2 - Calcul fractionnaire", `$$ ${expr3} $$`, input3, sol3);
+
+            // Ex 6 - Arbre 
+            let ex6 = data.ex6;
+            let enonce6 = `
+                <p>On considère l'arbre probabiliste suivant :</p>
+                <ul>
+                    <li>$P(A_1) = ${ex6.pA1}$</li>
+                    <li>$P_{A_1}(A_2) = ${ex6.pA2_sachantA1}$</li>
+                    <li>$P_{B_1}(B_2) = ${ex6.pB2_sachantB1}$</li>
+                    <li>$P(A_2) = ${ex6.pA2_donne}$ (donnée)</li>
+                </ul>
+                <div class="arbre-wrapper" id="arbre-wrap-ex6"><canvas id="canvas-ex6" width="650" height="360"></canvas></div>
+                <p>Déterminer la probabilité manquante $P_{B_1}(A_2)$ puis en déduire $P_{A_2}(A_1)$.</p>
+            `;
+            let input6 = `
+                <div class="field-group">
+                    <label class="field-label">$P_{B_1}(A_2) =$</label>
+                    <input type="text" id="ans-ex6-1" placeholder="...">
+                    <label class="field-label">Justification (Formule des probabilités totales, etc.) :</label>
+                    <textarea id="justif-ex6-1" placeholder="Justifiez votre calcul..."></textarea>
+                </div>
+                <div class="field-group">
+                    <label class="field-label">$P_{A_2}(A_1) =$</label>
+                    <input type="text" id="ans-ex6-2" placeholder="...">
+                    <label class="field-label">Justification (Probabilité conditionnelle) :</label>
+                    <textarea id="justif-ex6-2" placeholder="Détaillez le calcul de cette probabilité..."></textarea>
+                </div>
+            `;
+            let sol6 = `Par la formule des probabilités totales :<br>
+            $$ P(A_2) = P(A_1)P_{A_1}(A_2) + P(B_1)P_{B_1}(A_2) $$
+            $$ ${ex6.pA2_donne} = ${ex6.pA1} \\times ${ex6.pA2_sachantA1} + (1-${ex6.pA1}) \\times P_{B_1}(A_2) $$
+            $$ P_{B_1}(A_2) = \\dfrac{${ex6.pA2_donne} - ${(ex6.pA1*ex6.pA2_sachantA1).toFixed(4)}}{${(1-ex6.pA1).toFixed(2)}} = ${ex6.pA2_sachantB1} $$<br>
+            Ensuite : $$ P_{A_2}(A_1) = \\dfrac{P(A_1 \\cap A_2)}{P(A_2)} = \\dfrac{${ex6.pA1} \\times ${ex6.pA2_sachantA1}}{${ex6.pA2_donne}} = ${ex6.pA1_sachantA2} $$`;
+            
+            donneesCorrection.ex6 = { pB1_A2: ex6.pA2_sachantB1, pA2_A1: ex6.pA1_sachantA2 };
+            await ajouterCarte(root, 'ex6', "🌳 Exercice 3 – Arbre pondéré", enonce6, input6, sol6);
+
+            // Dessin de l'arbre
+            setTimeout(async () => {
+                const canvas = document.getElementById('canvas-ex6');
+                const wrapper = document.getElementById('arbre-wrap-ex6');
+                if(!canvas || !wrapper) return;
+                const ctx = canvas.getContext('2d');
+                ctx.strokeStyle = "#334155"; ctx.fillStyle = "#0f172a"; ctx.lineWidth = 1.8;
+                
+                const racine = { x: 60, y: 180 }, niv1 = { x: 250, yA: 90, yB: 270 };
+                const niv2 = { x: 480, yAA: 30, yAB: 150, yBA: 210, yBB: 330 };
+                
+                function drawNode(x, y, label) {
+                    ctx.beginPath(); ctx.arc(x, y, 18, 0, 2*Math.PI);
+                    ctx.fillStyle = "#eef2ff"; ctx.fill(); ctx.stroke();
+                    ctx.fillStyle = "#0f172a"; ctx.font = "bold 15px sans-serif";
+                    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+                    ctx.fillText(label, x, y+1);
+                }
+                
+                ctx.beginPath(); ctx.moveTo(racine.x, racine.y); ctx.lineTo(niv1.x, niv1.yA); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(racine.x, racine.y); ctx.lineTo(niv1.x, niv1.yB); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(niv1.x, niv1.yA); ctx.lineTo(niv2.x, niv2.yAA); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(niv1.x, niv1.yA); ctx.lineTo(niv2.x, niv2.yAB); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(niv1.x, niv1.yB); ctx.lineTo(niv2.x, niv2.yBA); ctx.stroke();
+                ctx.beginPath(); ctx.moveTo(niv1.x, niv1.yB); ctx.lineTo(niv2.x, niv2.yBB); ctx.stroke();
+                
+                drawNode(racine.x, racine.y, "D"); 
+                drawNode(niv1.x, niv1.yA, "A1"); drawNode(niv1.x, niv1.yB, "B1");
+                drawNode(niv2.x, niv2.yAA, "A2"); drawNode(niv2.x, niv2.yAB, "B2");
+                drawNode(niv2.x, niv2.yBA, "A2"); drawNode(niv2.x, niv2.yBB, "B2");
+                
+                ajouterEtiquette(wrapper, (racine.x+niv1.x)/2, (racine.y+niv1.yA)/2, `P(A_1)=${ex6.pA1}`, 0, -22);
+                ajouterEtiquette(wrapper, (racine.x+niv1.x)/2, (racine.y+niv1.yB)/2, `P(B_1)=${ex6.pB1}`, 0, 22);
+                ajouterEtiquette(wrapper, (niv1.x+niv2.x)/2, (niv1.yA+niv2.yAA)/2, `P_{A_1}(A_2)=${ex6.pA2_sachantA1}`, 0, -22);
+                ajouterEtiquette(wrapper, (niv1.x+niv2.x)/2, (niv1.yA+niv2.yAB)/2, `P_{A_1}(B_2)=${(1-ex6.pA2_sachantA1).toFixed(2)}`, 0, 22);
+                ajouterEtiquette(wrapper, (niv1.x+niv2.x)/2, (niv1.yB+niv2.yBA)/2, `? = P_{B_1}(A_2)`, 0, -22, "#fff0e0");
+                ajouterEtiquette(wrapper, (niv1.x+niv2.x)/2, (niv1.yB+niv2.yBB)/2, `P_{B_1}(B_2)=${ex6.pB2_sachantB1}`, 0, 22);
+                
+                await renderMath(wrapper);
+            }, 100);
+
+            // Ex 7
+            let ex7 = data.ex7;
+            let rows = `<thead><tr><th>$x_i$</th>${ex7.valeurs.map(v => `<th>${v}</th>`).join('')}</tr></thead><tbody>
+            <tr><td>$P(X=x_i)$</td>${ex7.probas.map((p,i) => `<td>${i===ex7.idxManquant ? "$?$" : p}</td>`).join('')}</tr></tbody>`;
+            let enonce7 = `<p>Tableau de loi de probabilité partielle :</p><table>${rows}</table>`;
+            let input7 = `
+                <div class="field-group">
+                    <label class="field-label">Proba. manquante :</label>
+                    <input type="text" id="ans-ex7-1">
+                    <label class="field-label">Justification de la probabilité :</label>
+                    <textarea id="justif-ex7-1" placeholder="Détaillez le calcul..."></textarea>
+                </div>
+                <div class="field-group">
+                    <label class="field-label">$E(X)$ :</label>
+                    <input type="text" id="ans-ex7-2">
+                    <label class="field-label">Détail du calcul de $E(X)$ :</label>
+                    <textarea id="justif-ex7-2" placeholder="Écrivez le calcul de l'espérance..."></textarea>
+                </div>
+            `;
+            let sol7 = `La somme des probabilités vaut 1. Probabilité manquante = $1 - ${ (1-ex7.probas[ex7.idxManquant]).toFixed(3) } = ${ex7.probas[ex7.idxManquant]}$.<br>
+            $E(X) = ${ex7.valeurs.map((v,i)=> `${v}\\times ${ex7.probas[i]}`).join(' + ')} = ${ex7.esperance}$.`;
+            donneesCorrection.ex7 = { probaManquante: ex7.probas[ex7.idxManquant], esperance: ex7.esperance };
+            await ajouterCarte(root, 'ex7', "🎲 Exercice 4 – Loi de probabilité", enonce7, input7, sol7);
+        }
+
+        window.exporterJSON = function() {
+            // Récupération des réponses de l'élève
+            const reponsesEleve = {
+                ex1: {
+                    reponse: document.getElementById('ans-ex1') ? document.getElementById('ans-ex1').value : "",
+                    justification: document.getElementById('justif-ex1') ? document.getElementById('justif-ex1').value : ""
+                },
+                ex3: {
+                    reponse: document.getElementById('ans-ex3') ? document.getElementById('ans-ex3').value : "",
+                    justification: document.getElementById('justif-ex3') ? document.getElementById('justif-ex3').value : ""
+                },
+                ex6_1: {
+                    reponse: document.getElementById('ans-ex6-1') ? document.getElementById('ans-ex6-1').value : "",
+                    justification: document.getElementById('justif-ex6-1') ? document.getElementById('justif-ex6-1').value : ""
+                },
+                ex6_2: {
+                    reponse: document.getElementById('ans-ex6-2') ? document.getElementById('ans-ex6-2').value : "",
+                    justification: document.getElementById('justif-ex6-2') ? document.getElementById('justif-ex6-2').value : ""
+                },
+                ex7_1: {
+                    reponse: document.getElementById('ans-ex7-1') ? document.getElementById('ans-ex7-1').value : "",
+                    justification: document.getElementById('justif-ex7-1') ? document.getElementById('justif-ex7-1').value : ""
+                },
+                ex7_2: {
+                    reponse: document.getElementById('ans-ex7-2') ? document.getElementById('ans-ex7-2').value : "",
+                    justification: document.getElementById('justif-ex7-2') ? document.getElementById('justif-ex7-2').value : ""
+                }
+            };
+
+            const erreurs = {};
+            if(reponsesEleve.ex6_1.reponse.replace(',','.') !== String(donneesCorrection.ex6.pB1_A2)) erreurs.ex6_1 = "Erreur sur P_B1(A2)";
+            if(reponsesEleve.ex6_2.reponse.replace(',','.') !== String(donneesCorrection.ex6.pA2_A1)) erreurs.ex6_2 = "Erreur sur P_A2(A1)";
+            if(reponsesEleve.ex7_1.reponse.replace(',','.') !== String(donneesCorrection.ex7.probaManquante)) erreurs.ex7_1 = "Erreur sur probabilité manquante";
+            if(reponsesEleve.ex7_2.reponse.replace(',','.') !== String(donneesCorrection.ex7.esperance)) erreurs.ex7_2 = "Erreur sur E(X)";
+
+            const finalJSON = {
+                date: new Date().toISOString(),
+                reponses: reponsesEleve,
+                attendus_theoriques: donneesCorrection,
+                erreurs_detectees: erreurs
+            };
+
+            const dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(finalJSON, null, 2));
+            const dlAnchorElem = document.createElement('a');
+            dlAnchorElem.setAttribute("href", dataStr);
+            dlAnchorElem.setAttribute("download", "reponses_eleve.json");
+            dlAnchorElem.click();
+        };
+
+        document.addEventListener('DOMContentLoaded', () => afficherTout().catch(console.warn));
+    })();
+</script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h021","r03","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

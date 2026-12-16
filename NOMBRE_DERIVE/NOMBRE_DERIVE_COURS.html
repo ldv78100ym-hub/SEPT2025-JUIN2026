@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cours et Exercices Dynamiques : Le Nombre Dérivé (STI2D / STL)</title>
+    
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+
+    <style>
+        :root {
+            --bg-color: #faf9f6;
+            --text-color: #2c3e50;
+            --primary: #2980b9;
+            --secondary: #7f8c8d;
+            --success: #27ae60;
+            --danger: #c0392b;
+            --warning: #f39c12;
+            --border: #bdc3c7;
+        }
+
+        body {
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            line-height: 1.7;
+            margin: 0;
+            padding: 0;
+            font-size: 16px;
+            transition: all 0.3s ease;
+        }
+
+        body.dys-mode {
+            font-family: 'OpenDyslexic', 'Comic Sans MS', sans-serif !important;
+            font-size: 20px !important;
+            line-height: 2.2 !important;
+            letter-spacing: 0.15em !important;
+            word-spacing: 0.4em !important;
+            background-color: #fffde7;
+            color: #000;
+        }
+
+        .container {
+            max-width: 1000px;
+            margin: 40px auto;
+            background: #ffffff;
+            padding: 40px;
+            border-radius: 12px;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.1);
+        }
+
+        .header-controls {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        h1, h2, h3 {
+            color: var(--primary);
+            font-weight: 600;
+        }
+
+        h1 {
+            text-align: center;
+            border-bottom: 3px solid var(--primary);
+            padding-bottom: 15px;
+            margin-bottom: 40px;
+        }
+
+        h2 {
+            margin-top: 40px;
+            border-left: 5px solid var(--primary);
+            padding-left: 15px;
+            background-color: #f1f8ff;
+            padding-top: 10px;
+            padding-bottom: 10px;
+        }
+
+        .box {
+            padding: 20px;
+            margin: 25px 0;
+            border-radius: 8px;
+            border-left: 6px solid;
+            background-color: #f8f9fa;
+        }
+        .definition { border-color: var(--primary); background-color: #eaf2f8; }
+        .theoreme { border-color: var(--danger); background-color: #fdedec; color: #78281f; }
+        .propriete { border-color: var(--success); background-color: #e9f7ef; color: #145a32; }
+        .remarque { border-color: var(--secondary); background-color: #f2f4f4; font-style: italic; }
+
+        .box-title {
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.9em;
+            margin-bottom: 10px;
+            letter-spacing: 1px;
+        }
+
+        button {
+            background-color: var(--primary);
+            color: white;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-weight: bold;
+            transition: background-color 0.2s, transform 0.1s;
+            margin: 5px;
+        }
+        button:hover { background-color: #1f618d; }
+        
+        .btn-success { background-color: var(--success); }
+        .btn-success:hover { background-color: #1e8449; }
+        
+        .btn-warning { background-color: var(--warning); color: #fff; }
+        .btn-warning:hover { background-color: #d68910; }
+
+        .canvas-container {
+            text-align: center;
+            margin: 30px 0;
+            padding: 20px;
+            background: #fdfdfd;
+            border: 1px solid #eee;
+            border-radius: 8px;
+        }
+        canvas {
+            background-color: white;
+            border: 2px solid var(--border);
+            border-radius: 4px;
+            cursor: crosshair;
+            max-width: 100%;
+        }
+
+        .exercice-box {
+            border: 2px solid var(--primary);
+            padding: 25px;
+            border-radius: 8px;
+            background-color: #ffffff;
+            margin-top: 40px;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 6px;
+            border-left: 4px solid var(--primary);
+        }
+        label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 8px;
+        }
+        input[type="text"] {
+            width: 100%;
+            max-width: 400px;
+            padding: 10px;
+            font-size: 1.1em;
+            border: 2px solid var(--border);
+            border-radius: 6px;
+            font-family: monospace;
+        }
+        input[type="text"]:focus {
+            border-color: var(--primary);
+            outline: none;
+        }
+
+        .modal {
+            display: none; 
+            position: fixed; 
+            z-index: 9999; 
+            left: 0; top: 0; 
+            width: 100%; height: 100%;
+            background-color: rgba(0,0,0,0.6);
+            backdrop-filter: blur(3px);
+        }
+        .modal-content {
+            background-color: #fff; 
+            margin: 8% auto; 
+            padding: 30px;
+            border: none; 
+            width: 85%; 
+            max-width: 650px; 
+            border-radius: 12px;
+            line-height: 1.6;
+        }
+        .close { 
+            color: #7f8c8d; 
+            float: right; 
+            font-size: 32px; 
+            font-weight: bold; 
+            cursor: pointer; 
+        }
+
+        .strict-rule {
+            color: var(--danger);
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            background: #fdedec;
+            padding: 15px;
+            border-radius: 6px;
+            margin-bottom: 20px;
+        }
+
+        #correction-area {
+            margin-top: 25px;
+            border-top: 2px dashed var(--success);
+            padding-top: 20px;
+        }
+
+        #downloadJsonBtn {
+            display: none;
+            text-decoration: none;
+            background-color: #8e44ad;
+            color: white;
+            padding: 12px 20px;
+            border-radius: 6px;
+            font-weight: bold;
+            text-align: center;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="header-controls">
+        <button onclick="toggleDys()" class="btn-warning">👁️ Mode Dys / Mal Voyant</button>
+        <button onclick="openModal()">⚖️ Droits d'auteur</button>
+    </div>
+
+    <h1>Cours et TP : Le Nombre Dérivé et la Tangente</h1>
+
+    <div class="remarque">
+        <div class="box-title">Règle Fondamentale des Calculs</div>
+        <p>Il est strictement interdit d'utiliser des valeurs approchées. Vous devez privilégier systématiquement les fractions irréductibles (ex: \(\dfrac{5}{2}\) au lieu de \(2.5\)).</p>
+    </div>
+
+    <h2>1. Le Taux de Variation et le Nombre Dérivé</h2>
+    
+    <div class="definition box">
+        <div class="box-title">Définitions</div>
+        <p>Le <strong>taux de variation</strong> d'une fonction \( f \) entre \( a \) et \( a+h \) (avec \( h \neq 0 \)) est donné par :</p>
+        <p style="text-align: center; font-size: 1.2em;">\[ \tau(h) = \dfrac{f(a+h) - f(a)}{h} \]</p>
+        <p>On dit que la fonction \( f \) est <strong>dérivable</strong> en \( a \) si ce taux de variation admet une limite réelle (finie) lorsque \( h \) tend vers \( 0 \).</p>
+        <p>Cette limite est le <strong>nombre dérivé</strong>, noté <strong>\( f'(a) \)</strong> :</p>
+        <p style="text-align: center; font-size: 1.3em;">\[ f'(a) = \lim_{h \to 0} \dfrac{f(a+h) - f(a)}{h} \]</p>
+    </div>
+
+    <h2>2. Interprétation Graphique : La Tangente</h2>
+
+    <div class="propriete box">
+        <div class="box-title">Propriété Géométrique</div>
+        <p>Le nombre dérivé <strong>\( f'(a) \)</strong> représente le <strong>coefficient directeur</strong> de la tangente à la courbe de \( f \) au point d'abscisse \( a \).</p>
+        <p>L'équation de cette tangente est :</p>
+        <p style="text-align: center; font-size: 1.3em; font-weight: bold; color: var(--danger);">\[ y = f'(a)(x - a) + f(a) \]</p>
+    </div>
+
+    <!-- ZONE CANVAS DYNAMIQUE -->
+    <div class="canvas-container">
+        <h3>Exploration Interactive (Génération Aléatoire)</h3>
+        <p>Voici la courbe d'une fonction <span id="canvas-deg-text"></span> générée aléatoirement.<br>
+        Survolez la courbe pour observer la tangente et le calcul en temps réel du nombre dérivé.</p>
+        <div style="font-size: 1.2em; margin: 15px 0; color: var(--primary);" id="canvas-function-latex"></div>
+        <canvas id="mathCanvas" width="600" height="400"></canvas>
+        <p id="canvas-info" style="font-weight: bold; color: var(--danger);"></p>
+        <button onclick="initCanvasPolynomial()">Générer une nouvelle courbe</button>
+    </div>
+
+    <!-- ZONE EXERCICE DYNAMIQUE -->
+    <div class="exercice-box" id="zone-exercice">
+        <h2>🎯 Travaux Pratiques (Évaluation)</h2>
+        <div class="strict-rule">
+            ⚠️ Consigne stricte : Aucune valeur approchée. Les coefficients doivent être exacts. N'utilisez pas d'espaces dans vos expressions algébriques.
+        </div>
+        
+        <p>Soit la fonction \( g \) définie sur \( \mathbb{R} \) par :</p>
+        <p style="text-align: center; font-size: 1.4em; font-weight: bold; color: var(--primary);" id="exercice-function-latex"></p>
+        <p>On s'intéresse au point d'abscisse <strong style="font-size: 1.2em;">\( a =\) <span id="valeur-a"></span> </strong>.</p>
+        
+        <div class="form-group">
+            <label>1. Calculer l'image de \( a \) par \( g \), soit \( g(a) \).</label>
+            <input type="text" id="rep1" placeholder="Ex: 12 ou -5">
+        </div>
+
+        <div class="form-group">
+            <label>2. Exprimer le taux de variation \( \dfrac{g(a+h) - g(a)}{h} \) sous forme simplifiée en fonction de \( h \).</label>
+            <p style="font-size: 0.9em; color: #555;">(Format attendu : écrivez l'expression développée et ordonnée sans espaces, ex: <code>2h^2-5h+3</code> ou <code>-4h+7</code>)</p>
+            <input type="text" id="rep2" placeholder="Ex: 3h+5">
+        </div>
+
+        <div class="form-group">
+            <label>3. En déduire la valeur du nombre dérivé \( g'(a) \).</label>
+            <input type="text" id="rep3" placeholder="Ex: 5">
+        </div>
+
+        <div class="form-group">
+            <label>4. Déterminer l'ordonnée à l'origine \( p \) de la tangente (sachant que \( y = mx + p \)).</label>
+            <input type="text" id="rep4" placeholder="Ex: 14">
+        </div>
+
+        <button class="btn-success" onclick="validerExercice()">Valider et voir la correction détaillée</button>
+        <button class="btn-warning" onclick="initExercicePolynomial()">Générer un nouveau problème</button>
+        <br>
+        <a id="downloadJsonBtn">📥 Télécharger mon fichier JSON (Réponses & Erreurs)</a>
+
+        <!-- Zone de correction dynamique -->
+        <div id="correction-area"></div>
+    </div>
+
+</div>
+
+<!-- Modale Droit d'auteur -->
+<div id="copyrightModal" class="modal">
+    <div class="modal-content">
+        <span class="close" onclick="closeModal()">&times;</span>
+        <h2 style="margin-top:0;">⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
+        <p>Auteur : Yann Merdy (yann.merdy@gmail.com) - Mai 2026</p>
+        <p>Licence d'Utilisation Non Commerciale<br>
+        Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ('Cours interactif et Exercices sur le nombre dérivé') sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
+        <p>Conditions :<br>
+        - Utilisation Privée et Éducative (Autorisée) : Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.<br>
+        - Utilisation Commerciale (Interdite) : Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.<br>
+        - Attribution : Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</p>
+    </div>
+</div>
+
+<script>
+    function toggleDys() { document.body.classList.toggle('dys-mode'); }
+    function openModal() { document.getElementById('copyrightModal').style.display = 'block'; }
+    function closeModal() { document.getElementById('copyrightModal').style.display = 'none'; }
+    window.onclick = function(e) { if(e.target == document.getElementById('copyrightModal')) closeModal(); }
+
+    // Utilitaires Mathématiques
+    function randInt(min, max, exclude = []) {
+        let val;
+        do {
+            val = Math.floor(Math.random() * (max - min + 1)) + min;
+        } while (exclude.includes(val));
+        return val;
+    }
+
+    function formatTerm(coef, deg, isFirst) {
+        if (coef === 0) return "";
+        let sign = coef > 0 ? (isFirst ? "" : "+") : "-";
+        let absCoef = Math.abs(coef);
+        let coefStr = (absCoef === 1 && deg > 0) ? "" : absCoef;
+        let xPart = deg === 0 ? "" : (deg === 1 ? "x" : `x^${deg}`);
+        return `${sign}${coefStr}${xPart}`;
+    }
+
+    function getPolyLatex(c3, c2, c1, c0, variable="x") {
+        let res = "";
+        let isFirst = true;
+        [ {c:c3, d:3}, {c:c2, d:2}, {c:c1, d:1}, {c:c0, d:0} ].forEach(term => {
+            if (term.c !== 0) {
+                let sign = term.c > 0 ? (isFirst ? "" : "+") : "-";
+                let absC = Math.abs(term.c);
+                let cStr = (absC === 1 && term.d > 0) ? "" : absC;
+                let varPart = term.d === 0 ? "" : (term.d === 1 ? variable : `${variable}^${term.d}`);
+                res += `${sign}${cStr}${varPart}`;
+                isFirst = false;
+            }
+        });
+        return res === "" ? "0" : res;
+    }
+
+    // --- CANVAS DYNAMIQUE ---
+    const canvas = document.getElementById('mathCanvas');
+    const ctx = canvas.getContext('2d');
+    let f_c3 = 0, f_c2 = 0, f_c1 = 0, f_c0 = 0;
+    
+    function initCanvasPolynomial() {
+        let deg = Math.random() < 0.5 ? 2 : 3;
+        if(deg === 3) {
+            f_c3 = randInt(-2, 2, [0]) * 0.02; // Valeurs douces pour rester visible
+            f_c2 = randInt(-5, 5) * 0.05;
+            f_c1 = randInt(-2, 2);
+            document.getElementById('canvas-deg-text').innerText = "polynôme de degré 3";
+        } else {
+            f_c3 = 0;
+            f_c2 = randInt(-3, 3, [0]) * 0.1;
+            f_c1 = randInt(-2, 2);
+            document.getElementById('canvas-deg-text').innerText = "polynôme de degré 2";
+        }
+        f_c0 = 0; // Passe par l'origine pour la beauté graphique
+        
+        // Affichage LaTeX de la fonction du canvas
+        // On multiplie par des entiers virtuels pour l'affichage propre ou on affiche les décimales
+        let latexStr = `\\[ f(x) = ${f_c3 !== 0 ? f_c3.toFixed(2)+'x^3' : ''} ${f_c2 !== 0 ? (f_c2>0?'+':'')+f_c2.toFixed(2)+'x^2' : ''} ${f_c1 !== 0 ? (f_c1>0?'+':'')+f_c1+'x' : ''} \\]`;
+        document.getElementById('canvas-function-latex').innerHTML = latexStr.replace(/\+\-/g, '-');
+        if(window.MathJax) MathJax.typesetPromise([document.getElementById('canvas-function-latex')]);
+        
+        drawCanvasScene(canvas.width / 2);
+    }
+
+    function f_val(x) { return f_c3*x*x*x + f_c2*x*x + f_c1*x + f_c0; }
+    function df_val(x) { return 3*f_c3*x*x + 2*f_c2*x + f_c1; }
+
+    function drawCanvasScene(mouseX) {
+        let w = canvas.width; let h = canvas.height;
+        let originX = w / 2; let originY = h / 2;
+        let scale = 20;
+
+        ctx.clearRect(0, 0, w, h);
+        
+        // Grille
+        ctx.strokeStyle = '#ecf0f1'; ctx.lineWidth = 1;
+        for(let i=0; i<w; i+=scale) { ctx.beginPath(); ctx.moveTo(i, 0); ctx.lineTo(i, h); ctx.stroke(); }
+        for(let i=0; i<h; i+=scale) { ctx.beginPath(); ctx.moveTo(0, i); ctx.lineTo(w, i); ctx.stroke(); }
+        
+        // Axes
+        ctx.strokeStyle = '#bdc3c7'; ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.moveTo(0, originY); ctx.lineTo(w, originY); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(originX, 0); ctx.lineTo(originX, h); ctx.stroke();
+
+        // Courbe
+        ctx.strokeStyle = '#2980b9'; ctx.lineWidth = 3; ctx.beginPath();
+        for(let px = 0; px <= w; px++) {
+            let mx = (px - originX) / scale;
+            let my = f_val(mx);
+            let py = originY - (my * scale);
+            if(px === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+
+        // Tangente
+        let mathMouseX = (mouseX - originX) / scale;
+        mathMouseX = Math.max(-10, Math.min(10, mathMouseX));
+        let my = f_val(mathMouseX);
+        let pente = df_val(mathMouseX);
+        
+        let py = originY - (my * scale);
+        let px = originX + (mathMouseX * scale);
+
+        ctx.strokeStyle = '#e74c3c'; ctx.lineWidth = 2; ctx.beginPath();
+        let s_mx = mathMouseX - 10; let s_my = pente * (s_mx - mathMouseX) + my;
+        let e_mx = mathMouseX + 10; let e_my = pente * (e_mx - mathMouseX) + my;
+        ctx.moveTo(originX + s_mx*scale, originY - s_my*scale);
+        ctx.lineTo(originX + e_mx*scale, originY - e_my*scale);
+        ctx.stroke();
+
+        // Point
+        ctx.fillStyle = '#27ae60'; ctx.beginPath(); ctx.arc(px, py, 6, 0, Math.PI*2); ctx.fill();
+
+        document.getElementById('canvas-info').innerText = `En a = ${mathMouseX.toFixed(2)}, le nombre dérivé est f'(a) = ${pente.toFixed(2)}`;
+    }
+
+    canvas.addEventListener('mousemove', (e) => {
+        drawCanvasScene(e.clientX - canvas.getBoundingClientRect().left);
+    });
+
+    // --- EXERCICE DYNAMIQUE ---
+    let ex_c3 = 0, ex_c2 = 0, ex_c1 = 0, ex_c0 = 0;
+    let ex_a = 0;
+    // Réponses attendues
+    let ans_ga = 0, ans_taux = "", ans_deriv = 0, ans_p = 0;
+
+    function initExercicePolynomial() {
+        document.getElementById('correction-area').innerHTML = "";
+        document.getElementById('downloadJsonBtn').style.display = "none";
+        
+        let deg = Math.random() < 0.5 ? 2 : 3;
+        if (deg === 3) {
+            ex_c3 = randInt(-2, 2, [0]);
+            ex_c2 = randInt(-3, 3);
+            ex_c1 = randInt(-4, 4);
+        } else {
+            ex_c3 = 0;
+            ex_c2 = randInt(-4, 4, [0]);
+            ex_c1 = randInt(-5, 5);
+        }
+        ex_c0 = randInt(-5, 5);
+        ex_a = randInt(-3, 3);
+
+        let latexEq = `\\[ g(x) = ${getPolyLatex(ex_c3, ex_c2, ex_c1, ex_c0)} \\]`;
+        document.getElementById('exercice-function-latex').innerHTML = latexEq;
+        document.getElementById('valeur-a').innerText = ex_a;
+
+        if (window.MathJax) MathJax.typesetPromise([document.getElementById('zone-exercice')]);
+
+        // Calculs des réponses attendues
+        ans_ga = ex_c3*Math.pow(ex_a,3) + ex_c2*Math.pow(ex_a,2) + ex_c1*ex_a + ex_c0;
+        
+        // Taux de variation : 
+        // Si degré 3 : c3(h^2 + 3ah + 3a^2) + c2(h + 2a) + c1
+        // Taux = c3*h^2 + (3*c3*a + c2)*h + (3*c3*a^2 + 2*c2*a + c1)
+        let taux_h2 = ex_c3;
+        let taux_h = 3*ex_c3*ex_a + ex_c2;
+        let taux_c = 3*ex_c3*ex_a*ex_a + 2*ex_c2*ex_a + ex_c1;
+        
+        ans_taux = getPolyLatex(0, taux_h2, taux_h, taux_c, "h");
+        ans_deriv = taux_c;
+        ans_p = ans_ga - ans_deriv * ex_a;
+
+        // Reset inputs
+        ['rep1', 'rep2', 'rep3', 'rep4'].forEach(id => document.getElementById(id).value = "");
+    }
+
+    function normalizeExpr(expr) {
+        return expr.replace(/\s+/g, '').replace(/\+1h/g, '+h').replace(/\-1h/g, '-h').replace(/^1h/g, 'h');
+    }
+
+    function validerExercice() {
+        let r1 = document.getElementById('rep1').value.trim();
+        let r2 = normalizeExpr(document.getElementById('rep2').value);
+        let r3 = document.getElementById('rep3').value.trim();
+        let r4 = document.getElementById('rep4').value.trim();
+
+        let erreurs = [];
+        if (r1 !== ans_ga.toString()) erreurs.push({ question: 1, saisie: r1, attendu: ans_ga.toString() });
+        if (r2 !== normalizeExpr(ans_taux)) erreurs.push({ question: 2, saisie: r2, attendu: ans_taux });
+        if (r3 !== ans_deriv.toString()) erreurs.push({ question: 3, saisie: r3, attendu: ans_deriv.toString() });
+        if (r4 !== ans_p.toString()) erreurs.push({ question: 4, saisie: r4, attendu: ans_p.toString() });
+
+        const donneeEleve = {
+            horodatage: new Date().toISOString(),
+            module: "Nombre Dérivé - Exercice Dynamique",
+            fonction: `g(x) = ${getPolyLatex(ex_c3, ex_c2, ex_c1, ex_c0)}`,
+            point_a: ex_a,
+            reponses_soumises: { Q1_ga: r1, Q2_Taux: r2, Q3_Derivee: r3, Q4_Ordonnee: r4 },
+            bilan_erreurs: erreurs,
+            score: (4 - erreurs.length) + "/4"
+        };
+
+        const jsonString = JSON.stringify(donneeEleve, null, 4);
+        const dataUri = "data:application/json;charset=utf-8," + encodeURIComponent(jsonString);
+        const btnDownload = document.getElementById('downloadJsonBtn');
+        btnDownload.setAttribute("href", dataUri);
+        btnDownload.setAttribute("download", "Resultats_Derivee_Dynamique.json");
+        btnDownload.style.display = "inline-block";
+
+        afficherCorrection();
+    }
+
+    function afficherCorrection() {
+        let zone = document.getElementById('correction-area');
+        
+        let devA_h_3 = ex_c3 !== 0 ? `<p>On utilise l'identité remarquable \\((A+B)^3\\) :<br>\\[ ${ex_c3}(${ex_a}+h)^3 = ${ex_c3}(${Math.pow(ex_a,3)} + 3(${Math.pow(ex_a,2)})h + 3(${ex_a})h^2 + h^3) \\]</p>` : "";
+        let devA_h_2 = ex_c2 !== 0 ? `<p>On utilise l'identité remarquable \\((A+B)^2\\) :<br>\\[ ${ex_c2}(${ex_a}+h)^2 = ${ex_c2}(${Math.pow(ex_a,2)} + 2(${ex_a})h + h^2) \\]</p>` : "";
+
+        let html = `
+            <div class="propriete box">
+                <div class="box-title">Correction Pédagogique Détaillée</div>
+                <h4 style="color:var(--primary);">1. Calcul de \\( g(${ex_a}) \\)</h4>
+                <p>\\[ g(${ex_a}) = ${ex_c3 !== 0 ? ex_c3+'('+ex_a+')^3 +' : ''} ${ex_c2 !== 0 ? ex_c2+'('+ex_a+')^2 +' : ''} ${ex_c1 !== 0 ? ex_c1+'('+ex_a+') +' : ''} ${ex_c0} = ${ans_ga} \\]</p>
+                
+                <h4 style="color:var(--primary);">2. Taux de variation</h4>
+                <p>On développe minutieusement \\( g(${ex_a}+h) \\) :</p>
+                ${devA_h_3}
+                ${devA_h_2}
+                <p>Après développement complet et soustraction de \\( g(${ex_a}) \\), tous les termes constants s'annulent.</p>
+                <p>Il reste : \\( g(${ex_a}+h) - g(${ex_a}) = h( ${ans_taux} ) \\)</p>
+                <p>Le taux de variation est donc : \\[ \\tau(h) = \\frac{h( ${ans_taux} )}{h} = \\mathbf{${ans_taux}} \\]</p>
+
+                <h4 style="color:var(--primary);">3. Le nombre dérivé</h4>
+                <p>On applique le passage à la limite quand \\( h \\to 0 \\) sur le taux de variation :</p>
+                <p>\\[ g'(${ex_a}) = \\lim_{h \\to 0} ( ${ans_taux} ) = \\mathbf{${ans_deriv}} \\]</p>
+
+                <h4 style="color:var(--primary);">4. L'ordonnée à l'origine (Tangente)</h4>
+                <p>La formule fondamentale est : \\( y = g'(${ex_a})(x - ${ex_a}) + g(${ex_a}) \\)</p>
+                <p>\\[ y = ${ans_deriv}(x - (${ex_a})) + (${ans_ga}) \\]</p>
+                <p>\\[ y = ${ans_deriv}x - (${ans_deriv * ex_a}) + (${ans_ga}) \\]</p>
+                <p>\\[ y = ${ans_deriv}x ${ans_p >= 0 ? '+ '+ans_p : ans_p} \\]</p>
+                <p>L'ordonnée à l'origine est donc \\( p = \\mathbf{${ans_p}} \\).</p>
+            </div>
+        `;
+        zone.innerHTML = html;
+        if (window.MathJax) MathJax.typesetPromise([zone]);
+    }
+
+    // Initialisation
+    window.onload = () => {
+        initCanvasPolynomial();
+        initExercicePolynomial();
+    };
+</script>
+
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h083","r19","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

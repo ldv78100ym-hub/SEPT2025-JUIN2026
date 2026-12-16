@@ -1,0 +1,669 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Règles de Divisibilité | Maths & Popups Démonstratifs</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.10/dist/contrib/auto-render.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Poppins', 'Inter', system-ui, -apple-system, 'Roboto', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f5f7fc 0%, #eef2f5 100%);
+            min-height: 100vh;
+            padding: 2rem 1.5rem;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+        }
+
+        .hero {
+            text-align: center;
+            margin-bottom: 2.5rem;
+            position: relative;
+        }
+
+        h1 {
+            font-size: 2.6rem;
+            background: linear-gradient(135deg, #1a2a3f, #2c3e66);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+            letter-spacing: -0.5px;
+            margin-bottom: 0.5rem;
+        }
+
+        .sub {
+            color: #2c3e66;
+            font-weight: 500;
+            margin-bottom: 1rem;
+            font-size: 1.1rem;
+        }
+
+        .canvas-wrapper {
+            background: rgba(255,255,240,0.4);
+            border-radius: 3rem;
+            margin: 0.5rem auto 1.5rem;
+            max-width: 900px;
+            box-shadow: 0 8px 20px rgba(0,0,0,0.05);
+        }
+
+        canvas {
+            display: block;
+            width: 100%;
+            height: auto;
+            background: #ffffffd9;
+            border-radius: 2rem;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
+            backdrop-filter: blur(1px);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 1.8rem;
+            margin-top: 1rem;
+        }
+
+        .card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 2rem;
+            padding: 1.5rem 1.3rem 1.8rem;
+            transition: all 0.25s ease;
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.1);
+            border: 1px solid rgba(255,255,240,0.6);
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 20px 32px -12px rgba(0, 0, 0, 0.2);
+            background: white;
+        }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            margin-bottom: 1rem;
+            border-bottom: 2px solid #dfe6ef;
+            padding-bottom: 0.6rem;
+        }
+
+        .divisor {
+            font-size: 2.2rem;
+            font-weight: 800;
+            background: linear-gradient(120deg, #1e3c72, #2b4a82);
+            background-clip: text;
+            -webkit-background-clip: text;
+            color: transparent;
+        }
+
+        .rule-text {
+            font-size: 1rem;
+            color: #1f2a44;
+            line-height: 1.45;
+            margin: 1rem 0 1.2rem 0;
+            background: #f0f4fa;
+            padding: 0.8rem;
+            border-radius: 1.2rem;
+        }
+
+        .latex-demo {
+            background: #eef2ff;
+            padding: 0.5rem 0.8rem;
+            border-radius: 1rem;
+            font-size: 0.95rem;
+            margin: 0.8rem 0;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            color: #0a2540;
+            overflow-x: auto;
+        }
+
+        button {
+            background: #1f3a5f;
+            border: none;
+            padding: 0.7rem 1.4rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            color: white;
+            cursor: pointer;
+            transition: 0.2s;
+            margin-top: 0.6rem;
+            font-size: 0.9rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+
+        button:hover {
+            background: #0f2b48;
+            transform: scale(0.97);
+            box-shadow: 0 4px 8px rgba(0,0,0,0.15);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.7);
+            backdrop-filter: blur(6px);
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            font-family: 'Segoe UI', system-ui;
+        }
+
+        .modal-content {
+            background: #fffef7;
+            max-width: 550px;
+            width: 90%;
+            border-radius: 2rem;
+            padding: 1.8rem 2rem;
+            box-shadow: 0 25px 40px rgba(0,0,0,0.3);
+            position: relative;
+            animation: fadeSlideUp 0.25s ease-out;
+            border-top: 8px solid #2b4a82;
+            max-height: 90vh;
+            overflow-y: auto;
+        }
+
+        @keyframes fadeSlideUp {
+            from {
+                opacity: 0;
+                transform: translateY(30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #cbd5e1;
+            padding-bottom: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            font-size: 1.8rem;
+            color: #1e2f47;
+        }
+
+        .close-modal {
+            font-size: 2rem;
+            font-weight: bold;
+            cursor: pointer;
+            background: none;
+            border: none;
+            color: #5e6f8d;
+            padding: 0 0.5rem;
+            transition: 0.1s;
+        }
+
+        .close-modal:hover {
+            color: #b91c1c;
+            transform: scale(1.1);
+        }
+
+        .modal-body {
+            font-size: 1rem;
+            line-height: 1.5;
+            color: #1f2a3e;
+        }
+
+        .modal-body p {
+            margin: 1rem 0;
+        }
+
+        .math-demo {
+            background: #e9edf4;
+            padding: 0.75rem;
+            border-radius: 1rem;
+            text-align: center;
+            font-family: monospace;
+            margin: 1rem 0;
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 3rem;
+            font-size: 0.85rem;
+            color: #4a5c72;
+            border-top: 1px solid #cfdfed;
+            padding-top: 1.8rem;
+        }
+
+        .copyright-btn {
+            background: #e2e8f0;
+            color: #475569;
+            margin-top: 1.5rem;
+            box-shadow: none;
+        }
+
+        .copyright-btn:hover {
+            background: #cbd5e1;
+            color: #1e293b;
+        }
+
+        @media (max-width: 680px) {
+            body {
+                padding: 1rem;
+            }
+            .divisor {
+                font-size: 1.8rem;
+            }
+            .card {
+                padding: 1.2rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <div class="hero">
+        <h1>📐 Règles de divisibilité</h1>
+        <div class="sub">🔢 2, 3, 4, 5, 7, 11, 13, 17, 19 — clic sur un bouton pour la démonstration</div>
+        <div class="canvas-wrapper">
+            <canvas id="divisCanvas" width="800" height="130" style="width:100%; height:auto; max-width:800px; aspect-ratio:800/130"></canvas>
+        </div>
+    </div>
+
+    <div class="grid" id="cards-container"></div>
+    <footer>
+        <p>⚡ Chaque règle est accompagnée d'une preuve ou d'une justification LaTeX. Popup explicative avec exemples concrets.</p>
+        <button id="copyrightBtn" class="copyright-btn">© Droits d'auteur</button>
+    </footer>
+</div>
+
+<div id="popupModal" class="modal">
+    <div class="modal-content">
+        <div class="modal-header">
+            <h2 id="modalTitle">Règle de divisibilité</h2>
+            <button class="close-modal" id="closeModalBtn">&times;</button>
+        </div>
+        <div class="modal-body" id="modalBody">
+            </div>
+    </div>
+</div>
+
+<script>
+    const rulesData = [
+        { 
+            n: 2, 
+            shortRule: "Un nombre est divisible par 2 si son dernier chiffre est pair (0, 2, 4, 6, 8).",
+            demoContent: `
+                <p><strong>🔍 Démonstration :</strong> Tout entier $N$ peut s'écrire $N = 10k + d$ où $d$ est le chiffre des unités. Puisque $10k$ est divisible par $2$, $N \\equiv d \\pmod{2}$. Donc $N$ est divisible par $2$ si et seulement si $d$ est pair.</p>
+                <div class="math-demo">Exemple : $178$ → dernier chiffre $8$ (pair) → $178/2 = 89$ ✅.</div>
+                <p>En général : $N = 10q + r$, avec $r \\in \\{0,2,4,6,8\\}$ ⇒ $2 \\mid N$.</p>
+            `
+        },
+        { 
+            n: 3, 
+            shortRule: "Un nombre est divisible par 3 si la somme de ses chiffres est divisible par 3.",
+            demoContent: `
+                <p><strong>📐 Preuve modulaire :</strong> $10 \\equiv 1 \\pmod{3}$, donc $10^k \\equiv 1 \\pmod{3}$. Ainsi $N = \\sum a_k 10^k \\equiv \\sum a_k \\pmod{3}$. Donc $3 \\mid N \\iff 3 \\mid \\text{(somme des chiffres)}$.</p>
+                <div class="math-demo">Exemple : $471$ → $4+7+1=12$ → $12/3=4$ → $471/3=157$ ✅.</div>
+                <p>Application immédiate, indépendante de l'ordre des chiffres.</p>
+            `
+        },
+        { 
+            n: 4, 
+            shortRule: "Un nombre est divisible par 4 si ses deux derniers chiffres forment un nombre divisible par 4.",
+            demoContent: `
+                <p><strong>✍️ Justification :</strong> $100$ est divisible par $4$ ($100 = 4\\times25$). Donc tout nombre $N = 100 \\times q + \\overline{ab}$ vérifie $N \\equiv \\overline{ab} \\pmod{4}$.</p>
+                <div class="math-demo">Exemple : $5\\,316$ → deux derniers chiffres $16$, $16/4=4$ → $5316/4=1329$ ✅.</div>
+                <p>Il suffit de regarder la dizaine et l'unité.</p>
+            `
+        },
+        { 
+            n: 5, 
+            shortRule: "Un nombre est divisible par 5 si son dernier chiffre est 0 ou 5.",
+            demoContent: `
+                <p><strong>🧩 Preuve rapide :</strong> $N = 10k + u$ avec $u$ le chiffre des unités. $10k$ est multiple de $5$, donc $N \\equiv u \\pmod{5}$. Ainsi $5 \\mid N$ ssi $u=0$ ou $u=5$.</p>
+                <div class="math-demo">Exemple : $3\\,425$ → termine par $5$ → divisible par $5$ ($3425/5=685$).</div>
+                <p>Règle universelle.</p>
+            `
+        },
+        { 
+            n: 7, 
+            shortRule: "Pour 7 : on double le dernier chiffre et on soustrait au reste du nombre. Le résultat doit être multiple de 7. (procédé itératif)",
+            demoContent: `
+                <p><strong>⚙️ Méthode de soustraction :</strong> Soit $N = 10a + b$ (b unité). $10a+b \\equiv 0 \\pmod{7} \\iff a - 2b \\equiv 0 \\pmod{7}$ (car $10 \\equiv 3 \\pmod{7}$ et $N$ divisible par $7$ ssi $a-2b$ divisible par $7$).</p>
+                <div class="math-demo">Exemple : $161$ → $a=16$, $b=1$ → $16-2\\times1=14$ → $14/7=2$ ✅. Donc $161/7=23$.</div>
+                <p>On peut répéter le procédé sur le résultat intermédiaire.</p>
+            `
+        },
+        { 
+            n: 11, 
+            shortRule: "Différence entre somme des chiffres de rang pair et somme des chiffres de rang impair est multiple de 11 (ou 0).",
+            demoContent: `
+                <p><strong>🔁 Démonstration :</strong> $10 \\equiv -1 \\pmod{11}$, donc $10^k \\equiv (-1)^k \\pmod{11}$. Soit $N = \\sum\\limits_{i=0}^{m} a_i 10^i$, alors $N \\equiv \\sum\\limits_{i=0}^{m} a_i (-1)^i \\pmod{11}$. Donc $11\\mid N$ ssi la somme alternée est multiple de $11$.</p>
+                <div class="math-demo">Exemple : $2\\,794$ → somme impaire (unités=4 + centaines=7) = 11 ; somme paire (dizaines=9 + milliers=2)=11 → diff=0 → divisible par 11 ✅ ($2794/11=254$).</div>
+            `
+        },
+        { 
+            n: 13, 
+            shortRule: "Règle itérative : multiplier le dernier chiffre par 4 et ajouter au reste du nombre. Le résultat doit être multiple de 13.",
+            demoContent: `
+                <p><strong>🧮 Preuve algébrique :</strong> $N = 10a + b$, on a $10a+b \\equiv 0$ ⇒ $a \\equiv -b/10$. Avec $10^{-1} \\equiv 4 \\pmod{13}$, on a $a+4b \\equiv 0$. Donc $N$ divisible par 13 ssi $a+4b$ divisible par 13.</p>
+                <div class="math-demo">Exemple : $2\\,873$ → dernier chiffre 3 → $287 + 4\\times3 = 287+12=299$ → $29+4\\times9=29+36=65$ → $65/13=5$ ✅. Donc $2873/13=221$.</div>
+            `
+        },
+        { 
+            n: 17, 
+            shortRule: "Multiplier le dernier chiffre par 5 et soustraire au reste du nombre. Le résultat doit être divisible par 17.",
+            demoContent: `
+                <p><strong>🔢 Démonstration modulaire :</strong> $N=10a+b$, l'inverse de 10 modulo 17 est 12, et $-12 \\equiv 5 \\pmod{17}$. Donc la condition est $a - 5b \\equiv 0 \\pmod{17}$.</p>
+                <div class="math-demo">Exemple : $1\\,105$ → dernier 5 → $110 - 5\\times5 = 110-25=85$ → $85/17=5$ ✅. $1105/17=65$.</div>
+            `
+        },
+        { 
+            n: 19, 
+            shortRule: "Multiplier le dernier chiffre par 2 et ajouter au reste du nombre. Le résultat doit être multiple de 19.",
+            demoContent: `
+                <p><strong>📌 Justification :</strong> $N=10a+b$ ; $10a+b \\equiv 0 \\pmod{19} \\iff 2(10a+b) \\equiv 0 \\iff 20a+2b \\equiv 0$. Comme $20 \\equiv 1 \\pmod{19}$, on a bien $a+2b \\equiv 0$.</p>
+                <div class="math-demo">Exemple : $513$ → dernier 3 → $51 + 2\\times3 = 51+6=57$ → $57/19=3$ ✅. $513/19=27$.</div>
+            `
+        }
+    ];
+
+    const container = document.getElementById('cards-container');
+    const modal = document.getElementById('popupModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalBody = document.getElementById('modalBody');
+    const closeBtn = document.getElementById('closeModalBtn');
+    const copyrightBtn = document.getElementById('copyrightBtn');
+    const canvas = document.getElementById('divisCanvas');
+    const ctx = canvas.getContext('2d');
+    let width, height;
+
+    function buildCards() {
+        container.innerHTML = '';
+        rulesData.forEach(rule => {
+            const card = document.createElement('div');
+            card.className = 'card';
+            const latexShort = (rule.n === 2) ? "$\\text{dernier chiffre pair}$" :
+                               (rule.n === 3) ? "$\\sum \\text{chiffres} \\equiv 0 \\pmod{3}$" :
+                               (rule.n === 4) ? "$\\overline{ab} \\equiv 0 \\pmod{4}$" :
+                               (rule.n === 5) ? "$d \\in \\{0,5\\}$" :
+                               (rule.n === 7) ? "$a-2b \\equiv 0 \\pmod{7}$" :
+                               (rule.n === 11) ? "$\\sum (-1)^i a_i \\equiv 0$" :
+                               (rule.n === 13) ? "$a+4b \\equiv 0 \\pmod{13}$" :
+                               (rule.n === 17) ? "$a-5b \\equiv 0 \\pmod{17}$" :
+                               "$a+2b \\equiv 0 \\pmod{19}$";
+            card.innerHTML = `
+                <div class="card-header">
+                    <span class="divisor">Divisibilité par ${rule.n}</span>
+                    <span style="font-family: monospace;">${latexShort}</span>
+                </div>
+                <div class="rule-text">${rule.shortRule}</div>
+                <div class="latex-demo">🔢 $\\text{Test rapide : } $${latexShort}</div>
+                <button class="demo-btn" data-id="${rule.n}">📖 Démontrer la règle</button>
+            `;
+            container.appendChild(card);
+        });
+
+        document.querySelectorAll('.demo-btn').forEach(btn => {
+            btn.addEventListener('click', () => {
+                const divisor = parseInt(btn.getAttribute('data-id'), 10);
+                const found = rulesData.find(r => r.n === divisor);
+                if (found) {
+                    openModal(`✨ Règle de divisibilité par ${found.n} ✨`, found.demoContent);
+                }
+            });
+        });
+    }
+
+    function openModal(title, contentHTML) {
+        modalTitle.innerHTML = title;
+        modalBody.innerHTML = contentHTML;
+        modal.style.display = 'flex';
+        
+        if (window.renderMathInElement) {
+            renderMathInElement(modalBody, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ]
+            });
+        }
+        document.body.style.overflow = 'hidden';
+    }
+
+    function closeModalFunc() {
+        modal.style.display = 'none';
+        document.body.style.overflow = '';
+    }
+
+    copyrightBtn.addEventListener('click', () => {
+        const legalText = `
+            <p><strong>© Droits d'auteur et Informations Légales</strong></p>
+            <p>Ce site est la propriété exclusive de <strong>Yann Merdy</strong>.</p>
+            <p>Tous les droits de reproduction et de diffusion du contenu, y compris les fichiers, les exercices et le code, sont réservés pour l'usage strictement pédagogique au sein de l'établissement.</p>
+            <p>Toute reproduction ou distribution commerciale est strictement interdite.</p>
+            <p>Pour toute question, écrire à : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>.</p>
+            <p><strong>Année académique : 2025 - 2026.</strong></p>
+        `;
+        openModal("Informations Légales", legalText);
+    });
+
+    closeBtn.addEventListener('click', closeModalFunc);
+    window.addEventListener('click', (e) => {
+        if (e.target === modal) closeModalFunc();
+    });
+
+    function resizeCanvas() {
+        const containerElem = canvas.parentElement;
+        const maxWidth = Math.min(800, containerElem.clientWidth);
+        canvas.style.width = `${maxWidth}px`;
+        canvas.width = maxWidth;
+        canvas.height = 130;
+        width = canvas.width;
+        height = canvas.height;
+    }
+    
+    function drawCanvasFrame() {
+        if (!ctx) return;
+        ctx.clearRect(0, 0, width, height);
+        ctx.fillStyle = "#ffffffdd";
+        ctx.fillRect(0, 0, width, height);
+        
+        const numbers = ["2","3","4","5","7","11","13","17","19"];
+        const xPositions = [0.08, 0.18, 0.28, 0.38, 0.52, 0.64, 0.74, 0.84, 0.94];
+        
+        for (let i = 0; i < numbers.length; i++) {
+            const x = width * xPositions[i];
+            const y = height * 0.5 + Math.sin(Date.now() * 0.002 + i) * 8;
+            ctx.fillStyle = `rgba(30, 58, 95, ${0.5 + Math.sin(Date.now() * 0.003 + i)*0.2})`;
+            ctx.font = `${Math.min(26, width/15)}px "Segoe UI", monospace`;
+            ctx.fillText(numbers[i], x - 12, y);
+        }
+        
+        ctx.beginPath();
+        ctx.strokeStyle = "#2b4a82";
+        ctx.lineWidth = 2;
+        ctx.setLineDash([8, 12]);
+        ctx.moveTo(width*0.1, height-18);
+        ctx.lineTo(width*0.9, height-18);
+        ctx.stroke();
+        ctx.setLineDash([]);
+        
+        ctx.font = `italic ${Math.min(14, width/25)}px "Segoe UI"`;
+        ctx.fillStyle = "#2c5a7a";
+        ctx.fillText("modularité & critères universels", width*0.35, height-8);
+        
+        ctx.font = `bold ${Math.min(18, width/22)}px "Segoe UI"`;
+        ctx.fillStyle = "#0f2b3f";
+        ctx.fillText("📌 Divisibilité", 15, 28);
+    }
+    
+    function animateCanvas() {
+        drawCanvasFrame();
+        requestAnimationFrame(animateCanvas);
+    }
+    
+    window.addEventListener('resize', resizeCanvas);
+    
+    document.addEventListener("DOMContentLoaded", () => {
+        buildCards();
+        if (window.renderMathInElement) {
+            renderMathInElement(document.body, {
+                delimiters: [
+                    {left: '$$', right: '$$', display: true},
+                    {left: '$', right: '$', display: false}
+                ]
+            });
+        }
+        resizeCanvas();
+        animateCanvas();
+    });
+</script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h004","r02","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>

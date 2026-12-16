@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>S6 : Nombres Premiers et Décomposition</title>
+    <script type="text/javascript" id="MathJax-script" async
+        src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js">
+    </script>
+    <script>
+        // Configuration MathJax, standard pour toutes les séances
+        MathJax = {
+            tex: {
+                inlineMath: [['$', '$'], ['\\(', '\\)']], // Délimiteurs inline $...$ et \(...\)
+                displayMath: [['$$', '$$'], ['\\[', '\\]']] // Délimiteurs display $$...$$ et \[...\]
+            },
+            svg: {
+                fontCache: 'global'
+            }
+        };
+        // --- FONCTIONS UTILITAIRES GÉNÉRALES ---
+        /**
+         * Génère un nombre aléatoire (utilisé pour les exemples)
+         * @param {number} min - minimum inclusif
+         * @param {number} max - maximum inclusif
+         */
+        function getRandomInt(min, max) {
+            return Math.floor(Math.random() * (max - min + 1)) + min;
+        }
+        /**
+         * Fonction générique pour basculer l'affichage de l'aide/solution et de l'état du bouton
+         */
+        function toggleHelp(button, contentId, originalText) {
+            const content = document.getElementById(contentId);
+            const container = button.closest('.question-box');
+            
+            // Masquer tout contenu d'aide dans le même conteneur sauf celui qui est cliqué
+            container.querySelectorAll('.help-content').forEach(el => {
+                if (el.id !== contentId && el.style.display !== 'none') {
+                    el.style.display = 'none';
+                }
+            });
+            // Réinitialiser les boutons des autres aides (Indication / Solution)
+            container.querySelectorAll('.help-button-action').forEach(btn => {
+                if (btn !== button && btn.textContent !== btn.getAttribute('data-content-id').includes('sol') ? 'Solution' : 'Indication') {
+                    // C'est un peu plus complexe ici, car il y a des boutons "Voir l'exemple"
+                    let defaultText = '';
+                    let defaultColor = '';
+                    if (btn.classList.contains('btn-solution')) {
+                        defaultText = 'Solution (Complète)';
+                        defaultColor = '#33cc33';
+                    } else if (btn.classList.contains('btn-example')) {
+                        defaultText = 'Voir l\'Exemple & Solution';
+                        defaultColor = '#0066cc'; // Bleu pour les exemples
+                    } else { // Indication (si présente)
+                        defaultText = 'Indication';
+                        defaultColor = '#ffcc00';
+                    }
+                    btn.textContent = defaultText;
+                    btn.style.backgroundColor = defaultColor;
+                }
+            });
+
+            if (content.style.display === 'block') {
+                content.style.display = 'none';
+                button.textContent = originalText;
+                // Définir la couleur de retour à la normale
+                let defaultColor = button.classList.contains('btn-solution') ? '#33cc33' : (button.classList.contains('btn-example') ? '#0066cc' : '#ffcc00');
+                button.style.backgroundColor = defaultColor;
+            } else {
+                content.style.display = 'block';
+                button.textContent = `Masquer ${originalText.replace('(Complète)', '').trim()}`;
+                // Définir la couleur 'Masquer' (plus sombre ou rouge)
+                let pressedColor = button.classList.contains('btn-solution') ? '#cc0000' : (button.classList.contains('btn-example') ? '#004d99' : '#d1a400');
+                button.style.backgroundColor = pressedColor;
+            }
+        }
+        
+        /**
+         * Calcule le PGCD de deux nombres.
+         */
+        function gcd(a, b) {
+            a = Math.abs(a);
+            b = Math.abs(b);
+            while (b) {
+                [a, b] = [b, a % b];
+            }
+            return a;
+        }
+
+        /**
+         * Décomposition en facteurs premiers
+         */
+        function primeFactorization(n) {
+            n = Math.abs(n);
+            let factors = {};
+            let d = 2;
+            let temp = n;
+            
+            if (n === 0 || n === 1) return {};
+
+            while (d * d <= temp) {
+                while (temp % d === 0) {
+                    factors[d] = (factors[d] || 0) + 1;
+                    temp /= d;
+                }
+                d++;
+            }
+            if (temp > 1) {
+                factors[temp] = (factors[temp] || 0) + 1;
+            }
+            return factors;
+        }
+
+        /**
+         * Formate la décomposition en facteurs premiers en LaTeX
+         */
+        function formatFactorization(n, factors) {
+            let result = `${n} = `;
+            let parts = [];
+            for (const prime in factors) {
+                const power = factors[prime];
+                if (power === 1) {
+                    parts.push(`${prime}`);
+                } else {
+                    parts.push(`${prime}^{${power}}`);
+                }
+            }
+            return `$$${n} = ${parts.join(' \\times ')}$$`;
+        }
+
+        /**
+         * Calcule le nombre de diviseurs
+         */
+        function numberOfDivisors(factors) {
+            let count = 1;
+            for (const prime in factors) {
+                count *= (factors[prime] + 1);
+            }
+            return count;
+        }
+
+        /**
+         * Trouve le plus grand diviseur premier possible à tester (partie entière de la racine)
+         */
+        function maxTestPrime(n) {
+            return Math.floor(Math.sqrt(n));
+        }
+
+        // --- EXERCICE 1 : Test de Primalité (Dynamique) ---
+        function generateNewPrimaliteProblem() {
+            let n;
+            let factors;
+            
+            // Générer un nombre entre 100 et 1000
+            do {
+                n = getRandomInt(100, 1000);
+                factors = primeFactorization(n);
+            } while (n % 2 === 0 || n % 5 === 0); // Éviter les cas triviaux (multiples de 2 ou 5)
+
+            const isPrime = Object.keys(factors).length === 1 && factors[n] === 1;
+            const maxPrime = maxTestPrime(n);
+            
+            document.getElementById('ex1-number').textContent = n;
+            
+            let solContent = `
+                <h3>Correction Détaillée : Test de Primalité pour $N = ${n}$</h3>
+                <p><strong>1. Détermination de la borne :</strong></p>
+                <p>On calcule la partie entière de la racine carrée de $N$ :</p>
+                $$\\sqrt{${n}} \\approx ${Math.sqrt(n).toFixed(2)}$$
+                <p>La borne est donc : $\\mathbf{${maxPrime}}$. Nous devons tester les nombres premiers $p \\leq ${maxPrime}$.</p>
+                <p><strong>2. Test des diviseurs premiers :</strong></p>
+                <p>Les nombres premiers à tester sont : ${[2, 3, 5, 7, 11, 13, 17, 19, 23, 29].filter(p => p <= maxPrime).join(', ')}.</p>
+                
+                <div style="margin-left: 20px;">
+                ${[2, 3, 5, 7, 11, 13, 17, 19, 23, 29].filter(p => p <= maxPrime).map(p => {
+                    const isDivisor = n % p === 0;
+                    return `
+                        <p>$N \\div ${p} :$ ${isDivisor ? `Oui, $${n} = ${p} \\times ${n / p}$.` : `Non, $${n} \\bmod ${p} = ${n % p} \\neq 0$.`}</p>
+                    `;
+                }).join('')}
+                </div>
+                
+                ${isPrime ? `
+                    <p>Puisqu'aucun nombre premier inférieur ou égal à ${maxPrime} ne divise ${n}$, alors $\\mathbf{${n}}$ est un nombre premier.</p>
+                ` : `
+                    <p>Nous trouvons que ${Object.keys(factors)[0]} est un diviseur de ${n}. Il n'est donc pas premier.</p>
+                    <p>Sa décomposition est : ${formatFactorization(n, factors)}</p>
+                `}
+            `;
+            
+            document.getElementById('ex1-solution-content').innerHTML = solContent;
+            
+            // Masquer la solution et assurer le rendu MathJax
+            document.getElementById('help-ex1-sol1').style.display = 'none';
+            document.querySelector('#container-ex1 [data-content-id="help-ex1-sol1"]').textContent = 'Solution (Complète)';
+            document.querySelector('#container-ex1 [data-content-id="help-ex1-sol1"]').style.backgroundColor = '#33cc33';
+            
+            if (window.MathJax) {
+                MathJax.typeset([document.getElementById('ex1-number').parentNode, document.getElementById('ex1-solution-content')]);
+            }
+        }
+
+        // --- EXERCICE 2 : Décomposition en Facteurs Premiers (Dynamique) ---
+        function generateNewFactorizationProblem() {
+            // Créer un nombre N = p1^a * p2^b
+            const primes = [2, 3, 5, 7, 11, 13];
+            let n = 1;
+            let factors = {};
+
+            // Choisir 2 ou 3 facteurs premiers
+            const numFactors = getRandomInt(2, 3);
+            const selectedPrimes = [];
+            
+            while (selectedPrimes.length < numFactors) {
+                const p = primes[getRandomInt(0, primes.length - 1)];
+                if (!selectedPrimes.includes(p)) {
+                    selectedPrimes.push(p);
+                }
+            }
+
+            for (const p of selectedPrimes) {
+                const power = getRandomInt(1, 3);
+                n *= Math.pow(p, power);
+                factors[p] = power;
+            }
+            
+            document.getElementById('ex2-number').textContent = n;
+            
+            let solContent = `
+                <h3>Correction Détaillée : Décomposition de $N = ${n}$</h3>
+                <p>On divise successivement par les plus petits nombres premiers possibles : 2, 3, 5, 7, ...</p>
+                
+                <table style="width: 100%; border-collapse: collapse; margin: 15px 0;">
+                    <tr>
+                        <th style="border: 1px solid #ccc; padding: 8px; text-align: left;">Nombre</th>
+                        <th style="border: 1px solid #ccc; padding: 8px; text-align: left;">Diviseur</th>
+                        <th style="border: 1px solid #ccc; padding: 8px; text-align: left;">Résultat</th>
+                    </tr>
+                    ${Object.keys(factors).map(p => {
+                        let rows = [];
+                        let tempN = n;
+                        for (let i = 0; i < factors[p]; i++) {
+                            const result = tempN / p;
+                            rows.push(`
+                                <tr>
+                                    <td style="border: 1px solid #ccc; padding: 8px;">${i === 0 ? document.getElementById('ex2-number').textContent : tempN}</td>
+                                    <td style="border: 1px solid #ccc; padding: 8px;">${p}</td>
+                                    <td style="border: 1px solid #ccc; padding: 8px;">${result}</td>
+                                </tr>
+                            `);
+                            tempN = result;
+                        }
+                        n = tempN; // Mise à jour pour le prochain cycle
+                        return rows.join('');
+                    }).join('')}
+                    <tr>
+                        <td style="border: 1px solid #ccc; padding: 8px; font-weight: bold;">1</td>
+                        <td style="border: 1px solid #ccc; padding: 8px;"></td>
+                        <td style="border: 1px solid #ccc; padding: 8px;">Fin</td>
+                    </tr>
+                </table>
+
+                <p>La décomposition finale est :</p>
+                ${formatFactorization(document.getElementById('ex2-number').textContent, primeFactorization(document.getElementById('ex2-number').textContent))}
+            `;
+            
+            document.getElementById('ex2-solution-content').innerHTML = solContent;
+            
+            // Masquer la solution et assurer le rendu MathJax
+            document.getElementById('help-ex2-sol1').style.display = 'none';
+            document.querySelector('#container-ex2 [data-content-id="help-ex2-sol1"]').textContent = 'Solution (Complète)';
+            document.querySelector('#container-ex2 [data-content-id="help-ex2-sol1"]').style.backgroundColor = '#33cc33';
+
+            if (window.MathJax) {
+                MathJax.typeset([document.getElementById('ex2-number').parentNode, document.getElementById('ex2-solution-content')]);
+            }
+        }
+        
+        // --- EXERCICE 3 : Nombre de diviseurs (Dynamique) ---
+        function generateNewDivisorsProblem() {
+            let n = getRandomInt(100, 500);
+            const factors = primeFactorization(n);
+            const numDivisors = numberOfDivisors(factors);
+            
+            document.getElementById('ex3-number').textContent = n;
+            
+            let solContent = `
+                <h3>Correction Détaillée : Nombre de Diviseurs de $N = ${n}$</h3>
+                <p><strong>1. Décomposition en facteurs premiers :</strong></p>
+                <p>Nous décomposons ${n}$ en facteurs premiers :</p>
+                ${formatFactorization(n, factors)}
+                
+                <p><strong>2. Application de la formule :</strong></p>
+                <p>Si la décomposition est $N = p_1^{\\alpha_1} p_2^{\\alpha_2} \\cdots p_k^{\\alpha_k}$, le nombre de diviseurs $\\tau(N)$ est donné par :</p>
+                $$\\tau(N) = (\\alpha_1 + 1)(\\alpha_2 + 1) \\cdots (\\alpha_k + 1)$$
+                
+                <p>Pour $N = ${n}$, les exposants sont :</p>
+                <ul>
+                ${Object.keys(factors).map(p => `<li>Pour $p=${p}$, l'exposant est $\\alpha = ${factors[p]}$.</li>`).join('')}
+                </ul>
+                
+                <p>Le nombre de diviseurs est donc :</p>
+                $$\\tau(${n}) = ${Object.keys(factors).map(p => `(${factors[p]} + 1)`).join(' \\times ')} = \\mathbf{${numDivisors}}$$
+                
+                <p>Le nombre ${n} admet $\\mathbf{${numDivisors}}$ diviseurs.</p>
+            `;
+            
+            document.getElementById('ex3-solution-content').innerHTML = solContent;
+
+            // Masquer la solution et assurer le rendu MathJax
+            document.getElementById('help-ex3-sol1').style.display = 'none';
+            document.querySelector('#container-ex3 [data-content-id="help-ex3-sol1"]').textContent = 'Solution (Complète)';
+            document.querySelector('#container-ex3 [data-content-id="help-ex3-sol1"]').style.backgroundColor = '#33cc33';
+
+            if (window.MathJax) {
+                MathJax.typeset([document.getElementById('ex3-number').parentNode, document.getElementById('ex3-solution-content')]);
+            }
+        }
+        
+        // --- NOUVELLE FONCTION POUR DROITS D'AUTEUR ---
+        function toggleDisclaimer() {
+            const disclaimer = document.getElementById('disclaimer-content');
+            const button = document.getElementById('show-auteur-btn');
+            const isVisible = disclaimer.style.display === 'block';
+
+            if (isVisible) {
+                disclaimer.style.display = 'none';
+                button.textContent = 'Auteur et Droits d\'Auteur';
+                button.style.backgroundColor = '#333';
+            } else {
+                disclaimer.style.display = 'block';
+                button.textContent = 'Masquer les Droits d\'Auteur';
+                button.style.backgroundColor = '#dc3545';
+            }
+        }
+        // --- Fin NOUVELLE FONCTION ---
+
+
+        // --- Initialisation au chargement de la page ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // Initialisation de l'Exercice 1 (Test de Primalité)
+            if (typeof generateNewPrimaliteProblem === 'function') {
+                generateNewPrimaliteProblem();
+            }
+            // Initialisation de l'Exercice 2 (Décomposition)
+            if (typeof generateNewFactorizationProblem === 'function') {
+                generateNewFactorizationProblem();
+            }
+            // Initialisation de l'Exercice 3 (Nombre de diviseurs)
+            if (typeof generateNewDivisorsProblem === 'function') {
+                generateNewDivisorsProblem();
+            }
+            // Re-typeset initial pour les formules LaTeX statiques et les nouveaux exercices
+            if (window.MathJax) {
+                MathJax.typeset();
+            }
+        });
+    </script>
+
+    <style>
+        /* CHARTE GRAPHIQUE FONDAMENTALE */
+        body {
+            font-family: 'Times New Roman', Times, serif;
+            line-height: 1.6;
+            margin: 0 auto;
+            max-width: 900px;
+            padding: 20px;
+            color: #333;
+            background-color: #f4f7f6; 
+        }
+        h1, h2, h3 {
+            font-family: Arial, sans-serif;
+            color: #004d99; /* Bleu foncé */
+            border-bottom: 2px solid #004d99;
+            padding-bottom: 5px;
+            margin-top: 25px;
+        }
+        h1 { font-size: 2em; text-align: center; border-bottom: 3px double #004d99; }
+        h2 { font-size: 1.5em; }
+        h3 { font-size: 1.2em; border-bottom: 1px solid #ccc; }
+
+        .section-box, .question-box {
+            background-color: #ffffff;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            padding: 15px;
+            margin-bottom: 20px;
+            box-shadow: 2px 2px 5px rgba(0,0,0,0.05);
+        }
+        .section-box {
+            background-color: #e6f7ff; /* Bleu très clair */
+            border-left: 5px solid #004d99;
+        }
+
+        .exercice-title {
+            color: #cc5200; /* Orange/Rouge */
+            border-bottom: 1px solid #cc5200;
+        }
+        
+        /* Styles pour les boutons d'aide/solution */
+        .help-buttons {
+            margin-top: 15px;
+            text-align: right;
+        }
+        .help-button-action, .btn-generation {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            margin-left: 10px;
+            font-size: 0.9em;
+            transition: background-color 0.3s;
+        }
+        .btn-indication {
+            background-color: #ffcc00; /* Jaune */
+            color: #333;
+        }
+        .btn-solution {
+            background-color: #33cc33; /* Vert */
+            color: white;
+        }
+        .btn-generation {
+            background-color: #0066cc; /* Bleu clair */
+            color: white;
+        }
+        .btn-example {
+             background-color: #0066cc; /* Bleu clair */
+            color: white;
+        }
+        .help-content {
+            margin-top: 10px;
+            padding: 10px;
+            border-radius: 4px;
+            display: none; /* Caché par défaut */
+        }
+        .help-indication {
+            background-color: #fffacd; /* Jaune pâle */
+            border: 1px dashed #ffcc00;
+            font-style: italic;
+        }
+        .help-solution {
+            background-color: #e5ffe5; /* Vert très pâle */
+            border: 1px dashed #33cc33;
+            font-style: normal; /* Normal pour la correction détaillée */
+        }
+        .question-number {
+            font-size: 1.1em;
+            font-weight: bold;
+            color: #004d99;
+            text-align: left;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <h1>S6 : Nombres Premiers et Décomposition 🧩</h1>
+
+    <div class="section-box">
+        <h2>I. Cours : Nombres Premiers et Théorème Fondamental</h2>
+        <p><strong>Définition :</strong> Un nombre premier est un entier naturel qui admet exactement deux diviseurs distincts positifs : 1 et lui-même.</p>
+        <p><strong>Théorème Fondamental de l'Arithmétique :</strong> Tout entier naturel $n \geq 2$ se décompose de manière unique (à l'ordre des facteurs près) en un produit de nombres premiers :</p>
+        $$n = p_1^{\alpha_1} p_2^{\alpha_2} \cdots p_k^{\alpha_k}$$
+        <p>où $p_1, p_2, \ldots, p_k$ sont des nombres premiers distincts et $\alpha_1, \alpha_2, \ldots, \alpha_k$ sont des entiers naturels non nuls.</p>
+        <h3>Critères :</h3>
+        <ul>
+            <li><strong>Test de Primalité :</strong> Pour savoir si $N$ est premier, il suffit de tester sa divisibilité par tous les nombres premiers $p$ tels que $p \leq \sqrt{N}$.</li>
+            <li><strong>Nombre de Diviseurs :</strong> Le nombre total de diviseurs d'un nombre $n$ est $\tau(n) = (\alpha_1 + 1)(\alpha_2 + 1) \cdots (\alpha_k + 1)$.</li>
+        </ul>
+    </div>
+
+    <h3 class="exercice-title">Exercice 1 : Test de Primalité</h3>
+    <div id="container-ex1" class="question-box">
+        <p class="question-number">Déterminer si $\mathbf{N = }$ <span id="ex1-number">Chargement...</span> est un nombre premier.</p>
+        
+        <div class="help-buttons">
+            <button onclick="toggleHelp(this, 'help-ex1-sol1', 'Solution (Complète)')" class="btn-solution help-button-action" data-content-id="help-ex1-sol1">Solution (Complète)</button>
+            <button onclick="generateNewPrimaliteProblem()" class="btn-generation">Générer un nouvel exercice</button>
+        </div>
+        
+        <div id="help-ex1-sol1" class="help-content help-solution">
+            <p id="ex1-solution-content">Solution détaillée (Calcul en cours...)</p>
+        </div>
+    </div>
+
+    <h3 class="exercice-title">Exercice 2 : Décomposition en Facteurs Premiers</h3>
+    <div id="container-ex2" class="question-box">
+        <p class="question-number">Décomposer le nombre $\mathbf{N = }$ <span id="ex2-number">Chargement...</span> en produit de facteurs premiers.</p>
+        
+        <div class="help-buttons">
+            <button onclick="toggleHelp(this, 'help-ex2-sol1', 'Solution (Complète)')" class="btn-solution help-button-action" data-content-id="help-ex2-sol1">Solution (Complète)</button>
+            <button onclick="generateNewFactorizationProblem()" class="btn-generation">Générer un nouvel exercice</button>
+        </div>
+        
+        <div id="help-ex2-sol1" class="help-content help-solution">
+            <p id="ex2-solution-content">Solution détaillée (Calcul en cours...)</p>
+        </div>
+    </div>
+    
+    <h3 class="exercice-title">Exercice 3 : Nombre de Diviseurs</h3>
+    <div id="container-ex3" class="question-box">
+        <p class="question-number">Déterminer le nombre de diviseurs de $\mathbf{N = }$ <span id="ex3-number">Chargement...</span></p>
+        
+        <div class="help-buttons">
+            <button onclick="toggleHelp(this, 'help-ex3-sol1', 'Solution (Complète)')" class="btn-solution help-button-action" data-content-id="help-ex3-sol1">Solution (Complète)</button>
+            <button onclick="generateNewDivisorsProblem()" class="btn-generation">Générer un nouvel exercice</button>
+        </div>
+        
+        <div id="help-ex3-sol1" class="help-content help-solution">
+            <p id="ex3-solution-content">Solution détaillée (Calcul en cours...)</p>
+        </div>
+    </div>
+
+    <div style="text-align: center; margin-top: 50px;">
+        <button id="show-auteur-btn" onclick="toggleDisclaimer()" 
+            style="padding: 10px 20px; font-size: 1em; cursor: pointer; border: none; border-radius: 5px; background-color: #333; color: white;">
+            Auteur et Droits d'Auteur
+        </button>
+    </div>
+
+    <div id="disclaimer-content" style="margin-top: 20px; padding: 20px; border: 1px solid #ddd; border-radius: 5px; background-color: #fff; display: none;">
+        <h3>Droits d'Auteur et Source</h3>
+            <p><strong>Auteur du problème :</strong> Yann Merdy</p>
+            <p><strong>Droits d'Auteur et Utilisation :</strong></p>
+            <p>Ce contenu, y compris l'énoncé, les solutions et le code interactif, est protégé par les droits d'auteur. <strong>Toute utilisation à des fins commerciales, y compris la revente, la distribution ou l'intégration dans des produits commerciaux, est...</strong></p>
+    </div>
+    <script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h073","r15","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>+

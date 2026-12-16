@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Méthode d'Euler - Famille de Primitives</title>
+    
+    <script>
+        window.MathJax = {
+            tex: { inlineMath: [['$', '$'], ['\\(', '\\)']] },
+            svg: { fontCache: 'global' }
+        };
+    </script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjs/11.8.0/math.js"></script>
+
+    <style>
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f7f6;
+            color: #333;
+        }
+        h1 {
+            color: #2c3e50;
+            text-align: center;
+        }
+        .intro {
+            background: #fff;
+            padding: 15px 25px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+        .container {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+        }
+        .panel {
+            background: #fff;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        .controls {
+            flex: 1 1 100%;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            align-items: center;
+            justify-content: center;
+        }
+        .control-group {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        input[type="number"] { width: 70px; padding: 5px; }
+        input[type="text"] { width: 150px; padding: 5px; }
+        button {
+            padding: 8px 16px;
+            background-color: #3498db;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+        button:hover { background-color: #2980b9; }
+        .data-panel {
+            flex: 1;
+            min-width: 300px;
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        .canvas-panel {
+            flex: 2;
+            min-width: 400px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 10px;
+        }
+        th, td {
+            border: 1px solid #ddd;
+            padding: 8px;
+            text-align: center;
+        }
+        th { background-color: #f8f9fa; position: sticky; top: 0; }
+        canvas {
+            border: 1px solid #bdc3c7;
+            background-color: #fff;
+            margin-top: 10px;
+            max-width: 100%;
+        }
+        .error { color: #e74c3c; font-weight: bold; margin-top: 10px; text-align: center;}
+        .preset-btn { padding: 6px 10px; font-size: 0.85em; background-color: #16a085; }
+        .preset-btn:hover { background-color: #138d75; }
+        .cart-link {
+            display: inline-block; margin-bottom: 10px; color: #2c3e50;
+            font-weight: bold; text-decoration: none;
+            border: 1px solid #2c3e50; padding: 5px 12px; border-radius: 4px;
+        }
+    </style>
+</head>
+<body>
+
+    <h1>Méthode d'Euler : Famille de primitives</h1>
+    
+    <a href="index.html" class="cart-link">🗂️ Carte des ressources</a>
+    
+    <div class="intro">
+        <p>Cette application permet de construire une approximation des fonctions $F$, primitives d'une fonction $f$, sur un intervalle $[a; b]$.</p>
+        <p>En renseignant plusieurs valeurs pour la constante $c$ (telles que $F(a) = c$), vous observerez que les différentes primitives diffèrent toutes d'une constante.</p>
+        <p style="background:#eaf2f8; border-left:4px solid #3498db; padding:10px 14px; border-radius:4px; margin-top:10px;">
+            🎯 <strong>Terminale STI2D :</strong> essayez les formes composées $u'\,f(u)$ du programme avec les boutons d'exemples ci-dessous, par exemple
+            $f(x) = 2x\cos(x^2)$ (primitive : $\sin(x^2) + C$) ou $f(x) = 2x\,e^{x^2}$ (primitive : $e^{x^2} + C$).
+        </p>
+    </div>
+
+    <div class="panel controls">
+        <div class="control-group">
+            <label for="func">$f(x) =$</label>
+            <input type="text" id="func" value="x" placeholder="Ex: x, sin(x), x^2-1">
+        </div>
+        <div class="control-group">
+            <label>Exemples :</label>
+            <button class="preset-btn" onclick="setPreset('x', 0, 5, 0.5, '-2, 0, 2')" title="Fonction identité">x</button>
+            <button class="preset-btn" onclick="setPreset('x^2', 0, 3, 0.25, '-2, 0, 2')" title="Polynôme">x^2</button>
+            <button class="preset-btn" onclick="setPreset('cos(x)', 0, 12, 0.2, '-1, 0, 1')" title="Cosinus">cos(x)</button>
+            <button class="preset-btn" onclick="setPreset('e^(-x)', 0, 5, 0.1, '-1, 0, 1')" title="Décroissance radioactive / condensateur">e^(-x)</button>
+            <button class="preset-btn" onclick="setPreset('2*x*cos(x^2)', 0, 2.5, 0.05, '-0.5, 0, 0.5')" title="Terminale STI2D : forme u'·cos(u) — primitive sin(x²)+C">2x·cos(x²)</button>
+            <button class="preset-btn" onclick="setPreset('2*x*e^(x^2)', 0, 1.5, 0.05, '0, 1, 2')" title="Terminale STI2D : forme u'·e^u — primitive e^(x²)+C">2x·e^(x²)</button>
+            <button class="preset-btn" onclick="setPreset('2*x*(x^2+1)^2', 0, 2, 0.1, '0, 1, 2')" title="Terminale STI2D : forme u'·u^n — primitive (x²+1)³/3+C">2x·(x²+1)²</button>
+        </div>
+        <div class="control-group">
+            <label for="a">$a =$</label>
+            <input type="number" id="a" value="0" step="any">
+        </div>
+        <div class="control-group">
+            <label for="b">$b =$</label>
+            <input type="number" id="b" value="5" step="any">
+        </div>
+        <div class="control-group">
+            <label for="h">$h =$</label>
+            <input type="number" id="h" value="0.5" step="any">
+        </div>
+        <div class="control-group">
+            <label for="c" title="Séparez les valeurs par des virgules">Valeurs de $c$ :</label>
+            <input type="text" id="c" value="-2, -1, 0, 1, 2" style="width: 120px;">
+        </div>
+        <button onclick="executerEuler()">Calculer et Tracer</button>
+    </div>
+    
+    <div id="error-msg" class="error"></div>
+
+    <div class="container">
+        <div class="panel data-panel">
+            <h3>Tableau de valeurs</h3>
+            <table id="result-table">
+                <thead id="table-head">
+                    </thead>
+                <tbody>
+                    </tbody>
+            </table>
+        </div>
+        <div class="panel canvas-panel">
+            <h3>Tracés sur $[a; b]$</h3>
+            <canvas id="plotCanvas" width="600" height="400"></canvas>
+        </div>
+    </div>
+
+    <script>
+        // Palette de couleurs pour les différentes courbes
+        const couleurs = ['#2980b9', '#e74c3c', '#27ae60', '#8e44ad', '#f39c12', '#16a085', '#d35400', '#2c3e50'];
+
+        // Presets d'exemples (dont formes u'f(u) du programme de Terminale STI2D)
+        function setPreset(func, a, b, h, c) {
+            document.getElementById('func').value = func;
+            document.getElementById('a').value = a;
+            document.getElementById('b').value = b;
+            document.getElementById('h').value = h;
+            document.getElementById('c').value = c;
+            executerEuler();
+        }
+        window.setPreset = setPreset;
+
+        function arrondir(valeur, decimales = 4) {
+            const facteur = Math.pow(10, decimales);
+            return Math.round(valeur * facteur) / facteur;
+        }
+
+        function executerEuler() {
+            const errorMsg = document.getElementById('error-msg');
+            const tableHead = document.getElementById('table-head');
+            const tableBody = document.querySelector('#result-table tbody');
+            const canvas = document.getElementById('plotCanvas');
+            const ctx = canvas.getContext('2d');
+            
+            errorMsg.innerHTML = '';
+            tableHead.innerHTML = '';
+            tableBody.innerHTML = '';
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+            const funcStr = document.getElementById('func').value;
+            const a = parseFloat(document.getElementById('a').value);
+            const b = parseFloat(document.getElementById('b').value);
+            const h = parseFloat(document.getElementById('h').value);
+            const cStr = document.getElementById('c').value;
+
+            // Extraction des valeurs de c
+            const cValues = cStr.split(',').map(v => parseFloat(v.trim())).filter(v => !isNaN(v));
+
+            if (cValues.length === 0) {
+                errorMsg.innerText = "Erreur : Veuillez entrer au moins une valeur numérique pour 'c' (ex: 1, 2, 3).";
+                return;
+            }
+            if (h <= 0) {
+                errorMsg.innerText = "Erreur : Le pas 'h' doit être strictement positif.";
+                return;
+            }
+            if (a >= b) {
+                errorMsg.innerText = "Erreur : La borne 'a' doit être strictement inférieure à la borne 'b'.";
+                return;
+            }
+
+            let compileFunc;
+            try {
+                compileFunc = math.compile(funcStr);
+            } catch (err) {
+                errorMsg.innerText = "Erreur de syntaxe dans la fonction f(x).";
+                return;
+            }
+
+            // Préparation des en-têtes du tableau
+            let theadHtml = '<tr><th>$x_n$</th>';
+            cValues.forEach((cVal, index) => {
+                const color = couleurs[index % couleurs.length];
+                theadHtml += `<th style="color: ${color};">$F_{${index+1}}(x_n)$</th>`;
+            });
+            theadHtml += '</tr>';
+            tableHead.innerHTML = theadHtml;
+
+            // Initialisation des données
+            const toutesLesCourbes = cValues.map(() => []); // Un tableau par courbe
+            let x = a;
+            let valeursF = [...cValues]; // Valeurs actuelles de F pour chaque c
+            const limite = b + (h / 10); 
+
+            // Boucle principale d'Euler
+            while (x <= limite) {
+                const tr = document.createElement('tr');
+                let rowHtml = `<td>${arrondir(x)}</td>`;
+
+                // Enregistrer les points et créer la ligne du tableau
+                valeursF.forEach((F, i) => {
+                    toutesLesCourbes[i].push({ x: x, F: F });
+                    rowHtml += `<td style="color: ${couleurs[i % couleurs.length]}; font-weight: bold;">${arrondir(F)}</td>`;
+                });
+
+                tr.innerHTML = rowHtml;
+                tableBody.appendChild(tr);
+
+                try {
+                    // f(x) est la même pour toutes les primitives à une abscisse donnée
+                    const fx = compileFunc.evaluate({ x: x });
+                    
+                    // Mise à jour de toutes les valeurs de F (Euler)
+                    valeursF = valeursF.map(F => F + fx * h);
+                    x = x + h;
+                } catch (err) {
+                    errorMsg.innerText = "Erreur lors de l'évaluation de la fonction.";
+                    return;
+                }
+            }
+
+            tracerGraphique(ctx, canvas, toutesLesCourbes, a, b);
+            
+            if (window.MathJax) {
+                MathJax.typesetPromise();
+            }
+        }
+
+        // Fonction pour déterminer le pas idéal du quadrillage
+        function calculerPas(range) {
+            const d = Math.pow(10, Math.floor(Math.log10(range)));
+            if (range / d < 2) return d / 5;
+            if (range / d < 5) return d / 2;
+            return d;
+        }
+
+        function tracerGraphique(ctx, canvas, toutesLesCourbes, a, b) {
+            const padding = 45;
+            const width = canvas.width;
+            const height = canvas.height;
+
+            const minX = a;
+            const maxX = b;
+            
+            // Trouver le min et max global parmi TOUTES les courbes
+            let minF = Infinity;
+            let maxF = -Infinity;
+            toutesLesCourbes.forEach(courbe => {
+                courbe.forEach(p => {
+                    if (p.F < minF) minF = p.F;
+                    if (p.F > maxF) maxF = p.F;
+                });
+            });
+            
+            if (minF > 0 && minF - maxF * 0.2 <= 0) minF = 0;
+            if (maxF < 0 && maxF - minF * 0.2 >= 0) maxF = 0;
+
+            const margeY = (maxF - minF) * 0.1 || 1;
+            minF -= margeY;
+            maxF += margeY;
+
+            const rangeX = maxX - minX || 1;
+            const rangeF = maxF - minF || 1;
+
+            function coordToPixel(x, y) {
+                const px = padding + ((x - minX) / rangeX) * (width - 2 * padding);
+                const py = height - padding - ((y - minF) / rangeF) * (height - 2 * padding);
+                return { px, py };
+            }
+
+            // 1. Tracer le quadrillage
+            const stepX = calculerPas(rangeX);
+            const stepF = calculerPas(rangeF);
+
+            ctx.beginPath();
+            ctx.strokeStyle = '#ecf0f1';
+            ctx.lineWidth = 1;
+
+            for (let x = Math.ceil(minX / stepX) * stepX; x <= maxX; x += stepX) {
+                const px = coordToPixel(x, 0).px;
+                ctx.moveTo(px, padding - 10);
+                ctx.lineTo(px, height - padding);
+            }
+            for (let y = Math.ceil(minF / stepF) * stepF; y <= maxF; y += stepF) {
+                const py = coordToPixel(0, y).py;
+                ctx.moveTo(padding, py);
+                ctx.lineTo(width - padding + 10, py);
+            }
+            ctx.stroke();
+
+            // 2. Tracer les axes avec flèches
+            ctx.beginPath();
+            ctx.strokeStyle = '#34495e';
+            ctx.fillStyle = '#34495e';
+            ctx.lineWidth = 1.5;
+
+            const yAxeX = (minF <= 0 && maxF >= 0) ? 0 : minF;
+            const xAxeY = (minX <= 0 && maxX >= 0) ? 0 : minX;
+
+            const axeX_py = coordToPixel(0, yAxeX).py;
+            const axeY_px = coordToPixel(xAxeY, 0).px;
+
+            // Axe X
+            ctx.moveTo(padding, axeX_py);
+            ctx.lineTo(width - padding + 10, axeX_py);
+            ctx.stroke();
+            // Flèche Axe X
+            ctx.beginPath();
+            ctx.moveTo(width - padding + 18, axeX_py);
+            ctx.lineTo(width - padding + 8, axeX_py - 4);
+            ctx.lineTo(width - padding + 8, axeX_py + 4);
+            ctx.fill();
+
+            // Axe Y
+            ctx.beginPath();
+            ctx.moveTo(axeY_px, height - padding);
+            ctx.lineTo(axeY_px, padding - 10);
+            ctx.stroke();
+            // Flèche Axe Y
+            ctx.beginPath();
+            ctx.moveTo(axeY_px, padding - 18);
+            ctx.lineTo(axeY_px - 4, padding - 8);
+            ctx.lineTo(axeY_px + 4, padding - 8);
+            ctx.fill();
+
+            // 3. Tracer les courbes et les points
+            toutesLesCourbes.forEach((courbe, index) => {
+                const couleur = couleurs[index % couleurs.length];
+                
+                // Lignes
+                ctx.beginPath();
+                ctx.strokeStyle = couleur;
+                ctx.lineWidth = 2;
+                courbe.forEach((p, i) => {
+                    const coords = coordToPixel(p.x, p.F);
+                    if (i === 0) {
+                        ctx.moveTo(coords.px, coords.py);
+                    } else {
+                        ctx.lineTo(coords.px, coords.py);
+                    }
+                });
+                ctx.stroke();
+
+                // Points
+                ctx.fillStyle = couleur;
+                courbe.forEach(p => {
+                    const coords = coordToPixel(p.x, p.F);
+                    ctx.beginPath();
+                    ctx.arc(coords.px, coords.py, 3.5, 0, 2 * Math.PI);
+                    ctx.fill();
+                });
+            });
+        }
+
+        window.onload = executerEuler;
+    </script>
+<script>
+/* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
+   Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
+   Ajoute 6 compteurs de dispersion : un identifiant aleatoire LOCAL (localStorage, jamais transmis) range anonymement
+   dans 1 panier parmi 64 (total, annee, mois, jour) et, par document, le cumul et le jour du panier,
+   pour estimer le nombre de postes distincts et dater leurs visites par document, sans donnee personnelle.
+   v4 : 2 compteurs supplementaires par document et par panier (cumul, jour) pour dater les visites de chaque poste.
+   v3 : exclusion du poste de l'auteur. Ouvrir une fois une page avec ?nocount (ou #nocount) installe un marqueur local
+   qui desactive le comptage pour ce navigateur ; ?recompte le reactive. Effet futur uniquement, par navigateur.
+   Page d'analyse : STATISTIQUES_GITHUB.html a la racine de SEPT2026-JUIN2027. Rien ne s'affiche sur la page. */
+(function(){
+  try{
+    var B="ymc7k2x9";
+    var q=(location.search+"#"+location.hash).toLowerCase();
+    var msg="";
+    if(q.indexOf("nocount")>-1){
+      try{localStorage.setItem(B+"_off","1")}catch(e2){}
+      msg="Comptage d\xE9sactiv\xE9 sur ce navigateur : vos futures visites ne compteront plus. R\xE9activation : ?recompte.";
+    }else if(q.indexOf("recompte")>-1){
+      try{localStorage.removeItem(B+"_off")}catch(e2){}
+      msg="Comptage r\xE9activ\xE9 sur ce navigateur.";
+    }
+    if(msg){
+      try{
+        var nb=document.createElement("div");
+        nb.textContent=msg;
+        nb.setAttribute("style","position:fixed;left:50%;bottom:18px;transform:translateX(-50%);z-index:2147483647;background:#101632;color:#fff;padding:10px 16px;border-radius:10px;font:13px/1.45 system-ui,sans-serif;box-shadow:0 6px 18px rgba(0,0,0,.35);max-width:90vw;text-align:center");
+        (document.body||document.documentElement).appendChild(nb);
+        setTimeout(function(){if(nb.parentNode)nb.parentNode.removeChild(nb)},9000);
+      }catch(e2){}
+    }
+    var off=false;
+    try{off=localStorage.getItem(B+"_off")==="1"}catch(e2){}
+    if(off)return;
+    var IDS=["h136","r21","GLOBAL"];
+    var seen=B+"_v_"+IDS[0];
+    if(sessionStorage.getItem(seen))return;
+    sessionStorage.setItem(seen,"1");
+    var d=new Date();
+    var y=d.getFullYear(),m=String(d.getMonth()+1).padStart(2,"0"),j=String(d.getDate()).padStart(2,"0");
+    var t=new Date(Date.UTC(y,d.getMonth(),d.getDate()));
+    t.setUTCDate(t.getUTCDate()+4-(t.getUTCDay()||7));
+    var ys=new Date(Date.UTC(t.getUTCFullYear(),0,1));
+    var w=Math.ceil(((t-ys)/86400000+1)/7);
+    var P=["total",String(y),y+"-"+m,y+"-W"+String(w).padStart(2,"0"),y+"-"+m+"-"+j];
+    var U="https://countapi.mileshilliard.com/api/v1/hit/";
+    for(var a=0;a<3;a++)for(var b2=0;b2<5;b2++)
+      fetch(U+B+"_"+IDS[a]+"_"+P[b2]).catch(function(){});
+    try{
+      var L=window.localStorage;
+      var did=L.getItem(B+"_did");
+      if(!did){
+        var h=function(){try{var o=new Uint8Array(1);crypto.getRandomValues(o);return String("0"+o[0].toString(16)).slice(-2);}catch(e){return String("0"+Math.floor(Math.random()*256).toString(16)).slice(-2);}};
+        did=h()+h();
+        L.setItem(B+"_did",did);
+      }
+      var bk="D"+String(parseInt(did.slice(0,2),16)%64).padStart(2,"0");
+      fetch(U+B+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m).catch(function(){});
+      fetch(U+B+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk).catch(function(){});
+      fetch(U+B+"_"+IDS[0]+"_"+bk+"_"+y+"-"+m+"-"+j).catch(function(){});
+    }catch(e){}
+  }catch(e){}
+})();
+</script>
+<!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
+<style id="daStyle">
+#daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
+#daBand *{box-sizing:border-box}
+#daBand a{color:#a9c4ff;text-decoration:none}
+#daBand a:hover{text-decoration:underline}
+#daBand button{cursor:pointer;font:inherit;font-size:12.5px;color:#fff;background:#33479c;border:1px solid #6b83d9;border-radius:999px;padding:.3em 1em;margin:.15em 0}
+#daBand button:hover{background:#4258b8}
+#daModal{position:fixed;inset:0;z-index:2147483000;background:rgba(10,14,26,.6);display:flex;align-items:center;justify-content:center;padding:1em}
+#daModal[hidden]{display:none}
+#daCard{background:#fbfbf8;color:#181d31;max-width:660px;width:100%;max-height:84vh;overflow:auto;border-radius:12px;padding:1.3em 1.5em;font:14px/1.6 system-ui,"Segoe UI",Arial,sans-serif;box-shadow:0 14px 44px rgba(0,0,0,.4)}
+#daCard h2{margin:0 0 .4em;font-size:1.15em}
+#daCard h3{margin:1em 0 .3em;font-size:1em}
+#daCard p,#daCard li{margin:.35em 0}
+#daCard ul{margin:.3em 0;padding-left:1.25em}
+#daCard .daClose{float:right;cursor:pointer;border:none;background:#e7e9f2;color:#181d31;border-radius:8px;padding:.28em .8em;font:inherit;font-size:.9em;margin:.1em .2em .6em 0}
+#daCard .daClose:hover{background:#d9dcea}
+#daCard .daLoi{font-size:.88em;color:#2c3247}
+#daCard .daLoi li{margin:.45em 0}
+</style>
+<footer id="daBand">
+ <span><strong>&copy; 2026 Yann Merdy</strong> &mdash; Tous droits r&eacute;serv&eacute;s</span>
+ <span>Utilisation libre &agrave; des fins &eacute;ducatives uniquement &middot; toute commercialisation du code et du contenu, totale ou partielle, est interdite</span>
+ <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a>
+ <button type="button" id="daBtn">&copy; Droits d&#39;auteur &amp; textes de loi</button>
+</footer>
+<div id="daModal" hidden>
+ <div id="daCard" role="dialog" aria-modal="true" aria-label="Droits d&#39;auteur et textes de loi">
+  <button class="daClose" type="button" id="daClose">Fermer</button>
+  <h2>&copy; 2026 Yann Merdy &mdash; Tous droits r&eacute;serv&eacute;s</h2>
+  <p>Contact : <a href="mailto:yann.merdy@gmail.com">yann.merdy@gmail.com</a></p>
+  <h3>Utilisation autoris&eacute;e</h3>
+  <p>Seule l&#39;utilisation &agrave; des fins strictement &eacute;ducatives, p&eacute;dagogiques ou personnelles est autoris&eacute;e librement et gratuitement, dans le respect des licences de ce type (licence d&#39;usage non commercial avec attribution de l&#39;auteur, du type Creative Commons BY-NC).</p>
+  <h3>Commercialisation interdite</h3>
+  <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
+  <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
+  <ul class="daLoi">
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
+   <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
+   <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
+  </ul>
+ </div>
+</div>
+<script>
+(function(){
+ "use strict";
+ var b=document.getElementById("daBtn"),m=document.getElementById("daModal"),c=document.getElementById("daClose");
+ if(!b||!m||!c){return;}
+ function open(e){if(e){e.preventDefault();}m.hidden=false;}
+ function close(){m.hidden=true;}
+ b.addEventListener("click",open);
+ c.addEventListener("click",function(e){e.preventDefault();close();});
+ m.addEventListener("click",function(e){if(e.target===m){close();}});
+ document.addEventListener("keydown",function(e){if(e.key==="Escape"){close();}});
+})();
+</script>
+<!-- /DROITS_AUTEUR -->
+</body>
+</html>
