@@ -1,4 +1,4 @@
-name: Consolidation archive 2025-2026
+name: Consolidation archive 2025-2026 (copie)
 on:
   push:
     branches: [main]
@@ -12,26 +12,5 @@ jobs:
   copie:
     runs-on: ubuntu-latest
     steps:
-      - name: Recuperer le depot cible
-        uses: actions/checkout@v4
-
-      - name: Copier les 28 depots sources
-        env:
-          GT: ${{ secrets.GITHUB_TOKEN }}
-        run: |
-          set -e
-          REPOS="ALGEBRE_DIVERS ARITHMETIQUE AUTOMATISMES CPGE DERIVATION DROITES ENSEIGNEMENT-SCIENTIFIQUE- EPREUVES_TYPE_BAC FACTORISATIONS FLASHCARDS GRAPHES INDEX INDEX-index.html JEUX-MATH-MATIQUES- MATHS_EXPERTES MATRICES MONOTONIE NOMBRE_DERIVE NOMBRES_COMPLEXES PBL PRIMITIVES PROBABILITES PRODUIT_SCALAIRE SECOND_DEGRE SUITES_NUMERIQUES TABLEAUX-DE-SIGNES TRIGONOMETRIE- VARIABLES-ALEATOIRES"
-          for R in $REPOS; do
-            echo "== Copie de $R =="
-            rm -rf /tmp/src
-            git clone --depth 1 "https://x-access-token:${GT}@github.com/${GITHUB_REPOSITORY_OWNER}/${R}.git" /tmp/src
-            rm -rf /tmp/src/.git
-            rm -rf "$R"
-            mkdir -p "$R"
-            cp -a /tmp/src/. "$R/"
-          done
-          git config user.name "github-actions[bot]"
-          git config user.email "github-actions[bot]@users.noreply.github.com"
-          git add -A
-          git commit -m "Consolidation archive 2025-2026 : copie integrale des 28 depots thematiques" --allow-empty
-          git push
+      - name: Ne rien faire (consolidation deja realisee le 2026-12-16)
+        run: echo "Consolidation deja effectuee le 2026-12-16. Workflow volontairement inerte : les depots sources sont vides, relancer la copie effacerait l'archive."
