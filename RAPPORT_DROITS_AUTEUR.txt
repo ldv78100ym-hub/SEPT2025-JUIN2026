@@ -2,9 +2,10 @@ RAPPORT DROITS D'AUTEUR v1
 Bandeau (c) 2026 Yann Merdy : usage educatif libre, commercialisation du code
 et du contenu interdite, textes de loi (CPI). Insertion automatique idempotente.
 
-Fichiers modifies cette execution : 0
+Fichiers modifies cette execution : 1
+  + index.html
 
-Fichiers deja traites (marqueur present, rien a faire) : 1
+Fichiers deja traites (marqueur present, rien a faire) : 211
 
 Fichiers deja equipes d'un element droits d'auteur, completes par le
 bandeau complet (element d'origine conserve) : 0
