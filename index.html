@@ -2,71 +2,153 @@
 <html lang="fr">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="theme-color" content="#eef3f8">
+<meta name="description" content="Archive des ressources pédagogiques de l'année scolaire 2025-2026 : 27 chapitres, projets et révisions.">
 <title>Archive 2025-2026 · Ressources pédagogiques · Yann Merdy</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22%3E%3Ctext y=%22.9em%22 font-size=%2290%22%3E%F0%9F%93%98%3C/text%3E%3C/svg%3E">
 <style>
   :root{ --fond:#eef3f8; --carte:#ffffff; --texte:#1e2a36; --texte2:#5a6b7d; --accent:#0d7ec2; --bord:#dbe4ee; }
   *{ box-sizing:border-box; margin:0; padding:0; }
-  body{ font-family:"Segoe UI",system-ui,-apple-system,sans-serif; background:var(--fond); color:var(--texte); line-height:1.55; padding:32px 20px 48px; }
+  html{ scroll-behavior:smooth; }
+  body{ font-family:system-ui,"Segoe UI",-apple-system,sans-serif; background:linear-gradient(180deg,#f5f9fd,var(--fond) 320px); background-attachment:fixed; color:var(--texte); line-height:1.55; padding:30px 20px 48px; -webkit-text-size-adjust:100%; }
   main{ max-width:1100px; margin:0 auto; }
-  header{ text-align:center; margin-bottom:28px; }
-  h1{ font-size:2rem; font-weight:700; letter-spacing:.01em; }
-  h1 .annee{ color:var(--accent); }
-  .soustitre{ color:var(--texte2); margin-top:6px; font-size:1.02rem; }
-  .liens{ display:flex; gap:12px; justify-content:center; flex-wrap:wrap; margin-top:18px; }
-  .liens a{ display:inline-block; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; padding:10px 20px; border-radius:10px; font-size:.95rem; transition:filter .15s; }
-  .liens a:hover{ filter:brightness(1.12); }
+  header{ text-align:center; margin-bottom:20px; }
+  h1{ font-size:clamp(1.55rem,1.1rem + 2.2vw,2.25rem); font-weight:800; letter-spacing:.01em; }
+  h1 .annee{ color:var(--accent); white-space:nowrap; }
+  .soustitre{ color:var(--texte2); margin-top:6px; font-size:clamp(.92rem,.88rem + .3vw,1.02rem); }
+  .liens{ display:flex; gap:10px; justify-content:center; flex-wrap:wrap; margin-top:16px; }
+  .liens a{ display:inline-flex; align-items:center; gap:6px; background:var(--accent); color:#fff; text-decoration:none; font-weight:600; padding:11px 20px; border-radius:999px; font-size:.94rem; min-height:44px; transition:filter .15s, transform .15s; }
   .liens a.secondaire{ background:var(--carte); color:var(--accent); border:1.5px solid var(--accent); }
-  .grille{ display:grid; grid-template-columns:repeat(auto-fill,minmax(240px,1fr)); gap:14px; margin-top:26px; }
-  .carte{ display:flex; flex-direction:column; gap:3px; background:var(--carte); border:1px solid var(--bord); border-radius:12px; padding:16px 18px; text-decoration:none; color:var(--texte); box-shadow:0 1px 3px rgba(30,42,54,.06); transition:transform .12s, box-shadow .12s; }
-  .carte:hover{ transform:translateY(-2px); box-shadow:0 4px 12px rgba(30,42,54,.12); border-color:var(--accent); }
-  .carte .titre{ font-weight:700; font-size:1.04rem; }
+  @media (hover:hover){ .liens a:hover{ filter:brightness(1.1); transform:translateY(-1px); } }
+  .liens a:active{ transform:scale(.97); }
+  .barre{ position:sticky; top:0; z-index:50; margin:18px -20px 0; padding:12px 20px 10px; background:rgba(238,243,248,.92); -webkit-backdrop-filter:blur(8px); backdrop-filter:blur(8px); border-bottom:1px solid var(--bord); }
+  #recherche{ width:100%; max-width:520px; display:block; margin:0 auto; font-size:16px; font-family:inherit; color:var(--texte); background:var(--carte); border:1.5px solid var(--bord); border-radius:999px; padding:11px 18px; min-height:46px; box-shadow:0 1px 3px rgba(30,42,54,.05); outline:none; transition:border-color .15s, box-shadow .15s; }
+  #recherche:focus{ border-color:var(--accent); box-shadow:0 0 0 3px rgba(13,126,194,.14); }
+  #recherche::placeholder{ color:#93a3b5; }
+  .chips{ display:flex; gap:8px; justify-content:center; flex-wrap:wrap; margin-top:10px; }
+  .chip{ cursor:pointer; font:inherit; font-size:.85rem; font-weight:600; color:var(--texte2); background:var(--carte); border:1px solid var(--bord); border-radius:999px; padding:7px 14px; min-height:38px; transition:border-color .15s, color .15s, background .15s; }
+  .chip small{ font-weight:700; opacity:.65; margin-left:2px; }
+  .chip.actif{ color:#fff; background:var(--accent); border-color:var(--accent); }
+  .chip.actif small{ opacity:.9; }
+  @media (hover:hover){ .chip:not(.actif):hover{ border-color:var(--accent); color:var(--accent); } }
+  .compteur{ text-align:center; color:var(--texte2); font-size:.85rem; margin:12px 0 14px; }
+  .grille{ display:grid; grid-template-columns:repeat(auto-fill,minmax(250px,1fr)); gap:14px; margin-top:2px; }
+  .carte{ position:relative; display:flex; flex-direction:column; gap:3px; background:var(--carte); border:1px solid var(--bord); border-left:3px solid var(--fc,var(--accent)); border-radius:12px; padding:15px 40px 14px 16px; text-decoration:none; color:var(--texte); box-shadow:0 1px 3px rgba(30,42,54,.06); transition:transform .14s, box-shadow .14s, border-color .14s; -webkit-tap-highlight-color:transparent; }
+  .carte::after{ content:"\2192"; position:absolute; top:14px; right:14px; color:#b9c6d6; font-size:1.05rem; transition:color .14s, transform .14s; }
+  @media (hover:hover){ .carte:hover{ transform:translateY(-2px); box-shadow:0 5px 14px rgba(30,42,54,.12); border-color:var(--fc,var(--accent)); } .carte:hover::after{ color:var(--fc,var(--accent)); transform:translateX(3px); } }
+  .carte:active{ transform:scale(.98); }
+  .carte:focus-visible{ outline:3px solid rgba(13,126,194,.4); outline-offset:2px; }
+  .carte .fam{ font-size:.68rem; font-weight:700; text-transform:uppercase; letter-spacing:.06em; color:var(--fc); margin-bottom:2px; }
+  .carte .titre{ font-weight:700; font-size:1.05rem; }
   .carte .sous{ color:var(--texte2); font-size:.84rem; }
-  .carte .dossier{ margin-top:8px; font-size:.72rem; color:var(--accent); font-family:Consolas,monospace; }
-  footer{ margin-top:36px; text-align:center; color:var(--texte2); font-size:.82rem; }
+  .carte .dossier{ margin-top:8px; font-size:.7rem; color:var(--accent); font-family:Consolas,Menlo,monospace; word-break:break-all; }
+  #msgVide{ margin-top:24px; text-align:center; color:var(--texte2); font-size:.95rem; padding:20px; background:var(--carte); border:1px dashed var(--bord); border-radius:12px; }
+  #haut{ position:fixed; right:16px; bottom:18px; z-index:60; width:46px; height:46px; border-radius:50%; border:1px solid var(--bord); background:var(--carte); color:var(--accent); font-size:1.15rem; cursor:pointer; box-shadow:0 3px 10px rgba(30,42,54,.16); opacity:0; visibility:hidden; transform:translateY(8px); transition:opacity .2s, transform .2s, visibility .2s; }
+  #haut.visible{ opacity:1; visibility:visible; transform:none; }
+  footer.pied{ margin-top:34px; text-align:center; color:var(--texte2); font-size:.82rem; }
+  @media (max-width:560px){
+    body{ padding:22px 14px 40px; }
+    .barre{ margin:14px -14px 0; padding:10px 14px 8px; }
+    .liens a{ padding:10px 16px; font-size:.9rem; }
+    .grille{ grid-template-columns:1fr 1fr; gap:10px; }
+    .carte{ padding:12px 30px 11px 13px; border-radius:10px; }
+    .carte::after{ top:11px; right:10px; }
+    .carte .fam{ display:none; }
+    .carte .titre{ font-size:.96rem; }
+    .carte .sous{ font-size:.74rem; }
+    .carte .dossier{ display:none; }
+    #haut{ right:12px; bottom:14px; }
+  }
+  @media (prefers-reduced-motion:reduce){
+    html{ scroll-behavior:auto; }
+    *{ transition:none !important; }
+  }
+  @media print{ .barre,#haut,.liens{ display:none; } .grille{ grid-template-columns:1fr 1fr; } body{ background:#fff; padding:0; } }
 </style>
 </head>
 <body>
 <main>
   <header>
     <h1>Archive <span class="annee">2025–2026</span></h1>
-    <p class="soustitre">Ressources pédagogiques de l'année scolaire 2025–2026 · 27 chapitres et projets</p>
-    <nav class="liens">
+    <p class="soustitre">Ressources pédagogiques de l'année scolaire 2025–2026 · <strong>27</strong> chapitres et projets</p>
+    <nav class="liens" aria-label="Navigation">
       <a href="https://ldv78100ym-hub.github.io/SEPT2026-JUIN2027/">Année en cours 2026–2027</a>
       <a class="secondaire" href="https://ldv78100ym-hub.github.io/HOME/PORTAIL_RESSOURCES.html">Portail de recherche (toutes les années)</a>
     </nav>
   </header>
-  <section class="grille">
-      <a class="carte" href="ALGEBRE_DIVERS/"><span class="titre">Algèbre</span><span class="sous">Calculs, identités remarquables, évolutions</span><span class="dossier">ALGEBRE_DIVERS</span></a>
-      <a class="carte" href="ARITHMETIQUE/"><span class="titre">Arithmétique</span><span class="sous">Divisibilité, PGCD, nombres premiers</span><span class="dossier">ARITHMETIQUE</span></a>
-      <a class="carte" href="AUTOMATISMES/"><span class="titre">Automatismes</span><span class="sous">Séances d'entraînement automatisé</span><span class="dossier">AUTOMATISMES</span></a>
-      <a class="carte" href="CPGE/"><span class="titre">CPGE</span><span class="sous">Fiches de révision post-bac</span><span class="dossier">CPGE</span></a>
-      <a class="carte" href="DERIVATION/"><span class="titre">Dérivation</span><span class="sous">Cours et exercices sur la dérivation</span><span class="dossier">DERIVATION</span></a>
-      <a class="carte" href="DROITES/"><span class="titre">Droites</span><span class="sous">Équations de droites</span><span class="dossier">DROITES</span></a>
-      <a class="carte" href="ENSEIGNEMENT-SCIENTIFIQUE-/"><span class="titre">Enseignement scientifique</span><span class="sous">Projets et documents</span><span class="dossier">ENSEIGNEMENT-SCIENTIFIQUE-</span></a>
-      <a class="carte" href="EPREUVES_TYPE_BAC/"><span class="titre">Épreuves type Bac</span><span class="sous">Sujets et corrigés (PDF)</span><span class="dossier">EPREUVES_TYPE_BAC</span></a>
-      <a class="carte" href="FACTORISATIONS/"><span class="titre">Factorisations</span><span class="sous">Exercices de factorisation</span><span class="dossier">FACTORISATIONS</span></a>
-      <a class="carte" href="FLASHCARDS/"><span class="titre">Flashcards</span><span class="sous">Cartes de révision</span><span class="dossier">FLASHCARDS</span></a>
-      <a class="carte" href="GRAPHES/"><span class="titre">Graphes</span><span class="sous">Graphes et arithmétique appliquée</span><span class="dossier">GRAPHES</span></a>
-      <a class="carte" href="INDEX/"><span class="titre">Explorateur PBL</span><span class="sous">Index et explorateur de projets</span><span class="dossier">INDEX</span></a>
-      <a class="carte" href="JEUX-MATH-MATIQUES-/"><span class="titre">Jeux mathématiques</span><span class="sous">Jeu du pendu et révisions ludiques</span><span class="dossier">JEUX-MATH-MATIQUES-</span></a>
-      <a class="carte" href="MATHS_EXPERTES/"><span class="titre">Maths expertes</span><span class="sous">Arithmétique experte, graphes</span><span class="dossier">MATHS_EXPERTES</span></a>
-      <a class="carte" href="MATRICES/"><span class="titre">Matrices</span><span class="sous">Cours et exercices</span><span class="dossier">MATRICES</span></a>
-      <a class="carte" href="MONOTONIE/"><span class="titre">Monotonie</span><span class="sous">Variations de fonctions</span><span class="dossier">MONOTONIE</span></a>
-      <a class="carte" href="NOMBRE_DERIVE/"><span class="titre">Nombre dérivé</span><span class="sous">Taux de variation, tangentes</span><span class="dossier">NOMBRE_DERIVE</span></a>
-      <a class="carte" href="NOMBRES_COMPLEXES/"><span class="titre">Nombres complexes</span><span class="sous">Forme algébrique, exponentielle</span><span class="dossier">NOMBRES_COMPLEXES</span></a>
-      <a class="carte" href="PBL/"><span class="titre">Projets (PBL)</span><span class="sous">Avion papier, drone, planeur, cartes joker</span><span class="dossier">PBL</span></a>
-      <a class="carte" href="PRIMITIVES/"><span class="titre">Primitives</span><span class="sous">Cours et exercices</span><span class="dossier">PRIMITIVES</span></a>
-      <a class="carte" href="PROBABILITES/"><span class="titre">Probabilités</span><span class="sous">Cours, QCM, exercices</span><span class="dossier">PROBABILITES</span></a>
-      <a class="carte" href="PRODUIT_SCALAIRE/"><span class="titre">Produit scalaire</span><span class="sous">Cours et exercices</span><span class="dossier">PRODUIT_SCALAIRE</span></a>
-      <a class="carte" href="SECOND_DEGRE/"><span class="titre">Second degré</span><span class="sous">Cours complets et générateurs</span><span class="dossier">SECOND_DEGRE</span></a>
-      <a class="carte" href="SUITES_NUMERIQUES/"><span class="titre">Suites numériques</span><span class="sous">Arithmétiques, géométriques, exercices</span><span class="dossier">SUITES_NUMERIQUES</span></a>
-      <a class="carte" href="TABLEAUX-DE-SIGNES/"><span class="titre">Tableaux de signes</span><span class="sous">Générateurs et exercices</span><span class="dossier">TABLEAUX-DE-SIGNES</span></a>
-      <a class="carte" href="TRIGONOMETRIE-/"><span class="titre">Trigonométrie</span><span class="sous">Cercle trigonométrique, exercices</span><span class="dossier">TRIGONOMETRIE-</span></a>
-      <a class="carte" href="VARIABLES-ALEATOIRES/"><span class="titre">Variables aléatoires</span><span class="sous">Lois, exercices et sujets (PDF)</span><span class="dossier">VARIABLES-ALEATOIRES</span></a>
+  <div class="barre">
+    <input id="recherche" type="search" placeholder="Rechercher un chapitre (ex. « suites », « PBL »)…" aria-label="Rechercher un chapitre" autocomplete="off">
+    <div class="chips" role="group" aria-label="Filtrer par famille">
+        <button type="button" class="chip actif" data-fam="tout" aria-pressed="true">Tout <small>27</small></button>
+        <button type="button" class="chip" data-fam="cours" aria-pressed="false">Cours <small>17</small></button>
+        <button type="button" class="chip" data-fam="projets" aria-pressed="false">Projets <small>4</small></button>
+        <button type="button" class="chip" data-fam="entrainement" aria-pressed="false">Entraînement <small>3</small></button>
+        <button type="button" class="chip" data-fam="revisions" aria-pressed="false">Révisions <small>3</small></button>
+    </div>
+    <p class="compteur"><span id="cpt">27 chapitres</span></p>
+  </div>
+  <section class="grille" id="grille">
+      <a class="carte" data-fam="cours" data-txt="algebre calculs, identites remarquables, evolutions algebre_divers" href="ALGEBRE_DIVERS/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Algèbre</span><span class="sous">Calculs, identités remarquables, évolutions</span><span class="dossier">ALGEBRE_DIVERS</span></a>
+      <a class="carte" data-fam="cours" data-txt="arithmetique divisibilite, pgcd, nombres premiers arithmetique" href="ARITHMETIQUE/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Arithmétique</span><span class="sous">Divisibilité, PGCD, nombres premiers</span><span class="dossier">ARITHMETIQUE</span></a>
+      <a class="carte" data-fam="entrainement" data-txt="automatismes seances d'entrainement automatise automatismes" href="AUTOMATISMES/"><span class="fam" style="--fc:#e08a00">Entraînement</span><span class="titre">Automatismes</span><span class="sous">Séances d'entraînement automatisé</span><span class="dossier">AUTOMATISMES</span></a>
+      <a class="carte" data-fam="revisions" data-txt="cpge fiches de revision post-bac cpge" href="CPGE/"><span class="fam" style="--fc:#c2339a">Révisions</span><span class="titre">CPGE</span><span class="sous">Fiches de révision post-bac</span><span class="dossier">CPGE</span></a>
+      <a class="carte" data-fam="cours" data-txt="derivation cours et exercices sur la derivation derivation" href="DERIVATION/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Dérivation</span><span class="sous">Cours et exercices sur la dérivation</span><span class="dossier">DERIVATION</span></a>
+      <a class="carte" data-fam="cours" data-txt="droites equations de droites droites" href="DROITES/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Droites</span><span class="sous">Équations de droites</span><span class="dossier">DROITES</span></a>
+      <a class="carte" data-fam="projets" data-txt="enseignement scientifique projets et documents enseignement-scientifique-" href="ENSEIGNEMENT-SCIENTIFIQUE-/"><span class="fam" style="--fc:#2fae5c">Projets</span><span class="titre">Enseignement scientifique</span><span class="sous">Projets et documents</span><span class="dossier">ENSEIGNEMENT-SCIENTIFIQUE-</span></a>
+      <a class="carte" data-fam="revisions" data-txt="epreuves type bac sujets et corriges (pdf) epreuves_type_bac" href="EPREUVES_TYPE_BAC/"><span class="fam" style="--fc:#c2339a">Révisions</span><span class="titre">Épreuves type Bac</span><span class="sous">Sujets et corrigés (PDF)</span><span class="dossier">EPREUVES_TYPE_BAC</span></a>
+      <a class="carte" data-fam="entrainement" data-txt="factorisations exercices de factorisation factorisations" href="FACTORISATIONS/"><span class="fam" style="--fc:#e08a00">Entraînement</span><span class="titre">Factorisations</span><span class="sous">Exercices de factorisation</span><span class="dossier">FACTORISATIONS</span></a>
+      <a class="carte" data-fam="revisions" data-txt="flashcards cartes de revision flashcards" href="FLASHCARDS/"><span class="fam" style="--fc:#c2339a">Révisions</span><span class="titre">Flashcards</span><span class="sous">Cartes de révision</span><span class="dossier">FLASHCARDS</span></a>
+      <a class="carte" data-fam="cours" data-txt="graphes graphes et arithmetique appliquee graphes" href="GRAPHES/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Graphes</span><span class="sous">Graphes et arithmétique appliquée</span><span class="dossier">GRAPHES</span></a>
+      <a class="carte" data-fam="projets" data-txt="explorateur pbl index et explorateur de projets index" href="INDEX/"><span class="fam" style="--fc:#2fae5c">Projets</span><span class="titre">Explorateur PBL</span><span class="sous">Index et explorateur de projets</span><span class="dossier">INDEX</span></a>
+      <a class="carte" data-fam="projets" data-txt="jeux mathematiques jeu du pendu et revisions ludiques jeux-math-matiques-" href="JEUX-MATH-MATIQUES-/"><span class="fam" style="--fc:#2fae5c">Projets</span><span class="titre">Jeux mathématiques</span><span class="sous">Jeu du pendu et révisions ludiques</span><span class="dossier">JEUX-MATH-MATIQUES-</span></a>
+      <a class="carte" data-fam="cours" data-txt="maths expertes arithmetique experte, graphes maths_expertes" href="MATHS_EXPERTES/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Maths expertes</span><span class="sous">Arithmétique experte, graphes</span><span class="dossier">MATHS_EXPERTES</span></a>
+      <a class="carte" data-fam="cours" data-txt="matrices cours et exercices matrices" href="MATRICES/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Matrices</span><span class="sous">Cours et exercices</span><span class="dossier">MATRICES</span></a>
+      <a class="carte" data-fam="cours" data-txt="monotonie variations de fonctions monotonie" href="MONOTONIE/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Monotonie</span><span class="sous">Variations de fonctions</span><span class="dossier">MONOTONIE</span></a>
+      <a class="carte" data-fam="cours" data-txt="nombre derive taux de variation, tangentes nombre_derive" href="NOMBRE_DERIVE/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Nombre dérivé</span><span class="sous">Taux de variation, tangentes</span><span class="dossier">NOMBRE_DERIVE</span></a>
+      <a class="carte" data-fam="cours" data-txt="nombres complexes forme algebrique, exponentielle nombres_complexes" href="NOMBRES_COMPLEXES/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Nombres complexes</span><span class="sous">Forme algébrique, exponentielle</span><span class="dossier">NOMBRES_COMPLEXES</span></a>
+      <a class="carte" data-fam="projets" data-txt="projets (pbl) avion papier, drone, planeur, cartes joker pbl" href="PBL/"><span class="fam" style="--fc:#2fae5c">Projets</span><span class="titre">Projets (PBL)</span><span class="sous">Avion papier, drone, planeur, cartes joker</span><span class="dossier">PBL</span></a>
+      <a class="carte" data-fam="cours" data-txt="primitives cours et exercices primitives" href="PRIMITIVES/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Primitives</span><span class="sous">Cours et exercices</span><span class="dossier">PRIMITIVES</span></a>
+      <a class="carte" data-fam="cours" data-txt="probabilites cours, qcm, exercices probabilites" href="PROBABILITES/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Probabilités</span><span class="sous">Cours, QCM, exercices</span><span class="dossier">PROBABILITES</span></a>
+      <a class="carte" data-fam="cours" data-txt="produit scalaire cours et exercices produit_scalaire" href="PRODUIT_SCALAIRE/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Produit scalaire</span><span class="sous">Cours et exercices</span><span class="dossier">PRODUIT_SCALAIRE</span></a>
+      <a class="carte" data-fam="cours" data-txt="second degre cours complets et generateurs second_degre" href="SECOND_DEGRE/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Second degré</span><span class="sous">Cours complets et générateurs</span><span class="dossier">SECOND_DEGRE</span></a>
+      <a class="carte" data-fam="cours" data-txt="suites numeriques arithmetiques, geometriques, exercices suites_numeriques" href="SUITES_NUMERIQUES/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Suites numériques</span><span class="sous">Arithmétiques, géométriques, exercices</span><span class="dossier">SUITES_NUMERIQUES</span></a>
+      <a class="carte" data-fam="entrainement" data-txt="tableaux de signes generateurs et exercices tableaux-de-signes" href="TABLEAUX-DE-SIGNES/"><span class="fam" style="--fc:#e08a00">Entraînement</span><span class="titre">Tableaux de signes</span><span class="sous">Générateurs et exercices</span><span class="dossier">TABLEAUX-DE-SIGNES</span></a>
+      <a class="carte" data-fam="cours" data-txt="trigonometrie cercle trigonometrique, exercices trigonometrie-" href="TRIGONOMETRIE-/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Trigonométrie</span><span class="sous">Cercle trigonométrique, exercices</span><span class="dossier">TRIGONOMETRIE-</span></a>
+      <a class="carte" data-fam="cours" data-txt="variables aleatoires lois, exercices et sujets (pdf) variables-aleatoires" href="VARIABLES-ALEATOIRES/"><span class="fam" style="--fc:#0d7ec2">Cours</span><span class="titre">Variables aléatoires</span><span class="sous">Lois, exercices et sujets (PDF)</span><span class="dossier">VARIABLES-ALEATOIRES</span></a>
   </section>
-  <footer>© 2026 Yann Merdy · Usage pédagogique, reproduction non commerciale.</footer>
+  <p id="msgVide" hidden>Aucun chapitre ne correspond à cette recherche.</p>
+  <footer class="pied">© 2026 Yann Merdy · Usage pédagogique, reproduction non commerciale.</footer>
 </main>
+<button type="button" id="haut" aria-label="Revenir en haut de la page">↑</button>
+<script>
+(function(){
+  "use strict";
+  var R=document.getElementById("recherche"),C=document.getElementById("cpt"),M=document.getElementById("msgVide"),H=document.getElementById("haut");
+  var cartes=[].slice.call(document.querySelectorAll(".carte"));
+  var chips=[].slice.call(document.querySelectorAll(".chip"));
+  var fam="tout";
+  function norm(s){ return s.normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase(); }
+  function filtre(){
+    var q=norm(R.value||"").trim(),n=0;
+    cartes.forEach(function(c){
+      var ok=(fam==="tout"||c.getAttribute("data-fam")===fam)&&(!q||c.getAttribute("data-txt").indexOf(q)>=0);
+      c.style.display=ok?"":"none"; if(ok)n++;
+    });
+    C.textContent=n+(n>1?" chapitres":" chapitre");
+    M.hidden=n>0;
+  }
+  chips.forEach(function(ch){ ch.addEventListener("click",function(){
+    chips.forEach(function(x){ x.classList.remove("actif"); x.setAttribute("aria-pressed","false"); });
+    ch.classList.add("actif"); ch.setAttribute("aria-pressed","true");
+    fam=ch.getAttribute("data-fam"); filtre();
+  });});
+  R.addEventListener("input",filtre);
+  window.addEventListener("scroll",function(){ H.classList.toggle("visible",window.scrollY>500); },{passive:true});
+  H.addEventListener("click",function(){ window.scrollTo({top:0,behavior:"smooth"}); });
+})();
+</script>
+
 <!-- DROITS_AUTEUR v1 : bandeau de droits d'auteur - ne pas supprimer (insertion automatique idempotente) -->
 <style id="daStyle">
 #daBand{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:.35em 1.1em;margin:0;padding:.6em 1em;background:#141a2e;color:#eef1fb;font-family:system-ui,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.5;text-align:center;border-top:2px solid #2e3d6b}
@@ -104,10 +186,10 @@
   <p>Toute commercialisation, totale ou partielle, du code et du contenu, de quelque mani&egrave;re que ce soit (vente, location, abonnement, mon&eacute;tisation directe ou indirecte, incorporation dans un produit ou un service payant), est strictement interdite sans autorisation &eacute;crite pr&eacute;alable de l&#39;auteur : yann.merdy@gmail.com.</p>
   <h3>Textes de loi en vigueur (Code de la propri&eacute;t&eacute; intellectuelle fran&ccedil;ais)</h3>
   <ul class="daLoi">
-   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusif et opposable &agrave; tous.</li>
+   <li><strong>Article L.111-1</strong> : l&#39;auteur d&#39;une &oelig;uvre de l&#39;esprit jouit, du seul fait de sa cr&eacute;ation, d&#39;un droit de propri&eacute;t&eacute; incorporelle exclusive et opposable &agrave; tous.</li>
    <li><strong>Articles L.112-1 et L.112-2</strong> : les &oelig;uvres de l&#39;esprit sont prot&eacute;g&eacute;es, quel qu&#39;en soit le genre, la forme d&#39;expression, le m&eacute;rite ou la destination ; le code source est prot&eacute;g&eacute; au m&ecirc;me titre.</li>
    <li><strong>Article L.121-1</strong> : l&#39;auteur jouit perp&eacute;tuellement du droit au respect de son nom, de sa qualit&eacute; et de son &oelig;uvre (droit moral).</li>
-   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me de la traduction, de l&#39;adaptation ou de la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
+   <li><strong>Article L.122-4</strong> : toute repr&eacute;sentation ou reproduction, int&eacute;grale ou partielle, faite sans le consentement de l&#39;auteur ou de ses ayants droit est illicite ; il en est de m&ecirc;me pour la traduction, l&#39;adaptation ou la transformation, par un art ou un proc&eacute;d&eacute; quelconques.</li>
    <li><strong>Article L.123-1</strong> : les droits patrimoniaux durent soixante-dix ans apr&egrave;s le d&eacute;c&egrave;s de l&#39;auteur.</li>
    <li><strong>Articles L.335-2 et L.335-3</strong> : toute atteinte port&eacute;e aux droits d&#39;auteur constitue un d&eacute;lit de contrefa&ccedil;on, puni de trois ans d&#39;emprisonnement et de 300 000 euros d&#39;amende.</li>
   </ul>
