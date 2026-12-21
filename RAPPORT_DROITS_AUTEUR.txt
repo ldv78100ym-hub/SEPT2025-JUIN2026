@@ -5,9 +5,9 @@ Bandeau standard unique v1.2 : bouton, textes de loi, version, date, bas de page
 
 Fichiers modifies cette execution : 0
 
-Fichiers mis a jour vers le bandeau standard v1.2 : 212
+Fichiers mis a jour vers le bandeau standard v1.2 : 0
 
-Fichiers deja traites (bandeau v1.2 standard, rien a faire) : 0
+Fichiers deja traites (bandeau v1.2 standard, rien a faire) : 212
 
 Fichiers deja equipes d'un element droits d'auteur, completes par le
 bandeau complet (element d'origine conserve) : 0
