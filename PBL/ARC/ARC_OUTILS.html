@@ -563,61 +563,6 @@
         }
 
         /* Popup modernisé */
-        #overlay {
-            display: none;
-            position: fixed;
-            top: 0; 
-            left: 0; 
-            width: 100%; 
-            height: 100%;
-            background: rgba(15, 23, 42, 0.7);
-            backdrop-filter: blur(4px);
-            z-index: 1000;
-            opacity: 0;
-            transition: opacity 0.3s ease;
-        }
-
-        #overlay.active {
-            display: block;
-            opacity: 1;
-        }
-
-        #popup-copyright {
-            display: none;
-            position: fixed;
-            top: 50%;
-            left: 50%;
-            transform: translate(-50%, -50%) scale(0.95);
-            background: var(--surface);
-            border: none;
-            border-radius: var(--radius-lg);
-            padding: 2.5rem;
-            z-index: 1001;
-            width: 90%;
-            max-width: 600px;
-            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
-            max-height: 90vh;
-            overflow-y: auto;
-            opacity: 0;
-            transition: all 0.3s ease;
-        }
-
-        #popup-copyright.active {
-            display: block;
-            opacity: 1;
-            transform: translate(-50%, -50%) scale(1);
-        }
-
-        #popup-copyright h2 {
-            color: var(--primary-dark);
-            font-size: 1.5rem;
-            margin-bottom: 1.5rem;
-            border-bottom: none;
-        }
-
-        #popup-copyright h2::after {
-            display: none;
-        }
 
         .btn-close {
             background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
@@ -636,29 +581,6 @@
         .btn-close:hover {
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(220, 38, 38, 0.3);
-        }
-
-        #btn-copyright {
-            position: fixed;
-            bottom: 2rem;
-            right: 2rem;
-            padding: 1rem 1.5rem;
-            font-size: 0.9375rem;
-            font-family: var(--font-main);
-            font-weight: 600;
-            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-dark) 100%);
-            color: #ffffff;
-            border: none;
-            border-radius: 50px;
-            cursor: pointer;
-            z-index: 999;
-            box-shadow: 0 4px 15px rgba(30, 64, 175, 0.3);
-            transition: all 0.3s ease;
-        }
-
-        #btn-copyright:hover {
-            transform: translateY(-3px) scale(1.05);
-            box-shadow: 0 8px 25px rgba(30, 64, 175, 0.4);
         }
 
         /* Responsive */
@@ -1084,53 +1006,9 @@
 
     </div><!-- /container -->
 
-    <button id="btn-copyright" aria-label="Afficher les droits d'auteur et la licence d'utilisation">Droits d'auteur</button>
-
-    <div id="overlay" aria-hidden="true"></div>
-
-    <div id="popup-copyright" role="dialog" aria-labelledby="titre-copyright" aria-modal="true">
-        <h2 id="titre-copyright">⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
-        <p><strong>Auteur :</strong> Yann Merdy (<a href="mailto:yann.merdy@gmail.com" style="color: var(--primary);">yann.merdy@gmail.com</a>) - Mars 2026</p>
-        <p><strong>Licence d'Utilisation Non Commerciale</strong></p>
-        <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ('Optimisation d'un Arc Mécanique') sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
-        <p><strong>Conditions :</strong></p>
-        <ul>
-            <li><strong>Utilisation Privée et Éducative (Autorisée) :</strong> Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.</li>
-            <li><strong>Utilisation Commerciale (Interdite) :</strong> Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.</li>
-            <li><strong>Attribution :</strong> Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</li>
-        </ul>
-        <p>Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
-        <button id="btn-close-copyright" class="btn-close" aria-label="Fermer la fenêtre des droits d'auteur">Fermer</button>
-    </div>
+    
 
     <script>
-        // Gestion de l'affichage du popup Droits d'auteur
-        const btnCopyright = document.getElementById('btn-copyright');
-        const popupCopyright = document.getElementById('popup-copyright');
-        const overlay = document.getElementById('overlay');
-        const btnCloseCopyright = document.getElementById('btn-close-copyright');
-
-        function openPopup() {
-            popupCopyright.classList.add('active');
-            overlay.classList.add('active');
-            btnCloseCopyright.focus();
-        }
-
-        function closePopup() {
-            popupCopyright.classList.remove('active');
-            overlay.classList.remove('active');
-            btnCopyright.focus();
-        }
-
-        btnCopyright.addEventListener('click', openPopup);
-        btnCloseCopyright.addEventListener('click', closePopup);
-        overlay.addEventListener('click', closePopup);
-
-        document.addEventListener('keydown', function(event) {
-            if (event.key === 'Escape' && popupCopyright.classList.contains('active')) {
-                closePopup();
-            }
-        });
 
         // --- Logique Interactive ---
         const sliderButee = document.getElementById('sliderButee');
