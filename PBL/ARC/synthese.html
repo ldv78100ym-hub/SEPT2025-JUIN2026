@@ -202,26 +202,11 @@
         <button class="acc-btn" onclick="toggleVisionMode()" title="Mode Malvoyant"><i class="fas fa-eye"></i></button>
     </div>
 
-    <button id="copyright-btn" onclick="openModal('modal-copyright')">
+    <button id="copyright-btn" onclick="document.getElementById('daModal').hidden=false">
         <i class="fas fa-scale-balanced"></i> Droits d'auteur
     </button>
 
-    <div id="modal-copyright" class="modal-overlay hidden">
-        <div class="modal-box">
-            <button class="modal-close" onclick="closeModal('modal-copyright')"><i class="fas fa-times"></i></button>
-            <h2 style="color: var(--primary); margin-top: 0;">⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
-            <p><strong>Auteur :</strong> Yann Merdy (yann.merdy@gmail.com) - Avril 2026</p>
-            <p><strong>Licence d'Utilisation Non Commerciale</strong></p>
-            <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ('Synthèse et Analyse - Arc Mécanique') sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
-            <p><strong>Conditions :</strong></p>
-            <ul>
-                <li><strong>Utilisation Privée et Éducative (Autorisée) :</strong> Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.</li>
-                <li><strong>Utilisation Commerciale (Interdite) :</strong> Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.</li>
-            </ul>
-            <p><strong>Attribution :</strong> Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</p>
-            <p>Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
-        </div>
-    </div>
+    
 
     <div class="header-container">
         <a href="PROJET_ARC.html" class="back-btn"><i class="fas fa-arrow-left"></i> Retour à la Constellation</a>
@@ -272,10 +257,7 @@
         }
 
         // Fermeture de la modale en cliquant en dehors
-        document.getElementById('modal-copyright').addEventListener('click', function(e) {
-            if (e.target === this) closeModal('modal-copyright');
-        });
-    </script>
+            </script>
 <script>
 /* Suivi d'usage anonyme et invisible v4 (compteurs publics CountAPI, aucune donnee personnelle, aucune inscription).
    Incremente 15 compteurs d'usage : document, depot et global, chacun sur 5 periodes (total, annee, mois, semaine ISO, jour).
