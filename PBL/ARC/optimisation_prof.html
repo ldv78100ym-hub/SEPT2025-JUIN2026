@@ -117,7 +117,7 @@
     <div class="acc-panel">
         <button class="acc-btn" onclick="document.body.classList.toggle('dys-mode')" title="Adaptation Dys">Dys</button>
         <button class="acc-btn" onclick="document.body.classList.toggle('vision-mode')" title="Contraste Malvoyant">Vision</button>
-        <button class="acc-btn" onclick="document.getElementById('copyright-modal').classList.remove('hidden')">⚖️</button>
+        <button class="acc-btn" onclick="document.getElementById('daModal').hidden=false">⚖️</button>
     </div>
 
     <a href="PROJET_ARC.html" class="back-btn"><i class="fas fa-arrow-left"></i> Retour à la constellation</a>
@@ -214,22 +214,7 @@
         <p><strong>Question 5 :</strong> La bonne réponse est <strong>E (Autre)</strong>. Le rendement énergétique est le rapport de deux énergies (Joules / Joules), il n'a donc pas d'unité (il s'exprime en pourcentage ou en nombre décimal).</p>
     </div>
 
-    <div id="copyright-modal" class="modal hidden">
-        <div class="modal-content">
-            <h3 style="color: var(--primary-dark);">⚖️ Droits d'Auteur et Licence d'Utilisation</h3>
-            <p><strong>Auteur :</strong> Yann Merdy (yann.merdy@gmail.com) - Avril 2026</p>
-            <p><strong>Licence d'Utilisation Non Commerciale</strong></p>
-            <p>Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application ('Optimisation Expérimentale') sont la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
-            <p><strong>Conditions :</strong></p>
-            <ul>
-                <li><strong>Utilisation Privée et Éducative (Autorisée) :</strong> Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.</li>
-                <li><strong>Utilisation Commerciale (Interdite) :</strong> Toute utilisation, distribution, intégration ou reproduction du code ou du contenu (total ou partiel) à des fins commerciales, lucratives ou professionnelles est strictement interdite sans un accord écrit préalable et explicite de l'auteur.</li>
-            </ul>
-            <p><strong>Attribution :</strong> Toute reproduction ou modification doit conserver la mention de l'auteur originale (Yann Merdy) et la présente notice de droits d'auteur.</p>
-            <p>Pour toute demande d'utilisation commerciale ou de licence spécifique, veuillez contacter l'auteur à l'adresse indiquée ci-dessus.</p>
-            <button class="pdf-btn" style="background: var(--primary);" onclick="document.getElementById('copyright-modal').classList.add('hidden')">Fermer</button>
-        </div>
-    </div>
+    
 
     <script>
         let currentSlideIndex = 0;
