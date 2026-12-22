@@ -26,7 +26,6 @@
         .acc-btn { background: rgba(0, 20, 40, 0.6); backdrop-filter: blur(8px); border: 1px solid #9bbdf0; color: #d0e2ff; width: 52px; height: 52px; border-radius: 30px; font-size: 1.4rem; cursor: pointer; transition: 0.2s; display: flex; align-items: center; justify-content: center; }
         .acc-btn:hover { border-color: #7ae4ff; color: #7ae4ff; box-shadow: 0 0 25px #7ae4ff; }
 
-        #copyright-btn { position: absolute; bottom: 30px; left: 20px; z-index: 200; background: rgba(15, 45, 70, 0.7); border: 1px solid #5ec8ff; color: white; padding: 12px 22px; border-radius: 40px; cursor: pointer; font-weight: bold; }
 
         .node-label { color: white; text-shadow: 0 0 20px #5ec8ff; font-weight: 600; font-size: 14px; white-space: nowrap; pointer-events: auto; background: rgba(10, 30, 50, 0.6); padding: 8px 18px; border-radius: 30px; border: 1px solid #7ae4ff; cursor: pointer; transition: 0.2s; }
         .node-label:hover { background: #7ae4ff; color: #0a1e2c; transform: scale(1.05); }
@@ -39,30 +38,11 @@
 </head>
 <body>
 
-    <button id="copyright-btn" onclick="openModal('modal-copyright')">
-        <i class="fas fa-scale-balanced"></i> Droits d'auteur
-    </button>
-    
     <div id="accessibility-panel">
         <button class="acc-btn" onclick="toggleDysMode()" title="Mode Dyslexique"><i class="fas fa-font"></i></button>
         <button class="acc-btn" onclick="toggleVisionMode()" title="Mode Malvoyant"><i class="fas fa-eye"></i></button>
     </div>
 
-    <div id="modal-copyright" class="modal-overlay hidden">
-        <div class="modal-box">
-            <button class="modal-close" onclick="closeModal('modal-copyright')"><i class="fas fa-times"></i></button>
-            <h2>⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
-            <p><strong>Auteur :</strong> Yann Merdy (yann.merdy@gmail.com) - Avril 2026</p>
-            <p><strong>Licence d'Utilisation Non Commerciale</strong></p>
-            <p>Ce code HTML/CSS/JavaScript est la propriété intellectuelle exclusive de l'auteur, Yann Merdy.</p>
-            <p><strong>Conditions :</strong></p>
-            <ul>
-                <li><strong>Utilisation Privée et Éducative (Autorisée) :</strong> Vous êtes autorisé.e à utiliser, copier, modifier et distribuer ce code et son contenu uniquement à des fins personnelles, éducatives et non lucratives.</li>
-                <li><strong>Utilisation Commerciale (Interdite) :</strong> Toute utilisation, distribution, intégration ou reproduction à des fins lucratives est interdite sans un accord de l'auteur.</li>
-            </ul>
-            <p><strong>Attribution :</strong> Toute reproduction doit conserver la mention de l'auteur originale (Yann Merdy).</p>
-        </div>
-    </div>
 
     <script type="module">
         import * as THREE from 'three';
