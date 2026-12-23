@@ -669,88 +669,8 @@ hr.sep{border:none; border-top:1px dashed #c9d2e0; margin:1.2rem 0;}
   border-color:var(--bleu);
 }
 
-#copyright-modal{
-  position:fixed;
-  inset:0;
-  background:rgba(15,30,60,.65);
-  display:none;
-  align-items:flex-start;
-  justify-content:center;
-  z-index:10001;
-  padding:2rem 1rem;
-  overflow:auto;
-}
-#copyright-modal.show{display:flex;}
-#copyright-modal .carte{
-  background:#fff;
-  color:var(--gris);
-  border-radius:14px;
-  max-width:780px;
-  width:100%;
-  padding:1.6rem 1.8rem 1.4rem;
-  box-shadow:0 24px 60px rgba(0,0,0,.4);
-  position:relative;
-  animation:cp-apparait .18s ease-out;
-}
-@keyframes cp-apparait{
-  from{opacity:0; transform:translateY(12px);}
-  to{opacity:1; transform:translateY(0);}
-}
-#copyright-modal h2{
-  color:var(--bleu-fonce);
-  border-bottom:3px solid var(--bleu);
-  padding-bottom:.35em;
-  margin:0 0 .8em;
-  font-size:1.3rem;
-}
-#copyright-modal h3{
-  color:var(--gris-fonce);
-  font-size:1.05rem;
-  margin:1.1em 0 .4em;
-}
-#copyright-modal p{margin:.5em 0;}
-#copyright-modal ul{margin:.4em 0 .7em 1.2em;}
-#copyright-modal li{margin:.3em 0;}
-#copyright-modal .auteur{
-  background:var(--bleu-bg);
-  border-left:5px solid var(--bleu);
-  border-radius:6px;
-  padding:.7rem .9rem;
-  margin:.6rem 0 1rem;
-  font-size:.95rem;
-}
-#copyright-modal .auteur b{color:var(--bleu-fonce);}
-#copyright-modal .fermer{
-  position:absolute;
-  top:.7rem; right:.8rem;
-  background:transparent;
-  border:none;
-  font-size:1.4rem;
-  line-height:1;
-  color:#8a94a3;
-  cursor:pointer;
-  padding:.2rem .5rem;
-  border-radius:6px;
-  transition:.15s;
-}
-#copyright-modal .fermer:hover{background:#f2f4f8; color:var(--rouge);}
-#copyright-modal .licence-titre{
-  text-align:center;
-  font-weight:700;
-  color:var(--bleu-fonce);
-  margin:.9rem 0 .4rem;
-  font-size:1.05rem;
-}
-#copyright-modal .pied{
-  margin-top:1.2rem;
-  padding-top:.8rem;
-  border-top:1px dashed var(--gris-clair);
-  font-size:.85rem;
-  color:#5a6474;
-  text-align:center;
-}
 @media print{
-  #copyright-btn, #copyright-modal{display:none !important;}
+  #copyright-btn{display:none !important;}
 }
 </style>
 <style id="texFit">mjx-container,.MathJax_Display,.MathJax_SVG_Display,.katex-display{max-width:100%;overflow-x:auto;overflow-y:hidden;padding:2px 0;-webkit-overflow-scrolling:touch}</style></head>
@@ -2207,94 +2127,20 @@ hr.sep{border:none; border-top:1px dashed #c9d2e0; margin:1.2rem 0;}
 <!-- ============================================================
      AJOUT — BOUTON ET MODALE « DROITS D'AUTEUR »
      ============================================================ -->
-<button type="button" id="copyright-btn" aria-haspopup="dialog" aria-controls="copyright-modal">
+<button type="button" id="copyright-btn" aria-controls="daModal">
   ⚖️ Droits d'auteur
 </button>
-
-<div id="copyright-modal" role="dialog" aria-modal="true" aria-labelledby="copyright-titre">
-  <div class="carte">
-    <button type="button" class="fermer" id="copyright-fermer" aria-label="Fermer">✕</button>
-
-    <h2 id="copyright-titre">⚖️ Droits d'Auteur et Licence d'Utilisation</h2>
-
-    <div class="auteur">
-      <b>Auteur :</b> Yann Merdy (yann.merdy@gmail.com) — Septembre 2026
-    </div>
-
-    <p class="licence-titre">Licence d'Utilisation Non Commerciale</p>
-
-    <p>
-      Ce code HTML/CSS/JavaScript ainsi que le contenu généré par l'application
-      («&nbsp;Dossier Planeurs à 2 et 3 anneaux&nbsp;») sont la propriété
-      intellectuelle exclusive de l'auteur, Yann Merdy.
-    </p>
-
-    <h3>Conditions</h3>
-    <ul>
-      <li>
-        <b>Utilisation Privée et Éducative (Autorisée) :</b> vous êtes autorisé·e
-        à utiliser, copier, modifier et distribuer ce code et son contenu
-        uniquement à des fins personnelles, éducatives et non lucratives.
-      </li>
-      <li>
-        <b>Utilisation Commerciale (Interdite) :</b> toute utilisation,
-        distribution, intégration ou reproduction du code ou du contenu
-        (total ou partiel) à des fins commerciales, lucratives ou
-        professionnelles est strictement interdite sans un accord écrit
-        préalable et explicite de l'auteur.
-      </li>
-      <li>
-        <b>Attribution :</b> toute reproduction ou modification doit conserver
-        la mention de l'auteur d'origine (Yann Merdy) et la présente notice
-        de droits d'auteur.
-      </li>
-    </ul>
-
-    <p>
-      Pour toute demande d'utilisation commerciale ou de licence spécifique,
-      veuillez contacter l'auteur à l'adresse indiquée ci-dessus.
-    </p>
-
-    <p class="pied">
-      Document : <em>Dossier Planeurs à 2 et 3 anneaux — Première STI2D</em> · Septembre 2026
-    </p>
-  </div>
-</div>
 
 <script>
 (function(){
   "use strict";
-  var btn    = document.getElementById("copyright-btn");
-  var modal  = document.getElementById("copyright-modal");
-  var fermer = document.getElementById("copyright-fermer");
-
-  function ouvrir(){
-    modal.classList.add("show");
-    document.body.style.overflow = "hidden";
-    try{ fermer.focus(); }catch(e){}
+  var b = document.getElementById("copyright-btn");
+  if(b){
+    b.addEventListener("click", function(){
+      var m = document.getElementById("daModal");
+      if(m){ m.hidden = false; }
+    });
   }
-  function fermerFn(){
-    modal.classList.remove("show");
-    document.body.style.overflow = "";
-    try{ btn.focus(); }catch(e){}
-  }
-
-  btn.addEventListener("click", ouvrir);
-  fermer.addEventListener("click", fermerFn);
-
-  // Clic sur le fond sombre → fermeture
-  modal.addEventListener("click", function(e){
-    if(e.target === modal) fermerFn();
-  });
-
-  // Échap → fermeture (en capture pour passer avant d'autres gestionnaires)
-  document.addEventListener("keydown", function(e){
-    if(e.key === "Escape" && modal.classList.contains("show")){
-      e.preventDefault();
-      e.stopPropagation();
-      fermerFn();
-    }
-  }, true);
 })();
 </script>
 
